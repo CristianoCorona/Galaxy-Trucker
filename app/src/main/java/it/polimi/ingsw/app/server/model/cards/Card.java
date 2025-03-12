@@ -4,7 +4,7 @@ import it.polimi.ingsw.app.server.model.Game;
 
 public abstract class Card {
 
-    final protected String name;
+    final String name;
     final protected int level;
     final protected int lostDays;
     final protected int rewardCredits;
@@ -15,7 +15,7 @@ public abstract class Card {
         this.level = level;
         this.lostDays = lostDays;
         this.rewardCredits = rewardCredits;
-        this.lostThings = lostThings;
+        this.lostThings = lostThings; //what "things" is depends on the specific card
     }
 
     @Override
@@ -25,6 +25,7 @@ public abstract class Card {
                 ", level=" + level +
                 ", lostDays=" + lostDays +
                 ", rewardCredits=" + rewardCredits +
+                ", lostThings=" + lostThings +
                 '}';
     }
 
