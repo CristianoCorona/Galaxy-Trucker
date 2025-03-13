@@ -17,8 +17,26 @@ public abstract class Component{
                                                             
     public abstract void checkLegal() throws IllegalPlacementExe;
 
-    public void leftRotate(){}
-    public void rightRotate(){} // no override
+    public void rightRotate(){
+        this.orientation.rightRotate();
+
+        // TO DO: rotate connections references
+        Connector auxiliar = this.connection[3];
+        this.connection[3] = this.connection[2];
+        this.connection[2] = this.connection[1];
+        this.connection[1] = this.connection[0];
+        this.connection[0] = auxiliar;
+    }     
+    public void leftRotate(){
+        this.orientation.leftRotate();
+
+        // TO DO: rotate connections references
+        Connector auxiliar = this.connection[0];
+        this.connection[0] = this.connection[1];
+        this.connection[1] = this.connection[2];
+        this.connection[2] = this.connection[3];
+        this.connection[3] = auxiliar;
+    }
 
     public void insertCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square){}
     public void removeCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square){}
