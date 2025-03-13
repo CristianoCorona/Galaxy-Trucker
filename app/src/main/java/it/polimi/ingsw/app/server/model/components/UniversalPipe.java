@@ -8,7 +8,9 @@ public class UniversalPipe extends Connector{
 
     @Override
     public void checkConnector(Connector otherConnector) throws IllegalConnectionExe {
-        // TODO Auto-generated method stub
-
+        if (otherConnector.type == "SmoothSide")
+            throw new IllegalConnectionExe("Incompatible connectors"); 
+        else
+            return;
     }
 }
