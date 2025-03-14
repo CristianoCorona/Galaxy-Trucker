@@ -9,7 +9,9 @@ public class OnePipe extends Connector{
 
     @Override
     public void checkConnector(Connector otherConnector) throws IllegalConnectionExe {
-        // TODO Auto-generated method stub
-
+        if (otherConnector.type == "OnePipe" || otherConnector.type == "UniversalPipe")
+            return;
+        else
+            throw new IllegalConnectionExe("Incompatible connectors"); 
     }
 }
