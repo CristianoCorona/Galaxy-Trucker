@@ -48,7 +48,6 @@ public abstract class Component{
 
         // check down
         if (row < row_length){
-// Esci subito dopo aver trovato l'elemento
             if (grid[row -1][col].isPresent()){
                 try{
                     this.connection[2].checkConnector(grid[row - 1][col].get().connection[0]);
@@ -91,6 +90,35 @@ public abstract class Component{
         this.connection[3] = auxiliar;
     }
 
-    public abstract void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map);
-    public abstract void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map);
+    public void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map){
+        if (!components_map.containsKey(this.component_code))
+            components_map.put(this.component_code, new ArrayList<Component>()); // es: Array<Cannon> requires an uchecked cast.
+
+        components_map.get(this.component_code).add(this);
+        return;
+    }
+
+    public void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map){
+        ArrayList<Component> component_list = components_map.get(this.component_code);
+
+        if (component_list != null) {
+            int index = -1;
+
+            for (int i = 0; i < component_list.size(); i++) {
+                Component component = component_list.get(i);
+                if (component == this) {
+                    index = i;
+                    break; 
+                }
+            }
+
+            if (index != -1) 
+                component_list.remove(index);
+
+            if (component_list.isEmpty()) 
+                components_map.remove(this.component_code);
+
+        }        
+        return;
+    }
 }
