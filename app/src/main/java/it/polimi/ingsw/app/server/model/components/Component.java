@@ -1,4 +1,7 @@
 package it.polimi.ingsw.app.server.model.components;
+import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Map;
 import it.polimi.ingsw.app.server.exceptions.*;
 
 public abstract class Component{
@@ -15,15 +18,15 @@ public abstract class Component{
         connection[3] = east;
     }
                                                             
-    public void checkLegal(Square[][] grid, int line, int col) throws IllegalPlacementExe{
-        int line_length = grid.length;
+    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExe{
+        int row_length = grid.length;
         int col_length = grid[0].length;
 
         // check up
-        if (line > 0){
-            if (grid[line + 1][col].isPresent()){
+        if (row > 0){
+            if (grid[row + 1][col].isPresent()){
                 try{
-                    this.connection[0].checkConnector(grid[line + 1][col].get().connection[2]);
+                    this.connection[0].checkConnector(grid[row + 1][col].get().connection[2]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -33,9 +36,9 @@ public abstract class Component{
 
         // check left
         if (col > 0){
-            if (grid[line][col - 1].isPresent()){
+            if (grid[row][col - 1].isPresent()){
                 try{
-                    this.connection[1].checkConnector(grid[line][col - 1].get().connection[3]);
+                    this.connection[1].checkConnector(grid[row][col - 1].get().connection[3]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -44,10 +47,11 @@ public abstract class Component{
         }
 
         // check down
-        if (line < line_length){
-            if (grid[line -1][col].isPresent()){
+        if (row < row_length){
+// Esci subito dopo aver trovato l'elemento
+            if (grid[row -1][col].isPresent()){
                 try{
-                    this.connection[2].checkConnector(grid[line - 1][col].get().connection[0]);
+                    this.connection[2].checkConnector(grid[row - 1][col].get().connection[0]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -57,9 +61,9 @@ public abstract class Component{
 
         // check right
         if (col < col_length){
-            if (grid[line][col + 1].isPresent()){
+            if (grid[row][col + 1].isPresent()){
                 try{
-                    this.connection[3].checkConnector(grid[line][col + 1].get().connection[1]);
+                    this.connection[3].checkConnector(grid[row][col + 1].get().connection[1]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -87,6 +91,6 @@ public abstract class Component{
         this.connection[3] = auxiliar;
     }
 
-    public abstract void insertCorrectShipHandler(Ship target_ship, Component target_component);
-    public abstract void removeCorrectShipHandler(Ship target_ship, Component target_component);
+    public abstract void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map);
+    public abstract void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map);
 }

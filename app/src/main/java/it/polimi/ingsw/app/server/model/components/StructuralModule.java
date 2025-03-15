@@ -1,4 +1,6 @@
 package it.polimi.ingsw.app.server.model.components;
+import java.util.ArrayList;
+import java.util.Map;
 
 public class StructuralModule extends Component{
     public StructuralModule(Orientation orientation, Connector north, Connector west, Connector south, Connector east){
@@ -6,12 +8,12 @@ public class StructuralModule extends Component{
     }
 
     @Override
-    public void insertCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square) {
+    public void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map) {
         return;
     }
 
     @Override
-    public void removeCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square) {
+    public void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map) {
         return;
     }
 }
