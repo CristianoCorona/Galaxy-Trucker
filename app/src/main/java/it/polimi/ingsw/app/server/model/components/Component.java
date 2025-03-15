@@ -21,9 +21,9 @@ public abstract class Component{
 
         // check up
         if (line > 0){
-            if (grid[line + 1][col].opt_component.isPresent()){
+            if (grid[line + 1][col].isPresent()){
                 try{
-                    this.connection[0].checkConnector(grid[line + 1][col].opt_component.get().connection[2]);
+                    this.connection[0].checkConnector(grid[line + 1][col].get().connection[2]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -33,9 +33,9 @@ public abstract class Component{
 
         // check left
         if (col > 0){
-            if (grid[line][col - 1].opt_component.isPresent()){
+            if (grid[line][col - 1].isPresent()){
                 try{
-                    this.connection[1].checkConnector(grid[line][col - 1].opt_component.get().connection[3]);
+                    this.connection[1].checkConnector(grid[line][col - 1].get().connection[3]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -45,9 +45,9 @@ public abstract class Component{
 
         // check down
         if (line < line_length){
-            if (grid[line -1][col].opt_component.isPresent()){
+            if (grid[line -1][col].isPresent()){
                 try{
-                    this.connection[2].checkConnector(grid[line - 1][col].opt_component.get().connection[0]);
+                    this.connection[2].checkConnector(grid[line - 1][col].get().connection[0]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -57,9 +57,9 @@ public abstract class Component{
 
         // check right
         if (col < col_length){
-            if (grid[line][col + 1].opt_component.isPresent()){
+            if (grid[line][col + 1].isPresent()){
                 try{
-                    this.connection[3].checkConnector(grid[line][col + 1].opt_component.get().connection[1]);
+                    this.connection[3].checkConnector(grid[line][col + 1].get().connection[1]);
                 }
                 catch(IllegalConnectionExe e){
                     throw new IllegalPlacementExe("Invalid placement");
@@ -87,6 +87,6 @@ public abstract class Component{
         this.connection[3] = auxiliar;
     }
 
-    public abstract void insertCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square);
-    public abstract void removeCorrectShipHandler(ShipBoardHandeler target_ship_h, Square target_square);
+    public abstract void insertCorrectShipHandler(Ship target_ship, Component target_component);
+    public abstract void removeCorrectShipHandler(Ship target_ship, Component target_component);
 }
