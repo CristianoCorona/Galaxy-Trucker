@@ -121,4 +121,12 @@ public abstract class Component{
         }        
         return;
     }
+
+    public void setStrength() throws MethodNotFoundExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
+
+    public float getCStrength() throws MethodNotFoundExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
 }
