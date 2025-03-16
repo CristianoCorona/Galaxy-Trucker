@@ -3,7 +3,6 @@ import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Map;
 import it.polimi.ingsw.app.server.exceptions.*;
-import jdk.internal.org.objectweb.asm.MethodTooLargeException;
 
 public abstract class Component{
     protected String component_code;
@@ -123,7 +122,7 @@ public abstract class Component{
         return;
     }
 
-    public void setStrength() throws MethodNotFoundExe{
+    public void setCStrength() throws MethodNotFoundExe{
         throw new MethodNotFoundExe("This component doesnt implement this method");
     }
 
