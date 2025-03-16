@@ -3,6 +3,7 @@ import java.util.Optional;
 import java.util.ArrayList;
 import java.util.Map;
 import it.polimi.ingsw.app.server.exceptions.*;
+import jdk.internal.org.objectweb.asm.MethodTooLargeException;
 
 public abstract class Component{
     protected String component_code;
@@ -131,6 +132,22 @@ public abstract class Component{
     }
 
     public int getEStrength() throws MethodNotFoundExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
+
+    public void setCrewmates(Type type, int num) throws MethodNotFoundExe, NoMoreSpaceExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
+
+    public int getCrewmates() throws MethodNotFoundExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
+
+    public Type getType() throws MethodNotFoundExe{
+        throw new MethodNotFoundExe("This component doesnt implement this method");
+    }
+
+    public void killCrewmates(int tokill) throws MethodNotFoundExe, NoMoreToKillExe{
         throw new MethodNotFoundExe("This component doesnt implement this method");
     }
 }
