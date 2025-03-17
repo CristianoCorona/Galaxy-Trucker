@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.components;
 
-import it.polimi.ingsw.app.server.exceptions.IllegalConnectionExe;
+import it.polimi.ingsw.app.server.exceptions.IllegalConnectionExc;
 
 public class SmoothSide extends Connector{
     public SmoothSide(String type){
@@ -8,10 +8,10 @@ public class SmoothSide extends Connector{
     }
 
     @Override
-    public void checkConnector(Connector otherConnector) throws IllegalConnectionExe {
+    public void checkConnector(Connector otherConnector) throws IllegalConnectionExc {
         if (otherConnector.type == "SmoothSide")
             return;
         else
-            throw new IllegalConnectionExe("Incompatible connectors");
+            throw new IllegalConnectionExc("Incompatible connectors");
     }
 }

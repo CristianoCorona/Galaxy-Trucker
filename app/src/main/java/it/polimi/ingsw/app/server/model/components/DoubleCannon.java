@@ -6,7 +6,7 @@ public class DoubleCannon extends Cannon{
     }
 
     @Override
-    public void setStrength() {
+    public void setCStrength() {
         // Assuming orientation aligned with direction of the cannon.
         if (this.orientation == Orientation.NORTH)
             strength = 2;

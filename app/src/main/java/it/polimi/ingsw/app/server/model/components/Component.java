@@ -18,7 +18,7 @@ public abstract class Component{
         connection[3] = east;
     }
                                                             
-    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExe{
+    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
         int row_length = grid.length;
         int col_length = grid[0].length;
 
@@ -28,8 +28,8 @@ public abstract class Component{
                 try{
                     this.connection[0].checkConnector(grid[row + 1][col].get().connection[2]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -40,8 +40,8 @@ public abstract class Component{
                 try{
                     this.connection[1].checkConnector(grid[row][col - 1].get().connection[3]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -52,8 +52,8 @@ public abstract class Component{
                 try{
                     this.connection[2].checkConnector(grid[row - 1][col].get().connection[0]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -64,8 +64,8 @@ public abstract class Component{
                 try{
                     this.connection[3].checkConnector(grid[row][col + 1].get().connection[1]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -88,6 +88,38 @@ public abstract class Component{
         this.connection[1] = this.connection[2];
         this.connection[2] = this.connection[3];
         this.connection[3] = auxiliar;
+    }
+
+    public int countExposedConnectors(Optional<Component>[][]grid, int row, int col){
+        int count = 0;
+        int row_length = grid.length;
+        int col_length = grid[0].length;
+        
+        // up 
+        if (this.connection[0].type != "SmoothSide"){
+            if(row > 0 && !grid[row-1][col].isPresent())
+                count ++;
+        }
+
+        // left
+        if (this.connection[1].type != "SmoothSide"){
+            if(col > 0 && !grid[row][col-1].isPresent())
+                count ++;
+        }
+
+        // down
+        if (this.connection[2].type != "SmoothSide"){
+            if(row < row_length && !grid[row+1][col].isPresent())
+                count ++;
+        }
+
+        // right
+        if (this.connection[3].type != "SmoothSide"){
+            if(col < col_length && !grid[row][col+1].isPresent())
+                count ++;
+        }
+
+        return count;
     }
 
     public void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map){
@@ -117,36 +149,35 @@ public abstract class Component{
 
             if (component_list.isEmpty()) 
                 components_map.remove(this.component_code);
-
         }        
         return;
     }
 
-    public void setCStrength() throws MethodNotFoundExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public void setCStrength() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public float getCStrength() throws MethodNotFoundExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public float getCStrength() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public int getEStrength() throws MethodNotFoundExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public int getEStrength() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public void setCrewmates(Type type, int num) throws MethodNotFoundExe, NoMoreSpaceExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public void setCrewmates(Type type, int num) throws MethodNotFoundExc, NoMoreSpaceExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public int getCrewmates() throws MethodNotFoundExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public int getCrewmates() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public Type getType() throws MethodNotFoundExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public Type getType() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 
-    public void killCrewmates(int tokill) throws MethodNotFoundExe, NoMoreToKillExe{
-        throw new MethodNotFoundExe("This component doesnt implement this method");
+    public void killCrewmates(int tokill) throws MethodNotFoundExc, NoMoreToKillExc{
+        throw new MethodNotFoundExc("This component doesnt implement this method");
     }
 }

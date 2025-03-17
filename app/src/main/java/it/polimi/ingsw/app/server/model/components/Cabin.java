@@ -11,16 +11,16 @@ public class Cabin extends Component{
     }
 
     @Override
-    public void setCrewmates(Type type, int num) throws NoMoreSpaceExe{
+    public void setCrewmates(Type type, int num) throws NoMoreSpaceExc{
         if (type == Type.HUMAN){
             if (num > 2)
-                throw new NoMoreSpaceExe("Maximum of 2 humans");
+                throw new NoMoreSpaceExc("Maximum of 2 humans");
             else
                 num_crewmates = num;
         }
         else{
             if (num > 1)
-                throw new NoMoreSpaceExe("Maximum of 1 alien");
+                throw new NoMoreSpaceExc("Maximum of 1 alien");
             else
                 num_crewmates = num;
         }
@@ -38,9 +38,9 @@ public class Cabin extends Component{
     }
 
     @Override
-    public void killCrewmates(int tokill) throws NoMoreToKillExe{
+    public void killCrewmates(int tokill) throws NoMoreToKillExc{
         if (tokill > num_crewmates)
-            throw new NoMoreToKillExe("You can't kill that many here");
+            throw new NoMoreToKillExc("You can't kill that many here");
         num_crewmates =- tokill;
     }
 }

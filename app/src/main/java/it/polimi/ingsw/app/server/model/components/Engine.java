@@ -12,13 +12,13 @@ public class Engine extends Component{
     }
 
     @Override
-    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExe{
+    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
         int row_length = grid.length;
         int col_length = grid[0].length;
 
         // Must be south
         if (this.orientation != Orientation.SOUTH)
-            throw new IllegalPlacementExe("Invalid placement");
+            throw new IllegalPlacementExc("Invalid placement");
 
         // check up
         if (row > 0){
@@ -26,8 +26,8 @@ public class Engine extends Component{
                 try{
                     this.connection[0].checkConnector(grid[row + 1][col].get().connection[2]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -38,8 +38,8 @@ public class Engine extends Component{
                 try{
                     this.connection[1].checkConnector(grid[row][col - 1].get().connection[3]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
@@ -47,7 +47,7 @@ public class Engine extends Component{
         // check down (must be empty)
         if (row < row_length){
             if (grid[row-1][col].isPresent()){
-                throw new IllegalPlacementExe("Invalid placement");
+                throw new IllegalPlacementExc("Invalid placement");
             }
         }
 
@@ -57,8 +57,8 @@ public class Engine extends Component{
                 try{
                     this.connection[3].checkConnector(grid[row][col + 1].get().connection[1]);
                 }
-                catch(IllegalConnectionExe e){
-                    throw new IllegalPlacementExe("Invalid placement");
+                catch(IllegalConnectionExc e){
+                    throw new IllegalConnectionExc("Invalid connection");
                 }
             }
         }
