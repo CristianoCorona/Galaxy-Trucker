@@ -1,69 +1,72 @@
 package it.polimi.ingsw.app.server.model.components;
-
 import it.polimi.ingsw.app.server.exceptions.*;
-
 import java.lang.IllegalStateException;
+import java.util.Arrays;
 
-import java.util.ArrayList;
-import java.util.List;
 
 public class CargoHold extends Component {
 
     private final int maxCompartments; // 2 or 3 compartments
-    private List<GoodsType> cargoList; // List of goods (blue, green, yellow)
+    protected GoodsType[] cargoArray;
 
     // Constructor method
-    public CargoHold(Orientation orientation, Connector north, Connector west, Connector south, Connector east, int maxCompartments) {
+    public CargoHold(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code, int maxCompartments) {
         super(orientation, north, west, south, east);
-        if (maxCompartments < 2 || maxCompartments > 3) {
-            throw new IllegalArgumentException("This cargo hold can only have 2 or 3 compartments!");
-        }
         this.maxCompartments = maxCompartments;
-        this.cargoList = new ArrayList<>();
+        this.cargoArray = new GoodsType[maxCompartments];
+        this.component_code = component_code;
     }
 
-    // Adds item (only blue, green or yellow)
+    // Adds one item in first available compartment (only blue, green or yellow)
+    @Override
     public void addCargo(GoodsType cargo) {
         if (cargo != GoodsType.BLUE && cargo != GoodsType.GREEN && cargo != GoodsType.YELLOW) {
             throw new IllegalArgumentException("This cargo can only hold blue, green or yellow goods!");
         }
-        if (cargoList.size() >= maxCompartments) {
-            throw new IllegalStateException("This cargo hold is full!");
+
+        for (int i = 0; i < cargoArray.length; i++) {
+            if (cargoArray[i] == null) { // Finds first empty compartment
+                cargoArray[i] = cargo;
+                return;
+            }
         }
-        cargoList.add(cargo);
+        throw new IllegalStateException("Cargo is already full!");
     }
 
-    // Removes one item
-    public void removeCargo(GoodsType cargo) {
-        if (!cargoList.contains(cargo)) {
-            throw new IllegalArgumentException("Item not present!");
+    // removes item from a specific position
+    @Override
+    public void removeCargo(int compartmentIndex) {
+        if (compartmentIndex < 0 || compartmentIndex >= maxCompartments) {
+            throw new IllegalArgumentException("Invalid index: " + compartmentIndex);
         }
-        cargoList.remove(cargo);
+        if (cargoArray[compartmentIndex] == null) {
+            throw new IllegalStateException("Compartment " + compartmentIndex + " already empty!");
+        }
+        cargoArray[compartmentIndex] = null; // Empties the compartment
     }
 
-    // Getter for cargoList
-    public List<GoodsType> getCargoList() {
-        return new ArrayList<>(cargoList); // Returns a copy
+    // Getter
+    @Override
+    public GoodsType[] getCargoArray() {
+        return cargoArray;
     }
 
-    // Computes total credits
+
+    //Arrays.copyOf(cargoArray, cargoArray.length)     returns a copy
+
+
+
+    @Override
     public int computeCredits() {
-        int totalCredits = 0;
-        for (GoodsType cargo : cargoList) {
-            totalCredits += cargo.getCreditValue();
+        int total = 0;
+        for (GoodsType cargo : cargoArray) {
+            if (cargo != null) {
+                total += cargo.getCreditValue();
+            }
         }
-        return totalCredits;
+        return total;
     }
 
-    @Override
-    public void insertCorrectShipHandler(Ship target_ship, Component target_component) {
-
-    }
-
-    @Override
-    public void removeCorrectShipHandler(Ship target_ship, Component target_component) {
-
-    }
 }
 
 
