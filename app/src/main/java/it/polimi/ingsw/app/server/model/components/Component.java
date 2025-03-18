@@ -72,7 +72,7 @@ public abstract class Component{
     }
 
     public void rightRotate(){
-        this.orientation.rightRotate();
+        orientation = orientation.rightRotate();
 
         Connector auxiliar = this.connection[3];
         this.connection[3] = this.connection[2];
@@ -81,7 +81,7 @@ public abstract class Component{
         this.connection[0] = auxiliar;
     }     
     public void leftRotate(){
-        this.orientation.leftRotate();
+        orientation = orientation.leftRotate();
 
         Connector auxiliar = this.connection[0];
         this.connection[0] = this.connection[1];
