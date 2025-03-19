@@ -18,15 +18,15 @@ public abstract class Component{
         connection[3] = east;
     }
                                                             
-    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
-        int row_length = grid.length;
-        int col_length = grid[0].length;
+    public void checkLegal(ArrayList<ArrayList<Optional<Component>>> grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
+        int row_length = grid.size();
+        int col_length = grid.get(0).size();
 
         // check up
         if (row > 0){
-            if (grid[row + 1][col].isPresent()){
+            if (grid.get(row+1).get(col).isPresent()){
                 try{
-                    this.connection[0].checkConnector(grid[row + 1][col].get().connection[2]);
+                    this.connection[0].checkConnector(grid.get(row+1).get(col).get().connection[2]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -36,9 +36,9 @@ public abstract class Component{
 
         // check left
         if (col > 0){
-            if (grid[row][col - 1].isPresent()){
+            if (grid.get(row).get(col-1).isPresent()){
                 try{
-                    this.connection[1].checkConnector(grid[row][col - 1].get().connection[3]);
+                    this.connection[1].checkConnector(grid.get(row).get(col-1).get().connection[3]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -48,9 +48,9 @@ public abstract class Component{
 
         // check down
         if (row < row_length){
-            if (grid[row -1][col].isPresent()){
+            if (grid.get(row-1).get(col).isPresent()){
                 try{
-                    this.connection[2].checkConnector(grid[row - 1][col].get().connection[0]);
+                    this.connection[2].checkConnector(grid.get(row-1).get(col).get().connection[0]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -60,9 +60,9 @@ public abstract class Component{
 
         // check right
         if (col < col_length){
-            if (grid[row][col + 1].isPresent()){
+            if (grid.get(row).get(col+1).isPresent()){
                 try{
-                    this.connection[3].checkConnector(grid[row][col + 1].get().connection[1]);
+                    this.connection[3].checkConnector(grid.get(row).get(col+1).get().connection[1]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -90,32 +90,32 @@ public abstract class Component{
         this.connection[3] = auxiliar;
     }
 
-    public int countExposedConnectors(Optional<Component>[][]grid, int row, int col){
+    public int countExposedConnectors(ArrayList<ArrayList<Optional<Component>>>grid, int row, int col){
         int count = 0;
-        int row_length = grid.length;
-        int col_length = grid[0].length;
+        int row_length = grid.size();
+        int col_length = grid.get(0).size();
         
         // up 
         if (this.connection[0].type != "SmoothSide"){
-            if(row > 0 && !grid[row-1][col].isPresent())
+            if(row > 0 && !grid.get(row-1).get(col).isPresent())
                 count ++;
         }
 
         // left
         if (this.connection[1].type != "SmoothSide"){
-            if(col > 0 && !grid[row][col-1].isPresent())
+            if(col > 0 && !grid.get(row).get(col-1).isPresent())
                 count ++;
         }
 
         // down
         if (this.connection[2].type != "SmoothSide"){
-            if(row < row_length && !grid[row+1][col].isPresent())
+            if(row < row_length && !grid.get(row+1).get(col).isPresent())
                 count ++;
         }
 
         // right
         if (this.connection[3].type != "SmoothSide"){
-            if(col < col_length && !grid[row][col+1].isPresent())
+            if(col < col_length && !grid.get(row).get(col+1).isPresent())
                 count ++;
         }
 

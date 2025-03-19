@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model.components;
 import it.polimi.ingsw.app.server.exceptions.*;
 import java.util.Optional;
+import java.util.ArrayList;
 
 public class Engine extends Component{
     protected int strength;
@@ -12,9 +13,9 @@ public class Engine extends Component{
     }
 
     @Override
-    public void checkLegal(Optional<Component>[][] grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
-        int row_length = grid.length;
-        int col_length = grid[0].length;
+    public void checkLegal(ArrayList<ArrayList<Optional<Component>>> grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
+        int row_length = grid.size();
+        int col_length = grid.get(0).size();
 
         // Must be south
         if (this.orientation != Orientation.SOUTH)
@@ -22,9 +23,9 @@ public class Engine extends Component{
 
         // check up
         if (row > 0){
-            if (grid[row + 1][col].isPresent()){
+            if (grid.get(row + 1).get(col).isPresent()){
                 try{
-                    this.connection[0].checkConnector(grid[row + 1][col].get().connection[2]);
+                    this.connection[0].checkConnector(grid.get(row + 1).get(col).get().connection[2]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -34,9 +35,9 @@ public class Engine extends Component{
 
         // check left
         if (col > 0){
-            if (grid[row][col - 1].isPresent()){
+            if (grid.get(row).get(col - 1).isPresent()){
                 try{
-                    this.connection[1].checkConnector(grid[row][col - 1].get().connection[3]);
+                    this.connection[1].checkConnector(grid.get(row).get(col - 1).get().connection[3]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -46,16 +47,16 @@ public class Engine extends Component{
 
         // check down (must be empty)
         if (row < row_length){
-            if (grid[row-1][col].isPresent()){
+            if (grid.get(row-1).get(col).isPresent()){
                 throw new IllegalPlacementExc("Invalid placement");
             }
         }
 
         // check right
         if (col < col_length){
-            if (grid[row][col + 1].isPresent()){
+            if (grid.get(row).get(col + 1).isPresent()){
                 try{
-                    this.connection[3].checkConnector(grid[row][col + 1].get().connection[1]);
+                    this.connection[3].checkConnector(grid.get(row).get(col + 1).get().connection[1]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
