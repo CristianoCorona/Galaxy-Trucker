@@ -13,19 +13,16 @@ public class Engine extends Component{
     }
 
     @Override
-    public void checkLegal(ArrayList<ArrayList<Optional<Component>>> grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
-        int row_length = grid.size();
-        int col_length = grid.get(0).size();
-
+    public void checkLegal(Ship ship) throws IllegalPlacementExc, IllegalConnectionExc{
         // Must be south
         if (this.orientation != Orientation.SOUTH)
             throw new IllegalPlacementExc("Invalid placement");
 
         // check up
         if (row > 0){
-            if (grid.get(row + 1).get(col).isPresent()){
+            if (ship.getFromGrid(row + 1, col).isPresent()){
                 try{
-                    this.connection[0].checkConnector(grid.get(row + 1).get(col).get().connection[2]);
+                    this.connection[0].checkConnector(ship.getFromGrid(row + 1, col).get().connection[2]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -35,9 +32,9 @@ public class Engine extends Component{
 
         // check left
         if (col > 0){
-            if (grid.get(row).get(col - 1).isPresent()){
+            if (ship.getFromGrid(row, col - 1).isPresent()){
                 try{
-                    this.connection[1].checkConnector(grid.get(row).get(col - 1).get().connection[3]);
+                    this.connection[1].checkConnector(ship.getFromGrid(row, col - 1).get().connection[3]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");
@@ -46,17 +43,17 @@ public class Engine extends Component{
         }
 
         // check down (must be empty)
-        if (row < row_length){
-            if (grid.get(row-1).get(col).isPresent()){
+        if (row < ship.getGridRowLength()){
+            if (ship.getFromGrid(row-1, col).isPresent()){
                 throw new IllegalPlacementExc("Invalid placement");
             }
         }
 
         // check right
-        if (col < col_length){
-            if (grid.get(row).get(col + 1).isPresent()){
+        if (col < ship.getGridColLength()){
+            if (ship.getFromGrid(row, col + 1).isPresent()){
                 try{
-                    this.connection[3].checkConnector(grid.get(row).get(col + 1).get().connection[1]);
+                    this.connection[3].checkConnector(ship.getFromGrid(row, col + 1).get().connection[1]);
                 }
                 catch(IllegalConnectionExc e){
                     throw new IllegalConnectionExc("Invalid connection");

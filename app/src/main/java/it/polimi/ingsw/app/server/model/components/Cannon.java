@@ -13,31 +13,28 @@ public class Cannon extends Component{
     }
 
     @Override
-    public void checkLegal(ArrayList<ArrayList<Optional<Component>>> grid, int row, int col) throws IllegalPlacementExc, IllegalConnectionExc{
-        int row_length = grid.size();
-        int col_length = grid.get(0).size();
-
+    public void checkLegal(Ship ship) throws IllegalPlacementExc, IllegalConnectionExc{
         // check cannon
         switch(this.orientation){
             case Orientation.NORTH:
-                if(row > 0 && grid.get(row-1).get(col).isPresent())
+                if(row > 0 && ship.getFromGrid(row-1, col).isPresent())
                     throw new IllegalPlacementExc("Invalid placement");
                 break;
             case Orientation.WEST:
-                if (col > 0 && grid.get(row).get(col-1).isPresent())
+                if (col > 0 && ship.getFromGrid(row, col-1).isPresent())
                     throw new IllegalPlacementExc("Invalid placement");
                 break;
             case Orientation.SOUTH:
-                if(row < row_length && grid.get(row+1).get(col).isPresent())
+                if(row < ship.getGridRowLength() && ship.getFromGrid(row+1, col).isPresent())
                     throw new IllegalPlacementExc("Invalid placement");
                 break;
             case Orientation.EAST: 
-                if (col < col_length && grid.get(row).get(col+1).isPresent())
+                if (col < ship.getGridColLength() && ship.getFromGrid(row, col+1).isPresent())
                     throw new IllegalPlacementExc("Invalid placement");
                 break;
         }
 
-        super.checkLegal(grid, row, col);
+        super.checkLegal(ship, row, col);
     }
 
     @Override
