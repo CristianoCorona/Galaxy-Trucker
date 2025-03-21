@@ -11,24 +11,24 @@ public class TwoPipeTest{
     void twoPipeOnePipeShouldNotConnect(){
         two_pipe = new TwoPipe("TwoPipe");
         aux_pipe = new OnePipe("OnePipe"); 
-        Assertions.assertThrows(IllegalConnectionExc.class, () -> two_pipe.checkConnector(aux_pipe));
+        Assertions.assertEquals(false, two_pipe.checkConnector(aux_pipe));
     }
     @Test
     void twoPipeTwoPipeShouldConnect(){
         two_pipe = new TwoPipe("TwoPipe");
         aux_pipe = new TwoPipe("TwoPipe");
-        Assertions.assertDoesNotThrow(() -> two_pipe.checkConnector(aux_pipe));
+        Assertions.assertEquals(true, two_pipe.checkConnector(aux_pipe));
     }
     @Test
     void twoPipeUniversalPipeShouldConnect(){
         two_pipe = new TwoPipe("TwoPipe");
         aux_pipe = new UniversalPipe("UniversalPipe");
-        Assertions.assertDoesNotThrow(() -> two_pipe.checkConnector(aux_pipe));
+        Assertions.assertEquals(true, two_pipe.checkConnector(aux_pipe));
     }
     @Test
     void twoPipeSmoothSideShouldNotConnect(){
         two_pipe = new TwoPipe("TwoPipe");
         aux_pipe = new SmoothSide("SmoothSide");
-        Assertions.assertThrows(IllegalConnectionExc.class, () -> two_pipe.checkConnector(aux_pipe));
+        Assertions.assertEquals(false, two_pipe.checkConnector(aux_pipe));
     }
 }
