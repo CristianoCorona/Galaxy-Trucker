@@ -20,59 +20,69 @@ public abstract class Component{
         connection[3] = east;
     }
 
+    public String getComponentCode(){
+        return component_code;
+    }
+
     public void setPosition(int row, int col){
         this.row = row;
         this.col = col;
     }
+
+    public Optional<Component> getNeighbor(Ship ship, Orientation orientation) throws OutOfBoundsExc{
+        switch (orientation){
+            case Orientation.NORTH:
+                if (row > 0)
+                    return ship.getFromGrid(row-1, col);
+                else
+                    throw new OutOfBoundsExc();
+            case Orientation.WEST:
+                if (col > 0)
+                    return ship.getFromGrid(row, col-1);
+                else
+                    throw new OutOfBoundsExc();
+            case Orientation.SOUTH:
+                if (row < ship.getGridRowLegth())
+                    return ship.getFromGrid(row+1, col);
+                else
+                    throw new OutOfBoundsExc();
+            case Orientation.EAST:
+                if (col < ship.getGridColLegth())
+                    return ship.getFromGrid(row, col+1);
+                else
+                    throw new OutOfBoundsExc();
+        }
+    }
                                                             
-    public void checkLegal(Ship ship) throws IllegalPlacementExc, IllegalConnectionExc{
+    public boolean checkLegal(Ship ship) { // note that i'm never out of bound
         // check up
         if (row > 0){
-            if (ship.getFromGrid(row+1, col).isPresent()){
-                try{
-                    this.connection[0].checkConnector(ship.getFromGrid(row+1, col).get().connection[2]);
-                }
-                catch(IllegalConnectionExc e){
-                    throw new IllegalConnectionExc("Invalid connection");
-                }
-            }
+            if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
+                if(!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
+                    return false;
         }
 
         // check left
         if (col > 0){
-            if (ship.getFromGrid(row, col-1).isPresent()){
-                try{
-                    this.connection[1].checkConnector(ship.getFromGrid(row, col-1).get().connection[3]);
-                }
-                catch(IllegalConnectionExc e){
-                    throw new IllegalConnectionExc("Invalid connection");
-                }
-            }
+            if (this.getNeighbor(ship, Orientation.WEST).isPresent())
+                if(!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
+                    return false;
         }
 
         // check down
         if (row < ship.getGridRowLegth()){
-            if (ship.getFromGrid(row-1, col).isPresent()){
-                try{
-                    this.connection[2].checkConnector(ship.getFromGrid(row-1, col).get().connection[0]);
-                }
-                catch(IllegalConnectionExc e){
-                    throw new IllegalConnectionExc("Invalid connection");
-                }
-            }
+            if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
+                if(!this.connection[2].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[0]))
+                    return false;
         }
 
         // check right
         if (col < ship.getGridColLength()){
-            if (ship.getFromGrid(row, col+1).isPresent()){
-                try{
-                    this.connection[3].checkConnector(ship.getFromGrid(row, col+1).get().connection[1]);
-                }
-                catch(IllegalConnectionExc e){
-                    throw new IllegalConnectionExc("Invalid connection");
-                }
-            }
+            if (this.getNeighbor(ship, Orientation.EAST).isPresent())
+                if(!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
+                    return false;
         }
+        return true;
     }
 
     public void rightRotate(){
@@ -99,25 +109,25 @@ public abstract class Component{
         
         // up 
         if (this.connection[0].type != "SmoothSide"){
-            if(row > 0 && !ship.getFromGrid(row-1, col).isPresent())
+            if(row > 0 && !this.getNeighbor(ship, Orientation.NORTH).isPresent())
                 count ++;
         }
 
         // left
         if (this.connection[1].type != "SmoothSide"){
-            if(col > 0 && !ship.getFromGrid(row, col-1).isPresent())
+            if(col > 0 && !this.getNeighbor(ship, Orientation.WEST).isPresent())
                 count ++;
         }
 
         // down
         if (this.connection[2].type != "SmoothSide"){
-            if(row < ship.getGridRowLegth() && !ship.getFromGrid(row+1, col).isPresent())
+            if(row < ship.getGridRowLegth() && !this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                 count ++;
         }
 
         // right
         if (this.connection[3].type != "SmoothSide"){
-            if(col < ship.getGridColLength() && !ship.getFromGrid(row, col+1).isPresent())
+            if(col < ship.getGridColLength() && !this.getNeighbor(ship, Orientation.EAST).isPresent())
                 count ++;
         }
 

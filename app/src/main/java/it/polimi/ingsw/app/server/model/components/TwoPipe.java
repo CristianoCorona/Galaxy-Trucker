@@ -1,17 +1,15 @@
 package it.polimi.ingsw.app.server.model.components;
 
-import it.polimi.ingsw.app.server.exceptions.IllegalConnectionExc;
-
 public class TwoPipe extends Connector{
     public TwoPipe(String type){
         this.type = type;
     }
 
     @Override
-    public void checkConnector(Connector otherConnector) throws IllegalConnectionExc {
+    public boolean checkConnector(Connector otherConnector) {
         if (otherConnector.type == "TwoPipe" || otherConnector.type == "UniversalPipe")
-            return;
+            return true;
         else
-            throw new IllegalConnectionExc("Incompatible connectors");
+            return false;
     }
 }
