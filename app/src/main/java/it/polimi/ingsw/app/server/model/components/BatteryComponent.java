@@ -2,17 +2,15 @@ package it.polimi.ingsw.app.server.model.components;
 
 public class BatteryComponent extends Component {
 
-    private final int maxCapacity;
-    protected int currentBatteries;
-    protected final String component_code = "BatteryComponent";
-    private Ship targetShip;
+    private int currentBatteries;
 
-    public BatteryComponent(Orientation orientation, Connector north, Connector west, Connector south, Connector east, int maxCapacity) {
+    // Constructor method
+    public BatteryComponent(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code, int maxCapacity) {
         super(orientation, north, west, south, east);
-        this.maxCapacity = maxCapacity;
         this.currentBatteries = maxCapacity;
     }
 
+    @Override
     public void useBattery(){
         if(currentBatteries == 0){
             throw new IllegalStateException("Battery has been emptied");
@@ -20,16 +18,9 @@ public class BatteryComponent extends Component {
         currentBatteries--;
     }
 
+    @Override
     public int getCurrentBatteries() {
         return currentBatteries;
     }
 
-    @Override
-    public void insertCorrectShipHandler(Ship target_ship, Component target_component) {
-    }
-
-    @Override
-    public void removeCorrectShipHandler(Ship target_ship, Component target_component) {
-
-    }
 }
