@@ -1,7 +1,14 @@
 # IS25-AM37
 
-## Professor
-- Ing. Alessandro Margara 
+## Professors and Tutors
+- Alessandro Margara (In charge Professor)
+-  Dario D’Abate (Teaching assistant and lab Supervisor)
+-  Gian Enrico Conti (Lab Supervisor)
+-  Giovanni Arriciati (lab Tutor)
+-  Filippo Balzarini (lab Tutor)
+-  Matteo Figini (lab Tutor)
+-  Luca Song (lab Tutor)
+-  Francesco Tarantino (lab Tutor)
 
 ## Group Members          
 - Cristiano Corona
