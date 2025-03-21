@@ -165,31 +165,19 @@ public abstract class Component{
         return;
     }
 
-    public void setCStrength() throws MethodNotFoundExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
-    }
-
-    public float getCStrength() throws MethodNotFoundExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
-    }
-
-    public int getEStrength() throws MethodNotFoundExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
-    }
-
-    public void setCrewmates(Type type, int num) throws MethodNotFoundExc, NoMoreSpaceExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
-    }
-
-    public int getCrewmates() throws MethodNotFoundExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
+    public int getPrimaryInfo() throws MethodNotFoundExc{
+        throw new MethodNotFoundExc();
     }
 
     public Type getType() throws MethodNotFoundExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
+        throw new MethodNotFoundExc();
     }
 
-    public void killCrewmates(int tokill) throws MethodNotFoundExc, NoMoreToKillExc{
-        throw new MethodNotFoundExc("This component doesnt implement this method");
+    public void setPrimaryInfo(int type) throws MethodNotFoundExc{
+        throw new MethodNotFoundExc();
+    }
+
+    public void removeUnit(int to_remove) throws MethodNotFoundExc, NoMoreToKillExc{
+        throw new MethodNotFoundExc();
     }
 }

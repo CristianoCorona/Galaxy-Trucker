@@ -49,7 +49,7 @@ public class Engine extends Component{
     }
 
     @Override
-    public int getEStrength(){
+    public int getPrimaryInfo(){
         return strength;
     }
 

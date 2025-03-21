@@ -38,16 +38,17 @@ public class Cannon extends Component{
     }
 
     @Override
-    public void setCStrength(){ // To set strength when placed
+    public void setPrimaryInfo(int info){ // To set strength when placed
         // Assuming orientation aligned with direction of the cannon.
-        if (this.orientation == Orientation.NORTH)
+        if (Orientation.values()[info] == Orientation.NORTH)
             strength = 1;
         else
             strength = (float) 0.5;
     } 
 
     @Override
-    public float getCStrength(){
-        return strength;
+    public int getPrimaryInfo(){
+        int out = (int) strength*10;
+        return out;
     }
 }
