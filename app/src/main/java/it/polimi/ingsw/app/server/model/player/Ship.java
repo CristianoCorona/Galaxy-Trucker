@@ -1,0 +1,156 @@
+package it.polimi.ingsw.app.server.model.player;
+
+
+import java.awt.*;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import it.polimi.ingsw.app.server.exceptions.*;
+import javafx.geometry.Orientation;
+
+import static jdk.internal.org.jline.reader.impl.LineReaderImpl.CompletionType.List;
+
+public class Ship {
+    private final ArrayList<ArrayList<Optional<Component>>> grid; //Matrix aren't type-safe because of variance properties
+    private final boolean[][] constraints; //this grid filters the valid boxes and depends on the game concrete instance
+    private final HashMap<String,ArrayList<Component>> components_map;
+    private final ArrayList<Component> sideboard;
+
+    public Ship(boolean[][] constraints) {
+        //initializing empty grid; size is as big as the biggest grid in the game
+        int col_max = 7, row_max = 5;
+        grid = new ArrayList<ArrayList<Optional<Component>>>();
+        for (int i = 0; i < row_max; i++) {
+            ArrayList<Optional<Component>> row = new ArrayList<Optional<Component>>();
+            for (int j = 0; j < col_max; j++) {
+                row.add(Optional.empty());
+            }
+            grid.add(row);
+        }
+        //constraints works as a stencil; it's provided by the GameClass
+        this.constraints = constraints;
+        components_map = new HashMap<String, ArrayList<Component>>();
+        sideboard = new ArrayList<Component>();
+    }
+
+    private boolean outOfBounds(int row, int col) {
+        return(row<0||row>=grid.size()||col<0||col>=grid.getFirst().size());
+    }
+
+    public Optional<Component> getFromGrid(int row, int col) throws OutOfBoundsExc{
+        if(outOfBounds(row,col)) throw new OutOfBoundsExc() ;
+        return grid.get(row).get(col);
+    }
+    public int getGridRowLength(){return grid.size();}
+    public int getGridColLength(){return grid.getFirst().size();}
+
+
+    public boolean checkConnections(){
+        Optional<Component> curr;
+        for(int i = 0; i < grid.size(); i++){
+            for(int j = 0; j < grid.get(i).size(); j++){
+                curr=grid.get(i).get(j);
+                if(curr.isPresent()){
+                    if(!curr.get().checkLegal()) return false;
+                }
+            }
+        }
+        return true;
+    }
+
+    public boolean checkIslands(){
+        //recursive
+        //find first item
+        Set<Component> visited = new HashSet<>(); //it will be used to keep track of visited "nodes"
+        Optional<Component> start=grid.stream() //Stream of ArrayList<Optional<Component>>
+                                        .flatMap(ArrayList::stream) //flatten the rows into a stream of Optional
+                                        .filter(Optional::isPresent) //discard empty ones
+                                        .map(Optional::get) //Stream of Components
+                                        .findAny(); //returns Optional<Component>
+        if(start.isEmpty()){
+            //todo; what should we do if the ship is empty?
+        }
+        visited=dfs(start.get(),visited);
+        //let's see if we found every welded component
+        Set<Component> welded = grid.stream()
+                .flatMap(ArrayList::stream)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+        return welded.equals(visited);
+    }
+
+    private Set<Component> dfs(Component node, Set<Component> visited){
+        //recursive implementation of DFS search for graphs
+        Optional<Component> neigh;
+        visited.add(node);
+
+        for (Orientation orientation : Orientation.values()) {
+            try {
+                neigh = node.getNeighbor(orientation);
+                if (neigh.isPresent() && !visited.contains(neigh.get())) {
+                    visited = dfs(neigh.get(), visited);
+                }
+            }
+            catch(OutOfBoundsExc e){} //if I reached the end of the grid, I can just check the remaining directions
+        }
+        return visited;
+    }
+
+    public void weldComponent(Component component, int row, int col) throws InvalidSpaceExc{
+        //check the availability of the requested placement
+        //within the main grid
+        if(outOfBounds(row,col)) throw new InvalidSpaceExc();
+        //check using constraints
+        if(!constraints[row][col]) throw new InvalidSpaceExc();
+        //check whether the space is already occupied
+        if(grid.get(row).get(col).isPresent()) throw new InvalidSpaceExc();
+
+        //the component can now be welded
+        grid.get(row).set(col,Optional.of(component));
+
+        //insertion in the map
+        String code = component.getCode();
+        if(!components_map.containsKey(code))
+            components_map.put(code,new ArrayList<Component>());
+        components_map.get(code).add(component);
+        return;
+    }
+
+    public void destroyComponent(int row, int col) throws EmptyExc,OutOfBoundsExc{
+        if(outOfBounds(row,col)) throw new OutOfBoundsExc();
+        Optional<Component> target =  grid.get(row).get(col);
+        if(target.isEmpty()) throw new EmptyExc();
+        //remove from map
+        String code = target.get().getCode()
+        components_map.get(code).remove(target.get());
+        //if the list is now empty, I can destroy it
+        if(components_map.get(code).isEmpty){
+            components_map.remove(code);
+        }
+        //remove from grid
+        grid.get(row).set(col,Optional.empty());
+    }
+
+    public void componentToSideboard(Component component) throws FullSideboardExc{
+        if(sideboard.size()==2) throw new FullSideBoardExc();
+        sideboard.add(component);
+    }
+
+    public Component componentFromSideboard(int i) throws InvalidSpaceExc,EmptyExc{
+        if(sideboard.isEmpty()) throw new EmptyExc();
+        try{return sideboard.get(i);}
+        catch(IndexOutOfBoundsException e){ throw new InvalidSpaceExc();}
+    }
+
+    public int countExposedConnectors(){
+        int count=0;
+        for(String s :  components_map.keySet()){
+            //for each component in the list, I compute exposed connectors and sum them
+            count+=components_map.get(s).stream()
+                    .map(c->c.countExposedConnectors(this))
+                    .sum();
+        }
+        return count;
+    }
+}
