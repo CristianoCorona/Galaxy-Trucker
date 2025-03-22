@@ -1,0 +1,22 @@
+package it.polimi.ingsw.app.server.model.components;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import java.util.Optional;
+
+public class SpecialCargoHold extends CargoHold {
+    public SpecialCargoHold(Connector north, Connector west, Connector south, Connector east, int maxCompartments) {
+        super(north, west, south, east, maxCompartments);
+        this.component_code = "SpecialCargoHold";
+    }
+
+    @Override
+    public void setPrimaryInfo(int cargotype) throws NoMoreSpaceExc{
+        for (int i = 0; i < cargoArray.size(); i++) {
+            if (cargoArray.get(i).isEmpty()) {
+                cargoArray.set(i, Optional.of(GoodsType.values()[cargotype]));
+                return;
+            }
+        }
+        throw new NoMoreSpaceExc();
+    }
+
+}
