@@ -1,8 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
 
 public class SmoothSide extends Connector{
-    public SmoothSide(String type){
-        this.type = type;
+    public SmoothSide(){
+        type = "SmoothSide";
     }
 
     @Override

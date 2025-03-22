@@ -6,9 +6,9 @@ import java.util.ArrayList;
 public class Engine extends Component{
     protected int strength;
 
-    public Engine(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code){
-        super(orientation, north, west, south, east);
-        this.component_code = component_code;
+    public Engine(Connector north, Connector west, Connector south, Connector east){
+        super(north, west, south, east);
+        component_code = "Engine";
         strength = 1; // already setted
     }
 

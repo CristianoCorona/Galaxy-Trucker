@@ -11,8 +11,8 @@ public abstract class Component{
     protected Orientation orientation;
     protected final Connector[] connection = new Connector[4]; // ea istance will be initialized later
 
-    public Component(Orientation orientation, Connector north, Connector west, Connector south, Connector east){
-        this.orientation = orientation;
+    public Component(Connector north, Connector west, Connector south, Connector east){
+        orientation = Orientation.NORTH;
 
         connection[0] = north;
         connection[1] = west;
@@ -169,15 +169,19 @@ public abstract class Component{
         throw new MethodNotFoundExc();
     }
 
+    public void setPrimaryInfo(int type) throws MethodNotFoundExc, NoMoreSpaceExc{
+        throw new MethodNotFoundExc();
+    }
+
+    public void removeUnit(int to_remove) throws MethodNotFoundExc, NoMoreToRemoveExc{
+        throw new MethodNotFoundExc();
+    }
+
     public Type getType() throws MethodNotFoundExc{
         throw new MethodNotFoundExc();
     }
 
-    public void setPrimaryInfo(int type) throws MethodNotFoundExc{
-        throw new MethodNotFoundExc();
-    }
-
-    public void removeUnit(int to_remove) throws MethodNotFoundExc, NoMoreToKillExc{
+    public ArrayList<Optional<GoodsType>> getCargoArray() throws MethodNotFoundExc{
         throw new MethodNotFoundExc();
     }
 }

@@ -6,9 +6,9 @@ import it.polimi.ingsw.app.server.exceptions.*;
 public class Cannon extends Component{
     protected float strength;
 
-    public Cannon(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code){
-        super(orientation, north, west, south, east);
-        this.component_code = component_code;
+    public Cannon(Connector north, Connector west, Connector south, Connector east){
+        super(north, west, south, east);
+        component_code = "Cannon";
         // strength will be set on placement
     }
 

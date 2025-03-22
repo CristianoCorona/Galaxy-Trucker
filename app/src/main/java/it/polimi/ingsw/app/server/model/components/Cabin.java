@@ -5,9 +5,9 @@ public class Cabin extends Component{
     private int num_crewmates;
     private Type type;
 
-    public Cabin(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code){
-        super(orientation, north, west, south, east);
-        this.component_code = component_code;
+    public Cabin(Connector north, Connector west, Connector south, Connector east){
+        super(north, west, south, east);
+        component_code = "Cabin";
     }
 
     @Override
@@ -31,9 +31,9 @@ public class Cabin extends Component{
     }
 
     @Override
-    public void removeUnit(int tokill) throws NoMoreToKillExc{
+    public void removeUnit(int tokill) throws NoMoreToRemoveExc{
         if (tokill > num_crewmates)
-            throw new NoMoreToKillExc();
+            throw new NoMoreToRemoveExc();
         num_crewmates =- tokill;
     }
 }

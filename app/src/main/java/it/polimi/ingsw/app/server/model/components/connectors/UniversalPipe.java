@@ -1,8 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
 
 public class UniversalPipe extends Connector{
-    public UniversalPipe(String type){
-        this.type = type;
+    public UniversalPipe(){
+        type = "UniversalPipe";
     }
 
     @Override

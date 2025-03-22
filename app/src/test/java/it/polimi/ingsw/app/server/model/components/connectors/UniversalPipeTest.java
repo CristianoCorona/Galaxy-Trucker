@@ -1,5 +1,4 @@
 package it.polimi.ingsw.app.server.model.components;
-import it.polimi.ingsw.app.server.exceptions.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -9,26 +8,26 @@ public class UniversalPipeTest{
 
     @Test
     void universalPipeOnePipeShouldConnect(){
-        universal_pipe = new UniversalPipe("UniversalPipe");
-        aux_pipe = new OnePipe("OnePipe"); 
+        universal_pipe = new UniversalPipe();
+        aux_pipe = new OnePipe(); 
         Assertions.assertEquals(true, universal_pipe.checkConnector(aux_pipe));
     }
     @Test
     void universalPipeTwoPipeShouldConnect(){
-        universal_pipe = new UniversalPipe("UniversalPipe");
-        aux_pipe = new TwoPipe("TwoPipe");
+        universal_pipe = new UniversalPipe();
+        aux_pipe = new TwoPipe();
         Assertions.assertEquals(true, universal_pipe.checkConnector(aux_pipe));
     }
     @Test
     void universalPipeUniversalPipeShouldConnect(){
-        universal_pipe = new UniversalPipe("UniversalPipe");
-        aux_pipe = new UniversalPipe("UniversalPipe");
+        universal_pipe = new UniversalPipe();
+        aux_pipe = new UniversalPipe();
         Assertions.assertEquals(true, universal_pipe.checkConnector(aux_pipe));
     }
     @Test
     void universalPipeSmoothSideShouldNotConnect(){
-        universal_pipe = new UniversalPipe("UniversalPipe");
-        aux_pipe = new SmoothSide("SmoothSide");
+        universal_pipe = new UniversalPipe();
+        aux_pipe = new SmoothSide();
         Assertions.assertEquals(false, universal_pipe.checkConnector(aux_pipe));
     }
 }

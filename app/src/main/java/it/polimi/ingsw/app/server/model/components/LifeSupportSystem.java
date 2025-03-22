@@ -6,9 +6,9 @@ import java.util.Map;
 public class LifeSupportSystem extends Component{
     private final Type type;
 
-    public LifeSupportSystem(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code, String color){
-        super(orientation, north, west, south, east);
-        this.component_code = component_code;
+    public LifeSupportSystem(Connector north, Connector west, Connector south, Connector east, String color){
+        super(north, west, south, east);
+        component_code = "LifeSupportSystem";
         if (color == "Orange")
             type  = Type.ORANGE_ALIEN;
         else  

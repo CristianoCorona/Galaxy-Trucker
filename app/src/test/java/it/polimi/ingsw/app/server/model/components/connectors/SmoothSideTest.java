@@ -1,5 +1,4 @@
 package it.polimi.ingsw.app.server.model.components;
-import it.polimi.ingsw.app.server.exceptions.*;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
@@ -9,26 +8,26 @@ public class SmoothSideTest{
 
     @Test
     void smoothSideOnePipeShouldNotConnect(){
-        smooth_side = new SmoothSide("SmoothSide");
-        aux_pipe = new OnePipe("OnePipe"); 
+        smooth_side = new SmoothSide();
+        aux_pipe = new OnePipe(); 
         Assertions.assertEquals(false, smooth_side.checkConnector(aux_pipe));
     }
     @Test
     void smoothSideTwoPipeShouldNotConnect(){
-        smooth_side = new SmoothSide("SmoothSide");
-        aux_pipe = new TwoPipe("TwoPipe");
+        smooth_side = new SmoothSide();
+        aux_pipe = new TwoPipe();
         Assertions.assertEquals(false, smooth_side.checkConnector(aux_pipe));
     }
     @Test
     void smoothSideUniversalPipeShouldNotConnect(){
-        smooth_side = new SmoothSide("SmoothSide");
-        aux_pipe = new UniversalPipe("UniversalPipe");
+        smooth_side = new SmoothSide();
+        aux_pipe = new UniversalPipe();
         Assertions.assertEquals(false, smooth_side.checkConnector(aux_pipe));
     }
     @Test
     void smoothSideSmoothSideShouldConnect(){
-        smooth_side = new SmoothSide("SmoothSide");
-        aux_pipe = new SmoothSide("SmoothSide");
+        smooth_side = new SmoothSide();
+        aux_pipe = new SmoothSide();
         Assertions.assertEquals(true, smooth_side.checkConnector(aux_pipe));
     }
 }

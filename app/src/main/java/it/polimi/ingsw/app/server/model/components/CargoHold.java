@@ -1,68 +1,61 @@
 package it.polimi.ingsw.app.server.model.components;
 import it.polimi.ingsw.app.server.exceptions.*;
-import java.lang.IllegalStateException;
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Optional;
 
 
 public class CargoHold extends Component {
 
     private final int maxCompartments; // 2 or 3 compartments
-    protected GoodsType[] cargoArray;
+    protected ArrayList<Optional<GoodsType>> cargoArray;
 
     // Constructor method
-    public CargoHold(Orientation orientation, Connector north, Connector west, Connector south, Connector east, String component_code, int maxCompartments) {
-        super(orientation, north, west, south, east);
+    public CargoHold(Connector north, Connector west, Connector south, Connector east, int maxCompartments) {
+        super(north, west, south, east);
         this.maxCompartments = maxCompartments;
-        this.cargoArray = new GoodsType[maxCompartments];
-        this.component_code = component_code;
+        this.cargoArray = new ArrayList<>(maxCompartments);
+        for(int i = 0; i < maxCompartments; i++)
+            cargoArray.add(Optional.empty());
+        this.component_code = "CargoHold";
     }
 
-    // Adds one item in first available compartment (only blue, green or yellow)
+    // Adds one item in first available compartment 
     @Override
-    public void addCargo(GoodsType cargo) {
-        if (cargo != GoodsType.BLUE && cargo != GoodsType.GREEN && cargo != GoodsType.YELLOW) {
+    public void setPrimaryInfo(int cargotype) throws NoMoreSpaceExc{
+        if (GoodsType.values()[cargotype] == GoodsType.RED)
             throw new IllegalArgumentException("This cargo can only hold blue, green or yellow goods!");
-        }
 
-        for (int i = 0; i < cargoArray.length; i++) {
-            if (cargoArray[i] == null) { // Finds first empty compartment
-                cargoArray[i] = cargo;
+        for (int i = 0; i < cargoArray.size(); i++) {
+            if (cargoArray.get(i).isEmpty()) { // Finds first empty compartment
+                cargoArray.set(i, Optional.of(GoodsType.values()[cargotype]));
                 return;
             }
         }
-        throw new IllegalStateException("Cargo is already full!");
+        throw new NoMoreSpaceExc();
     }
 
-    // removes item from a specific position
     @Override
-    public void removeCargo(int compartmentIndex) {
+    public void removeUnit(int compartmentIndex) throws NoMoreToRemoveExc{
         if (compartmentIndex < 0 || compartmentIndex >= maxCompartments) {
             throw new IllegalArgumentException("Invalid index: " + compartmentIndex);
         }
-        if (cargoArray[compartmentIndex] == null) {
-            throw new IllegalStateException("Compartment " + compartmentIndex + " already empty!");
+        if (cargoArray.get(compartmentIndex).isEmpty()) {
+            throw new NoMoreToRemoveExc();
         }
-        cargoArray[compartmentIndex] = null; // Empties the compartment
+        cargoArray.set(compartmentIndex, Optional.empty());
     }
 
-    // Getter
     @Override
-    public GoodsType[] getCargoArray() {
+    public ArrayList<Optional<GoodsType>> getCargoArray() {
         return cargoArray;
     }
 
-
-    //Arrays.copyOf(cargoArray, cargoArray.length)     returns a copy
-
-
-
     @Override
-    public int computeCredits() {
+    public int getPrimaryInfo() {
         int total = 0;
-        for (GoodsType cargo : cargoArray) {
-            if (cargo != null) {
-                total += cargo.getCreditValue();
-            }
+        for (int i=0; i<cargoArray.size(); i++) {
+            if (cargoArray.get(i).isPresent())
+                total += cargoArray.get(i).get().getCreditValue();
         }
         return total;
     }

@@ -1,8 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
 
 public class TwoPipe extends Connector{
-    public TwoPipe(String type){
-        this.type = type;
+    public TwoPipe(){
+        type = "TwoPipe";
     }
 
     @Override
