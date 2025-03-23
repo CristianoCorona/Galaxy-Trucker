@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.server.model.components;
+package it.polimi.ingsw.app.server.model.components.connectors;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 

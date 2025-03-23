@@ -1,7 +1,6 @@
 package it.polimi.ingsw.app.server.model.components;
 
-import java.util.ArrayList;
-import java.util.Map;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 
 public class LifeSupportSystem extends Component{
     private final Type type;
@@ -13,15 +12,6 @@ public class LifeSupportSystem extends Component{
             type  = Type.ORANGE_ALIEN;
         else  
             type = Type.PURPLE_ALIEN;
-    }
-
-    @Override
-    public void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map) {
-        return;
-    }
-    @Override
-    public void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map) {
-        return;
     }
 
     @Override

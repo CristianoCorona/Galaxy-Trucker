@@ -1,7 +1,9 @@
 package it.polimi.ingsw.app.server.model.components;
 import java.util.Optional;
 import java.util.ArrayList;
-import java.util.Map;
+
+import it.polimi.ingsw.app.server.model.components.connectors.*;
+import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 
 public abstract class Component{
@@ -42,46 +44,50 @@ public abstract class Component{
                 else
                     throw new OutOfBoundsExc();
             case Orientation.SOUTH:
-                if (row < ship.getGridRowLegth())
+                if (row < ship.getGridRowLength())
                     return ship.getFromGrid(row+1, col);
                 else
                     throw new OutOfBoundsExc();
-            case Orientation.EAST:
-                if (col < ship.getGridColLegth())
+            default:
+                if (col < ship.getGridColLength())
                     return ship.getFromGrid(row, col+1);
                 else
                     throw new OutOfBoundsExc();
         }
     }
                                                             
-    public boolean checkLegal(Ship ship) { // note that i'm never out of bound
+    public boolean checkLegal(Ship ship) { 
         // check up
-        if (row > 0){
+        try{
             if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
                 if(!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
                     return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check left
-        if (col > 0){
+        try{
             if (this.getNeighbor(ship, Orientation.WEST).isPresent())
                 if(!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
                     return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check down
-        if (row < ship.getGridRowLegth()){
+        try{
             if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                 if(!this.connection[2].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[0]))
                     return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check right
-        if (col < ship.getGridColLength()){
+        try{
             if (this.getNeighbor(ship, Orientation.EAST).isPresent())
                 if(!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
                     return false;
         }
+        catch (OutOfBoundsExc e){};
         return true;
     }
 
@@ -108,61 +114,42 @@ public abstract class Component{
         int count = 0;
         
         // up 
-        if (this.connection[0].type != "SmoothSide"){
-            if(row > 0 && !this.getNeighbor(ship, Orientation.NORTH).isPresent())
-                count ++;
+        if (this.connection[0].getType() != "SmoothSide"){
+            try{
+                if(!this.getNeighbor(ship, Orientation.NORTH).isPresent())
+                    count ++;
+            }
+            catch(OutOfBoundsExc e){};
         }
 
         // left
-        if (this.connection[1].type != "SmoothSide"){
-            if(col > 0 && !this.getNeighbor(ship, Orientation.WEST).isPresent())
-                count ++;
+        if (this.connection[1].getType() != "SmoothSide"){
+            try{
+                if(!this.getNeighbor(ship, Orientation.WEST).isPresent())
+                    count ++;
+            }
+            catch(OutOfBoundsExc e){};
         }
 
         // down
-        if (this.connection[2].type != "SmoothSide"){
-            if(row < ship.getGridRowLegth() && !this.getNeighbor(ship, Orientation.SOUTH).isPresent())
-                count ++;
+        if (this.connection[2].getType() != "SmoothSide"){
+            try{
+                if(!this.getNeighbor(ship, Orientation.SOUTH).isPresent())
+                    count ++;
+            }
+            catch(OutOfBoundsExc e){};
         }
 
         // right
-        if (this.connection[3].type != "SmoothSide"){
-            if(col < ship.getGridColLength() && !this.getNeighbor(ship, Orientation.EAST).isPresent())
-                count ++;
+        if (this.connection[3].getType() != "SmoothSide"){
+            try{
+                if(!this.getNeighbor(ship, Orientation.EAST).isPresent())
+                    count ++;
+            }
+            catch(OutOfBoundsExc e){};
         }
 
         return count;
-    }
-
-    public void insertCorrectShipDB(Map<String, ArrayList<Component>> components_map){
-        if (!components_map.containsKey(this.component_code))
-            components_map.put(this.component_code, new ArrayList<Component>()); // es: Array<Cannon> requires an uchecked cast.
-
-        components_map.get(this.component_code).add(this);
-        return;
-    }
-
-    public void removeCorrectShipDB(Map<String, ArrayList<Component>> components_map){
-        ArrayList<Component> component_list = components_map.get(this.component_code);
-
-        if (component_list != null) {
-            int index = -1;
-
-            for (int i = 0; i < component_list.size(); i++) {
-                Component component = component_list.get(i);
-                if (component == this) {
-                    index = i;
-                    break; 
-                }
-            }
-
-            if (index != -1) 
-                component_list.remove(index);
-
-            if (component_list.isEmpty()) 
-                components_map.remove(this.component_code);
-        }        
-        return;
     }
 
     public int getPrimaryInfo() throws MethodNotFoundExc{

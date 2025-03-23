@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model.components;
-import java.util.Optional;
-import java.util.ArrayList;
+
+import it.polimi.ingsw.app.server.model.player.*;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 
 public class Cannon extends Component{
@@ -15,26 +16,13 @@ public class Cannon extends Component{
     @Override
     public boolean checkLegal(Ship ship){
         // check cannon
-        switch(this.orientation){
-            case Orientation.NORTH:
-                if(row > 0 && this.getneighbor(ship, Orientation.NORTH).isPresent())
-                    return false;
-                break;
-            case Orientation.WEST:
-                if (col > 0 && this.getNeighbor(ship, Orientation.WEST).isPresent())
-                    return false;
-                break;
-            case Orientation.SOUTH:
-                if(row < ship.getGridRowLength() && this.getNeighbor(ship, Orientation.SOUTH).isPresent())
-                    return false;
-                break;
-            case Orientation.EAST: 
-                if (col < ship.getGridColLength() && this.getNeighbour(ship, Orientation.EAST).isPresent())
-                    return false;
-                break;
+        try{
+            if (getNeighbor(ship, orientation).isPresent()) 
+                return false;
         }
+        catch(OutOfBoundsExc e){};
 
-        super.checkLegal(ship, row, col);
+        return super.checkLegal(ship);
     }
 
     @Override

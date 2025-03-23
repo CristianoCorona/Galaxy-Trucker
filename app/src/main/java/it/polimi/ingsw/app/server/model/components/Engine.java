@@ -1,7 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
+
 import it.polimi.ingsw.app.server.exceptions.*;
-import java.util.Optional;
-import java.util.ArrayList;
+import it.polimi.ingsw.app.server.model.player.*;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 
 public class Engine extends Component{
     protected int strength;
@@ -19,31 +20,35 @@ public class Engine extends Component{
             return false;
 
         // check up
-        if (row > 0){
+        try{
             if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
-                   if (!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
-                       return false;
+                if (!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
+                    return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check left
-        if (col > 0){
+        try{
             if (this.getNeighbor(ship, Orientation.WEST).isPresent())
-                    if (!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
-                        return false;
+                if (!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
+                    return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check down (must be empty)
-        if (row < ship.getGridRowLength()){
+        try{
             if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                 return false;
         }
+        catch (OutOfBoundsExc e){};
 
         // check right
-        if (col < ship.getGridColLength()){
+        try{
             if (this.getNeighbor(ship, Orientation.EAST).isPresent())
-                    if (!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
-                        return false;
+                if (!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
+                    return false;
         }
+        catch (OutOfBoundsExc e){};
 
         return true;
     }

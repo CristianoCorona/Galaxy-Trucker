@@ -1,8 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.NoMoreToRemoveExc;
 
 public class BatteryComponent extends Component {
-
     private int currentBatteries;
 
     // Constructor method

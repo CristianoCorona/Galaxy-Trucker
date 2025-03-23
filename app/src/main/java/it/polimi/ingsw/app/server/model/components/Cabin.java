@@ -1,4 +1,6 @@
 package it.polimi.ingsw.app.server.model.components;
+
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 
 public class Cabin extends Component{

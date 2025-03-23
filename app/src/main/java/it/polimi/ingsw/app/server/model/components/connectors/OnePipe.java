@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.server.model.components;
+package it.polimi.ingsw.app.server.model.components.connectors;
 
 public class OnePipe extends Connector{
     public OnePipe(){
