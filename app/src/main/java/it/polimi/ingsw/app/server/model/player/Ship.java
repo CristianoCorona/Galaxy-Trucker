@@ -1,22 +1,20 @@
 package it.polimi.ingsw.app.server.model.player;
 
 
-import java.awt.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import it.polimi.ingsw.app.server.model.components.connectors.*;
+import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.exceptions.*;
-import javafx.geometry.Orientation;
-
-import static jdk.internal.org.jline.reader.impl.LineReaderImpl.CompletionType.List;
 
 public class Ship {
     private final ArrayList<ArrayList<Optional<Component>>> grid; //Matrix aren't type-safe because of variance properties
     private final boolean[][] constraints; //this grid filters the valid boxes and depends on the game concrete instance
     private final HashMap<String,ArrayList<Component>> components_map;
-    private final ArrayList<Component> sideboard;
+    private final ArrayList<Optional<Component>> sideboard;
 
-    public Ship(boolean[][] constraints) {
+    public Ship(boolean[][] constraints,int starting_row, int starting_col) {
         //initializing empty grid; size is as big as the biggest grid in the game
         int col_max = 7, row_max = 5;
         grid = new ArrayList<ArrayList<Optional<Component>>>();
@@ -30,7 +28,18 @@ public class Ship {
         //constraints works as a stencil; it's provided by the GameClass
         this.constraints = constraints;
         components_map = new HashMap<String, ArrayList<Component>>();
-        sideboard = new ArrayList<Component>();
+        sideboard = new ArrayList<>();
+        sideboard.add(Optional.empty());
+        sideboard.add(Optional.empty());
+        //add the starting cabin
+        Connector pipe = new UniversalPipe();
+        Component starting_cabin=new Cabin(pipe,pipe,pipe,pipe);
+        try{
+            weldComponent(starting_cabin,starting_row,starting_col);
+        }
+        catch (InvalidSpaceExc e){
+            System.out.println(e.getMessage());
+        }
     }
 
     private boolean outOfBounds(int row, int col) {
@@ -51,7 +60,7 @@ public class Ship {
             for(int j = 0; j < grid.get(i).size(); j++){
                 curr=grid.get(i).get(j);
                 if(curr.isPresent()){
-                    if(!curr.get().checkLegal()) return false;
+                    if(!curr.get().checkLegal(this)) return false;
                 }
             }
         }
@@ -87,7 +96,7 @@ public class Ship {
 
         for (Orientation orientation : Orientation.values()) {
             try {
-                neigh = node.getNeighbor(orientation);
+                neigh = node.getNeighbor(this, orientation);
                 if (neigh.isPresent() && !visited.contains(neigh.get())) {
                     visited = dfs(neigh.get(), visited);
                 }
@@ -110,7 +119,7 @@ public class Ship {
         grid.get(row).set(col,Optional.of(component));
 
         //insertion in the map
-        String code = component.getCode();
+        String code = component.getComponentCode();
         if(!components_map.containsKey(code))
             components_map.put(code,new ArrayList<Component>());
         components_map.get(code).add(component);
@@ -122,25 +131,26 @@ public class Ship {
         Optional<Component> target =  grid.get(row).get(col);
         if(target.isEmpty()) throw new EmptyExc();
         //remove from map
-        String code = target.get().getCode()
+        String code = target.get().getComponentCode();
         components_map.get(code).remove(target.get());
         //if the list is now empty, I can destroy it
-        if(components_map.get(code).isEmpty){
+        if(components_map.get(code).isEmpty()){
             components_map.remove(code);
         }
         //remove from grid
         grid.get(row).set(col,Optional.empty());
     }
 
-    public void componentToSideboard(Component component) throws FullSideboardExc{
-        if(sideboard.size()==2) throw new FullSideBoardExc();
-        sideboard.add(component);
+
+    public void componentToSideboard(Component component) throws NoMoreSpaceExc{
+        if (sideboard.getFirst().isPresent() && sideboard.get(1).isPresent()) throw new NoMoreSpaceExc();
+        if(sideboard.getFirst().isEmpty()) sideboard.set(0,Optional.of(component));
+        else sideboard.set(1,Optional.of(component));
     }
 
-    public Component componentFromSideboard(int i) throws InvalidSpaceExc,EmptyExc{
-        if(sideboard.isEmpty()) throw new EmptyExc();
-        try{return sideboard.get(i);}
-        catch(IndexOutOfBoundsException e){ throw new InvalidSpaceExc();}
+    public Component componentFromSideboard(int i) throws EmptyExc{
+        if(sideboard.get(i).isEmpty()) throw new EmptyExc();
+        return sideboard.get(i).get();
     }
 
     public int countExposedConnectors(){
@@ -149,7 +159,7 @@ public class Ship {
             //for each component in the list, I compute exposed connectors and sum them
             count+=components_map.get(s).stream()
                     .map(c->c.countExposedConnectors(this))
-                    .sum();
+                    .reduce(count,Integer::sum);
         }
         return count;
     }
