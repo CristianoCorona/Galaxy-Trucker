@@ -56,33 +56,47 @@ public abstract class Component{
         }
     }
                                                             
-    public boolean checkLegal(Ship ship) { 
+    public boolean checkLegal(Ship ship) {
+        int offset;
+        int aux;
         // check up
         if(row > 0){
-            if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
-                if(!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
+            if (this.getNeighbor(ship, Orientation.NORTH).isPresent()){
+                offset = (4 - this.orientation.ordinal()) % 4;
+                aux = (6 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[aux]))
                     return false;
+            }
         }
 
         // check left
         if(col > 0){
-            if (this.getNeighbor(ship, Orientation.WEST).isPresent())
-                if(!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
+            if (this.getNeighbor(ship, Orientation.WEST).isPresent()){
+                offset = (5 - this.orientation.ordinal()) % 4;
+                aux = (7 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[aux]))
                     return false;
+            }
         }
 
         // check down
         if(row < ship.getGridRowLength()){
-            if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
-                if(!this.connection[2].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[0]))
+            if (this.getNeighbor(ship, Orientation.SOUTH).isPresent()){
+                offset = (6 - this.orientation.ordinal()) % 4;
+                aux = (4 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[aux]))
                     return false;
+            }
         }
 
         // check right
         if(col < ship.getGridColLength()){
-            if (this.getNeighbor(ship, Orientation.EAST).isPresent())
-                if(!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
+            if (this.getNeighbor(ship, Orientation.EAST).isPresent()){
+                offset = (7 - this.orientation.ordinal()) % 4;
+                aux = (5 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[aux]))
                     return false;
+            }
         }
         return true;
     }
@@ -108,33 +122,37 @@ public abstract class Component{
 
     public int countExposedConnectors(Ship ship){
         int count = 0;
-        
+
+        int offset = (4 - this.orientation.ordinal()) % 4;
         // up 
-        if (this.connection[0].getType() != "SmoothSide"){
+        if (this.connection[offset].getType() != "SmoothSide"){
             if(row > 0){
                 if(!this.getNeighbor(ship, Orientation.NORTH).isPresent())
                     count ++;
             }
         }
 
+        offset = (5 - this.orientation.ordinal()) % 4;
         // left
-        if (this.connection[1].getType() != "SmoothSide"){
+        if (this.connection[offset].getType() != "SmoothSide"){
             if(col > 0){
                 if(!this.getNeighbor(ship, Orientation.WEST).isPresent())
                     count ++;
             }
         }
 
+        offset = (6 - this.orientation.ordinal()) % 4;
         // down
-        if (this.connection[2].getType() != "SmoothSide"){
+        if (this.connection[offset].getType() != "SmoothSide"){
             if(row < ship.getGridRowLength()){
                 if(!this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                     count ++;
             }
         }
 
+        offset = (7 - this.orientation.ordinal()) % 4;
         // right
-        if (this.connection[3].getType() != "SmoothSide"){
+        if (this.connection[offset].getType() != "SmoothSide"){
             if(col < ship.getGridColLength()){
                 if(!this.getNeighbor(ship, Orientation.EAST).isPresent())
                     count ++;
@@ -142,6 +160,29 @@ public abstract class Component{
         }
 
         return count;
+    }
+
+    public boolean isConnected(Ship ship, Orientation tocheck){ //assuming checkLegal() has already been called
+        int offset;
+        switch(tocheck){
+            case Orientation.NORTH:
+                offset = (4 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            case Orientation.WEST:
+                offset = (5 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            case Orientation.SOUTH:
+                offset = (6 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            default:
+                offset = (7 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+        }
+        return true;
     }
 
     public int getPrimaryInfo() throws MethodNotFoundExc{
