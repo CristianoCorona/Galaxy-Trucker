@@ -44,12 +44,12 @@ public abstract class Component{
                 else
                     throw new OutOfBoundsExc();
             case Orientation.SOUTH:
-                if (row < ship.getGridRowLength())
+                if (row < ship.getGridColLength())
                     return ship.getFromGrid(row+1, col);
                 else
                     throw new OutOfBoundsExc();
             default:
-                if (col < ship.getGridColLength())
+                if (col < ship.getGridRowLength())
                     return ship.getFromGrid(row, col+1);
                 else
                     throw new OutOfBoundsExc();
@@ -58,36 +58,32 @@ public abstract class Component{
                                                             
     public boolean checkLegal(Ship ship) { 
         // check up
-        try{
+        if(row > 0){
             if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
                 if(!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
                     return false;
         }
-        catch (OutOfBoundsExc e){};
 
         // check left
-        try{
+        if(col > 0){
             if (this.getNeighbor(ship, Orientation.WEST).isPresent())
                 if(!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
                     return false;
         }
-        catch (OutOfBoundsExc e){};
 
         // check down
-        try{
+        if(row < ship.getGridRowLength()){
             if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                 if(!this.connection[2].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[0]))
                     return false;
         }
-        catch (OutOfBoundsExc e){};
 
         // check right
-        try{
+        if(col < ship.getGridColLength()){
             if (this.getNeighbor(ship, Orientation.EAST).isPresent())
                 if(!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
                     return false;
         }
-        catch (OutOfBoundsExc e){};
         return true;
     }
 
@@ -115,38 +111,34 @@ public abstract class Component{
         
         // up 
         if (this.connection[0].getType() != "SmoothSide"){
-            try{
+            if(row > 0){
                 if(!this.getNeighbor(ship, Orientation.NORTH).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
         // left
         if (this.connection[1].getType() != "SmoothSide"){
-            try{
+            if(col > 0){
                 if(!this.getNeighbor(ship, Orientation.WEST).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
         // down
         if (this.connection[2].getType() != "SmoothSide"){
-            try{
+            if(row < ship.getGridRowLength()){
                 if(!this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
         // right
         if (this.connection[3].getType() != "SmoothSide"){
-            try{
+            if(col < ship.getGridColLength()){
                 if(!this.getNeighbor(ship, Orientation.EAST).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
         return count;
