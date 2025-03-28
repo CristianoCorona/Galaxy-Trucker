@@ -10,7 +10,7 @@ public class Cannon extends Component{
     public Cannon(Connector north, Connector west, Connector south, Connector east){
         super(north, west, south, east);
         component_code = "Cannon";
-        // strength will be set on placement
+        strength = 1;
     }
 
     @Override
@@ -26,8 +26,7 @@ public class Cannon extends Component{
     }
 
     @Override
-    public void setPrimaryInfo(int info){ // To set strength when placed
-        // Assuming orientation aligned with direction of the cannon.
+    public void setPrimaryInfo(int info){ // To set strenght on rotation.
         if (Orientation.values()[info] == Orientation.NORTH)
             strength = 1;
         else
@@ -36,7 +35,20 @@ public class Cannon extends Component{
 
     @Override
     public int getPrimaryInfo(){
+        // Assuming orientation aligned with direction of the cannon.
         int out = (int) strength*10;
         return out;
+    }
+
+    @Override
+    public void rightRotate() {
+        super.rightRotate();
+        this.setPrimaryInfo(this.orientation.ordinal());
+    }
+
+    @Override
+    public void leftRotate() {
+        super.leftRotate();
+        this.setPrimaryInfo(this.orientation.ordinal());
     }
 }
