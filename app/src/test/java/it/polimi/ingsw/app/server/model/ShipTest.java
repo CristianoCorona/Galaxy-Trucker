@@ -37,7 +37,7 @@ public class ShipTest {
     //empty ship, it just contains the starting cabin
     @BeforeEach
     public void setUp() {
-        ship = new Ship(constraints, starting_row, starting_col);
+        ship = new Ship(constraints);
     }
 
     @BeforeAll
@@ -52,7 +52,7 @@ public class ShipTest {
         Component c6 = new ShieldGenerator(uni,one,two,one);
         Component c7 = new DoubleEngine(smooth,one,smooth,two);
 
-        correct_ship1 = new Ship(constraints, starting_row, starting_col);
+        correct_ship1 = new Ship(constraints);
 
         correct_ship1.weldComponent(c1,starting_row,starting_col+1);
         correct_ship1.weldComponent(c2,starting_row,starting_col+2);
@@ -67,14 +67,14 @@ public class ShipTest {
         Component c9 = new StructuralModule(one,smooth,smooth,two);
         Component c10 = new StructuralModule(smooth,two,two,smooth);
 
-        correct_ship2 = new Ship(constraints, starting_row, starting_col);
+        correct_ship2 = new Ship(constraints);
 
         correct_ship2.weldComponent(c8,starting_row, starting_col+1);
         correct_ship2.weldComponent(c9,starting_row+1,starting_col);
         correct_ship2.weldComponent(c10,starting_row+1,starting_col+1);
 
         //wrong n1
-        wrong_ship1 = new Ship(constraints, starting_row, starting_col);
+        wrong_ship1 = new Ship(constraints);
 
         Component c4_0 = new DoubleCannon(smooth,one,two,one);
         Component c1_0 = new Cannon(smooth,one,two,one);
@@ -93,7 +93,7 @@ public class ShipTest {
         Component c8_1 = new StructuralModule(smooth,two,smooth,two);
 
 
-        wrong_ship2 = new Ship(constraints, starting_row, starting_col);
+        wrong_ship2 = new Ship(constraints);
 
         wrong_ship2.weldComponent(c10_1,starting_row,starting_col+1);
         wrong_ship2.weldComponent(c9_1,starting_row+1,starting_col+1);
@@ -109,7 +109,7 @@ public class ShipTest {
         Component c5_2 = new LifeSupportSystem(uni,two,one,one,"Orange");
 
 
-        disconnected_ship1 = new Ship(constraints, starting_row, starting_col);
+        disconnected_ship1 = new Ship(constraints);
 
         disconnected_ship1.weldComponent(c9_2,disconnected_ship1.getGridColLength()-1,1); //bottom left corner
         disconnected_ship1.weldComponent(c10_2,disconnected_ship1.getGridColLength()-1,2);
@@ -124,7 +124,7 @@ public class ShipTest {
         Component c9_3 = new StructuralModule(one,smooth,smooth,two);
 
 
-        disconnected_ship2 = new Ship(constraints, starting_row, starting_col);
+        disconnected_ship2 = new Ship(constraints);
 
         disconnected_ship2.weldComponent(c2_3,starting_row+1,starting_col);
         disconnected_ship2.weldComponent(c9_3,starting_row+1,starting_col+1);

@@ -103,7 +103,7 @@ public class Ship {
         for (Orientation orientation : Orientation.values()) {
             try {
                 neigh = node.getNeighbor(this, orientation);
-                if (neigh.isPresent() && !visited.contains(neigh.get()) && ) { //todo: check smooth-smooth
+                if (neigh.isPresent() && !visited.contains(neigh.get()) ) { //todo: && check smooth-smooth
                     visited = dfs(neigh.get(), visited);
                 }
             }
@@ -125,8 +125,6 @@ public class Ship {
         component.setPosition(row,col);
         //the component can now be welded
         grid.get(row).set(col,Optional.of(component));
-        //setting position after
-        component.setPosition(row, col);
 
         //insertion in the map
         String code = component.getComponentCode();
@@ -150,8 +148,6 @@ public class Ship {
         //remove from grid
         grid.get(row).set(col,Optional.empty());
     }
-
-
 
 
     public void componentToSideboard(Component component) throws NoMoreSpaceExc{
