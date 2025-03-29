@@ -9,6 +9,7 @@ public abstract class Card {
     final protected int lostDays;
     final protected int rewardCredits;
     final protected int lostThings;
+    final protected Context context;
 
     public Card(String name, int level, int lostDays, int rewardCredits, int lostThings) {
         this.name = name;
@@ -16,6 +17,7 @@ public abstract class Card {
         this.lostDays = lostDays;
         this.rewardCredits = rewardCredits;
         this.lostThings = lostThings;
+        context = Context.SHOW;
     }
 
     @Override
@@ -29,4 +31,9 @@ public abstract class Card {
     }
 
     public abstract void effect(Game game);
+    public abstract void handleDecision(PlayerColor color, boolean choice, int row, int col);
+
+    public Context getContext() {
+        return context;
+    }
 }
