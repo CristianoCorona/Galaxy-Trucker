@@ -1,23 +1,26 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.player.*;
 
 public abstract class Card {
 
     final protected String name;
+    final protected Game game;
+    final protected Context context;
     final protected int level;
     final protected int lostDays;
     final protected int rewardCredits;
     final protected int lostThings;
-    final protected Context context;
 
-    public Card(String name, int level, int lostDays, int rewardCredits, int lostThings) {
+    public Card(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
         this.name = name;
+        this.game = game;
+        this.context = context; //context has to be created before cards
         this.level = level;
         this.lostDays = lostDays;
         this.rewardCredits = rewardCredits;
         this.lostThings = lostThings;
-        context = Context.SHOW;
     }
 
     @Override
@@ -30,10 +33,14 @@ public abstract class Card {
                 '}';
     }
 
-    public abstract void effect(Game game);
-    public abstract void handleDecision(PlayerColor color, boolean choice, int row, int col);
-
-    public Context getContext() {
-        return context;
-    }
+    public abstract void effect();
+    public abstract void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target);
+    public abstract void setUp();
+    public abstract void show();
+    public abstract void criterion();
+    public abstract void attack();
+    public abstract void choice();
+    public abstract void penalty();
+    public abstract void reward();
+    public abstract void end();
 }
