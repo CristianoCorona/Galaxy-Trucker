@@ -1,31 +1,33 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 
 public class OpenSpace extends Card {
 
     private int count;
     private Player currentPlayer;
+    private HashSet<Component> usedDoubleEngines;
 
     public OpenSpace(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
         super(name, game,context, level, lostDays, rewardCredits, lostThings);
-        count=0; //I start from the first player; active players needs to be ordered
+        count=0; //I start from the first player; active players needs to be ordered when we start card resolution
         currentPlayer = null;
-    }
-
-    @Override
-    public void effect(){ //visitor application
-        context.getCurrentContextType().action(game);
+        usedDoubleEngines=new HashSet<>();
     }
 
     @Override
     public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
         try{
-            game.getPlayerByColor(PlayerColor).improveCriterion(row_battery,col_battery,row_target,col_target); //todo: discuss with Player section
+            game.getPlayerByColor(PlayerColor).improveCriterion(row_battery,col_battery); //todo: discuss with Player section;
+            usedDoubleEngines.add(currentPlayer.getShip().getFromGrid(row_target,col_target));
+            if(usedDoubleEngines.equals(currentPlayer.getComponentsFromType(DoubleEngine.class))||currentPlayer.getBatteries()==0)
+                currentPlayer.setChoiceNeeded(false); //If he already used all of its doubleEngines or he has no more batteries
         }
         catch(){}; //todo:depends on thrown exception
     }
@@ -38,7 +40,9 @@ public class OpenSpace extends Card {
         }
         catch (IndexOutOfBoundsException e){ //active players are finished
             context.setCurrentContextType(ContextType.END);
+            effect();
         }
+        usedDoubleEngines.clear();
         ArrayList<Player> playersInvolved = new ArrayList<>();
         playersInvolved.add(currentPlayer);
         context.setPlayersInvolved(playersInvolved);
@@ -68,7 +72,8 @@ public class OpenSpace extends Card {
 
     @Override
     public void choice() {
-        //current player is satisfied; we can reward him
+        //current player is satisfied; we can reward him AND he is not required to choose anymore!
+        currentPlayer.setChoiceNeeded(false);
         context.setCurrentContextType(ContextType.REWARD);
         effect();
     }
@@ -89,8 +94,9 @@ public class OpenSpace extends Card {
         for(Player player : game.getActivePlayers()){
             if(player.getEnginePower()==0 || player.isDubbed()){ game.endFlight(player);}
         }
-
-        //2) Clean up context
+        //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
+        game.orderActivePlayers();
+        //3) Clean up context
         context.reset();
     }
 

@@ -142,6 +142,8 @@ public class Ship {
     }
 
 
+
+
     public void componentToSideboard(Component component) throws NoMoreSpaceExc{
         if (sideboard.getFirst().isPresent() && sideboard.get(1).isPresent()) throw new NoMoreSpaceExc();
         if(sideboard.getFirst().isEmpty()) sideboard.set(0,Optional.of(component));
