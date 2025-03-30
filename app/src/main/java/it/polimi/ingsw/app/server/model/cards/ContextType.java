@@ -10,54 +10,54 @@ import java.util.List;
 public enum ContextType {
     SETUP{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().setUp();
+        public void action(Context context) {
+            context.getCurrentCard().setUp();
         }
     },
     SHOW{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().show();
+        public void action(Context context) {
+            context.getCurrentCard().show();
         }
     },
     CRITERION{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().criterion();
+        public void action(Context context) {
+            context.getCurrentCard().criterion();
         }
     },
     ATTACK{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().attack();
+        public void action(Context context) {
+            context.getCurrentCard().attack();
         }
     },
     CHOICE{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().choice();
+        public void action(Context context) {
+            context.getCurrentCard().choice();
         }
     },
     PENALTY{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().penalty();
+        public void action(Context context) {
+            context.getCurrentCard().penalty();
         }
     },
     REWARD{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().reward();
+        public void action(Context context) {
+            context.getCurrentCard().reward();
         }
     },
     END{
         @Override
-        public void action(Game game) {
-            game.getFlightboard().getCurrentCard().end();
+        public void action(Context context) {
+            context.getCurrentCard().end();
         }
     };
 
 
 
-    public abstract void action(Game game);
+    public abstract void action(Context context);
 }

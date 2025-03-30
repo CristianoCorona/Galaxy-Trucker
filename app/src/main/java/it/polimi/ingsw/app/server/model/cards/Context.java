@@ -18,6 +18,7 @@ public class Context {
     private Penalty currentPenalty;
     private List<GoodsType> currentReward;
     private ContextType currentContextType;
+    private Card currentCard;
 
     public Context(Game game) {
         this.game = game;
@@ -28,6 +29,7 @@ public class Context {
         currentPenalty = null;
         currentReward = new ArrayList<>();
         currentContextType = ContextType.SETUP;
+        currentCard = null;
     }
 
     //Getter
@@ -57,6 +59,10 @@ public class Context {
 
     public ContextType getCurrentContextType() {
         return currentContextType;
+    }
+
+    public Card getCurrentCard() {
+        return currentCard;
     }
 
     //Setter
@@ -89,6 +95,10 @@ public class Context {
         this.currentContextType = currentContextType;
     }
 
+    public void setCurrentCard(Card currentCard) {
+        this.currentCard = currentCard;
+    }
+
     public void reset(){
         playersInvolved.clear();
         availablePlanets.clear();
@@ -97,6 +107,7 @@ public class Context {
         currentPenalty = null;
         currentReward.clear();
         currentContextType = ContextType.SETUP;
+        currentCard = null;
     }
 
     public HashMap<Player,Integer> evaluateCriterion(){
