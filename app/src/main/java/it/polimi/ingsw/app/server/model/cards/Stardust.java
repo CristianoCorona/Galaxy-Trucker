@@ -1,14 +1,20 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.player.Player;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.LinkedList;
 import java.util.stream.Collectors;
 
 public class Stardust extends Card{
 
-    public Stardust(String name, int level, int lostDays, int rewardCredits, int lostThings) {
-        super(name, level, lostDays, rewardCredits, lostThings);
+    private int count;
+    private Player currentPlayer;
+
+    public Stardust(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        count=0;
     }
 
     @Override
@@ -22,9 +28,25 @@ public class Stardust extends Card{
                                         })
                                         .collect(Collectors.toList());
 
-        for(Shipboard s: players){
-            n=p.countExposedConnectors();//todo;don't know where the method will be
+        for(Ship s: players){
+            n=s.countExposedConnectors();//todo;don't know where the method will be
             game.getFlightboard().moveBackwards(s.getRocket(),n); //todo
+        }
+    }
+
+    @Override
+    public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
+
+    }
+
+    @Override
+    public void setUp() {
+        try{
+            currentPlayer=game.getActivePlayers(count);
+        }
+        catch (IndexOutOfBoundsException e){ //active players are finished
+            context.setCurrentContextType(ContextType.END);
+            effect();
         }
     }
 }

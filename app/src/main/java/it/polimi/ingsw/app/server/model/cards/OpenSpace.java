@@ -12,7 +12,7 @@ public class OpenSpace extends Card {
 
     private int count;
     private Player currentPlayer;
-    private HashSet<Component> usedDoubleEngines;
+    private final HashSet<Component> usedDoubleEngines;
 
     public OpenSpace(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
         super(name, game,context, level, lostDays, rewardCredits, lostThings);
@@ -24,9 +24,9 @@ public class OpenSpace extends Card {
     @Override
     public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
         try{
-            game.getPlayerByColor(PlayerColor).improveCriterion(row_battery,col_battery); //todo: discuss with Player section;
+            game.getPlayerByColor(color).improveCriterion(row_battery,col_battery); //todo: discuss with Player section;
             usedDoubleEngines.add(currentPlayer.getShip().getFromGrid(row_target,col_target));
-            if(usedDoubleEngines.equals(currentPlayer.getComponentsFromType(DoubleEngine.class))||currentPlayer.getBatteries()==0)
+            if(usedDoubleEngines.equals(currentPlayer.getShip().getComponentsMap().get("DoubleEngine"))||currentPlayer.getBatteries()==0)
                 currentPlayer.setChoiceNeeded(false); //If he already used all of its doubleEngines or he has no more batteries
         }
         catch(){}; //todo:depends on thrown exception
@@ -98,6 +98,7 @@ public class OpenSpace extends Card {
         game.orderActivePlayers();
         //3) Clean up context
         context.reset();
+        //todo: logic for game-state system
     }
 
     @Override

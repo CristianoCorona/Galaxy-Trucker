@@ -34,7 +34,7 @@ public abstract class Card {
     }
 
     public void effect(){
-        context.getCurrentContextType().action(game);
+        context.getCurrentContextType().action(context);
     }
     public abstract void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target);
     public abstract void setUp();

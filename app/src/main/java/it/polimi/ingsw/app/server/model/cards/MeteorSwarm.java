@@ -13,7 +13,7 @@ public class MeteorSwarm extends Card {
     private final List<Hit> incomingMeteors;
     private Hit currentMeteor;
     private int count;
-    private HashMap<Player,Component> targets;
+    private final HashMap<Player,Component> targets;
 
     public MeteorSwarm(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings,  List<Hit> incomingMeteors) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
@@ -59,7 +59,14 @@ public class MeteorSwarm extends Card {
         playersInvolved.add(game.getPlayerByPosition(1));
         context.setPlayersInvolved(playersInvolved);
         //move on
+        context.setCurrentContextType(ContextType.SHOW);
+    }
+
+    @Override
+    public void show() {
+        //leader wants to roll dices and face the meteor
         context.setCurrentContextType(ContextType.ATTACK);
+        effect();
     }
 
     @Override
@@ -71,18 +78,23 @@ public class MeteorSwarm extends Card {
         ArrayList<Player> playersInvolved = new ArrayList<>();
         playersInvolved.addAll(game.getActivePlayers());
         for (Player player : playersInvolved) { //todo: might be synchronized
-            Optional<Component> target = player.getHitComponent(currentMeteor.getOrientation(),dices_result); //todo: implement in player/ship
-            if(target.isPresent() && currentMeteor.requiresChoice(player,target.get())) {
-                player.setChoiceNeeded(true);
-                sent = true;
+            Optional<Component> target = player.getShip().getHitComponent(currentMeteor.getOrientation(),dices_result); //todo: implement in player/ship
+            if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
+            else{
+                targets.put(player,target.get());
+                if(currentMeteor.requiresChoice(player,target.get())) {
+                    sent = true;
+                }
             }
         }
         if(sent){
+            //set involved players: who ahs a choice?
             context.setCurrentContextType(ContextType.CHOICE);
             return;
         }
         else{ //no one has to choose
             context.setCurrentContextType(ContextType.PENALTY);
+            effect();
         }
     }
 
@@ -91,6 +103,7 @@ public class MeteorSwarm extends Card {
         //the view of the last player to choose calls the effect() method
         //every player has decided
         context.setCurrentContextType(ContextType.PENALTY);
+        effect();
     }
 
     @Override
@@ -98,9 +111,28 @@ public class MeteorSwarm extends Card {
         for(Player player : context.getPlayersInvolved()){
             if(!player.getShipSafe()){
                 Component target = targets.get(player);
-                player.destroyComponent(target.getRow(),target.getCol());
+                player.getShip().destroyComponent(target.getRow(),target.getCol());
             }
-            //todo->state shift to validation + return in SETUP
+            //todo->state shift to validation + return in SETUP (incrementing count,...)
         }
+    }
+
+    @Override
+    public void end() {
+        for (Player player : game.getActivePlayers()){
+            if(player.getCrewmates()==0){
+                game.endFlight(player);
+            }
+        }
+        context.reset();
+        //todo: logic for game-state system
+    }
+
+    @Override
+    public void criterion() {
+    }
+
+    @Override
+    public void reward() {
     }
 }
