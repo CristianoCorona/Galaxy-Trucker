@@ -30,8 +30,8 @@ This project is a Java-based implementation of the table game **Galaxy Trucker**
 
 | Functionality    | State                                      | Notes                                                                    |
 |------------------|--------------------------------------------|--------------------------------------------------------------------------|
-| BaseRules        |  <span style="color:orange">60%</span>🟠 | In progress                                                              |
-| CompleteRules    |  <span style="color:green">50%</span> 🟠 | In progress                                                              |
+| BaseRules        |  <span style="color:orange">80%</span>🟠 | In progress                                                              |
+| CompleteRules    |  <span style="color:green">75%</span> 🟠 | In progress                                                              |
 | Controller       |  <span style="color:orange">20%</span>   🟠 | Designing                                                                         |
 | CLI              |  <span style="color:green">0%</span>  🔴 |                                                                          |
 | GUI              |  <span style="color:green">0%</span>  🔴 |                                                                          |
