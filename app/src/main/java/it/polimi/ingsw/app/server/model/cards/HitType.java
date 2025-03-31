@@ -85,6 +85,9 @@ public enum HitType {
             player.setShipSafe(false);
             player.setChoiceNeeded(false);//the player is cooked
         }
+    },SABOTAGE{
+        @Override
+        public void requiresChoice(Player player, Component target, Orientation orientation) {}
     };
 
     public abstract void requiresChoice(Player player, Component target, Orientation orientation);

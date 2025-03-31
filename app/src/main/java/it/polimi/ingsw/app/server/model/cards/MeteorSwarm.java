@@ -52,6 +52,7 @@ public class MeteorSwarm extends Card {
             effect();
         }
         //set meteor
+        context.setCurrentPenalty(PenaltyType.HIT);
         context.setIncomingHit(currentMeteor);
         targets.clear();
         //the first player can roll the dice
@@ -120,7 +121,7 @@ public class MeteorSwarm extends Card {
     @Override
     public void end() {
         for (Player player : game.getActivePlayers()){
-            if(player.getCrewmates()==0){
+            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0){
                 game.endFlight(player);
             }
         }

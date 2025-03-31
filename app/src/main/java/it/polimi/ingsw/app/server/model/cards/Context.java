@@ -15,7 +15,7 @@ public class Context {
     private List<Planet> availablePlanets;
     private Hit incomingHit;
     private CriterionType currentCriterion;
-    private Penalty currentPenalty;
+    private PenaltyType currentPenalty;
     private List<GoodsType> currentReward;
     private ContextType currentContextType;
     private Card currentCard;
@@ -49,7 +49,7 @@ public class Context {
     public CriterionType getCurrentCriterion() {
         return currentCriterion;
     }
-    public Penalty getCurrentPenalty() {
+    public PenaltyType getCurrentPenalty() {
         return currentPenalty;
     }
 
@@ -83,7 +83,7 @@ public class Context {
         this.currentCriterion = currentCriterion;
     }
 
-    public void setCurrentPenalty(Penalty currentPenalty) {
+    public void setCurrentPenalty(PenaltyType currentPenalty) {
         this.currentPenalty = currentPenalty;
     }
 
@@ -117,4 +117,5 @@ public class Context {
         }
         return results;
     }
+
 }

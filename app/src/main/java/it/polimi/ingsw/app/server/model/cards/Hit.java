@@ -3,8 +3,13 @@ import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
 public class Hit {
-    private Orientation orientation;
-    private HitType type;
+    private final Orientation orientation;
+    private final HitType type;
+
+    public Hit(Orientation orientation, HitType type) {
+        this.orientation = orientation;
+        this.type = type;
+    }
 
     public Orientation getOrientation() {
         return orientation;

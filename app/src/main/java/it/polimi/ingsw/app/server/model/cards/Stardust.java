@@ -61,6 +61,7 @@ public class Stardust extends Card{
 
     @Override
     public void penalty() {
+        context.setCurrentPenalty(PenaltyType.FLIGHT_DAYS);
         game.getFlightboard().moveBackward(currentPlayer.getRocket(),currentPenalty);
         count++;
         context.setCurrentContextType(ContextType.SETUP);

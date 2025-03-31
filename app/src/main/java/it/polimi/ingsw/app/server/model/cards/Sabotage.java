@@ -1,54 +1,87 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.player.*;
+
+import java.util.ArrayList;
+import java.util.Optional;
+
+import it.polimi.ingsw.app.server.model.cards.*;
 
 public class Sabotage extends Card{
 
-    public Sabotage(String name, int level, int lostDays, int rewardCredits, int lostThings) {
-        super(name, level, lostDays, rewardCredits, lostThings);
+    private int rolls = 0;
+    private Player looser=null;
+
+    public Sabotage(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+        super(name, game, context, level, lostDays, rewardCredits, lostThings);
     }
 
     @Override
-    public void effect(Game game) {
-        int column;
-        int row;
-        MyBox target;
-
-        Shipboard looser=game.getActivePlayers().stream()
-                                    .min((s1,s2)->{ //sort by number of crewmates
-                                        if(s1.countCrewmates()>s2.countCrewmates()) return 1;
-                                        if(s1.countCrewmates()<s2.countCrewmates()) return -1;
-                                        if(s1.countCrewmates()==s2.countCrewmates()) { //if there's a tie
-                                            if(s1.getPosition()>s2.getPosition()) return -1; //sort by position (from last to first)
-                                            if(s1.getPosition()<s2.getPosition) return 1;
-                                            else return 0; //it shouldn't happen
-                                        }
-                                    })
-                                    .get();
-        //looser is the shipboad with less crewmates on board
-        boolean sent = true;
-        int count = 3;
-        while(count > 0){
-            column=looser.rollDices(); //todo; maybe it's a controller task (do we want the user to click a roll button?)
-            row=looser.rollDices();
-
-            try {
-                target = looser.getMyBox(row, column); //todo; reimplement without MyBox
-            }
-            catch(InvalidSquareException e){ //out of the board
-                count--;
-                continue;
-            }
-            try{
-                looser.destroyComponent(target); //todo; I don't know how it's implemented. Should I check here if the player lost?
-                return; //todo: problem. If there's a choice up to the player in destroyComponenr, the model should stop. Should this part be relegated to the controller?
-            }
-            catch(EmptyException e){ //miss
-                count--;
-                continue;
-            }
-        }
-        //the player was lucky and avoided every hit.
-        return;
+    public void setUp() {
+        context.setCurrentCriterion(CriterionType.CREW_NUMBER);
+        ArrayList<Player> playersInvolved = new ArrayList<>();
+        looser = game.getActivePlayers().stream()
+                                                .min((p1,p2)->{ //sort by number of crewmates
+                                                                int crew1=p1.computeCriterion(CriterionType.CREW_NUMBER);
+                                                                int crew2=p2.computeCriterion(CriterionType.CREW_NUMBER);
+                                                                if(crew1>crew2) return 1;
+                                                                if(crew1<crew2) return -1;
+                                                                else { //if there's a tie
+                                                                    if(p1.getPosition()>p2.getPosition()) return 1; //sort by position (from last to first)
+                                                                    if(p1.getPosition()<p2.getPosition()) return -1;
+                                                                    else return 0; //it shouldn't happen
+                                                                }
+                                                })
+                                                .get();
+        playersInvolved.add(looser); //he will be penalized
+        context.setPlayersInvolved(playersInvolved);
+        context.setCurrentContextType(ContextType.SHOW);
     }
+
+    @Override
+    public void show() {//user wants to roll dices
+        context.setCurrentPenalty(PenaltyType.HIT);
+        context.setIncomingHit(new Hit(null, HitType.SABOTAGE));
+        context.setCurrentContextType(ContextType.ATTACK);
+        effect();
+    }
+
+    @Override
+    public void attack() {
+        while(rolls<3) {
+            int row_result = looser.rollDices();
+            int col_result = looser.rollDices();
+            Optional<Component> target = looser.getShip().getFrromGrid(row_result,col_result);
+            if(target.isEmpty) { //hit missed
+                context.setCurrentContextType(ContextType.SHOW);
+                rolls++;
+                return;
+            }
+            else{ //target has to be destroyed
+                looser.getShip().destroyComponent(row_result,col_result);
+                //todo->state shift to validation + return in END (incrementing count,...)
+            }
+
+        }
+        //player has survived 3 rolls; he is safe now!
+        context.setCurrentContextType(ContextType.END);
+    }
+
+    @Override
+    public void end() {
+        if(context.getPlayersInvolved().getFirst().computeCriterion(CriterionType.CREW_NUMBER)==0){game.endFlight(looser);}
+        context.reset();
+    }
+    @Override
+    public void criterion() {}
+    @Override
+    public void choice() {}
+    @Override
+    public void penalty() {}
+    @Override
+    public void reward() {}
+    @Override
+    public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {}
 }
