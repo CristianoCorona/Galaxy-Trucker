@@ -35,8 +35,8 @@ public class Cannon extends Component{
 
     @Override
     public int getPrimaryInfo(){
-        // Assuming orientation aligned with direction of the cannon.
-        int out = (int) strength*10;
+        float aux = strength*10; // Do not remove aux!
+        int out = (int) aux;
         return out;
     }
 
