@@ -56,7 +56,7 @@ public class MeteorSwarm extends Card {
         targets.clear();
         //the first player can roll the dice
         ArrayList<Player> playersInvolved = new ArrayList<>();
-        playersInvolved.add(game.getPlayerByPosition(1));
+        playersInvolved.add(game.getActivePlayers().getFirst());
         context.setPlayersInvolved(playersInvolved);
         //move on
         context.setCurrentContextType(ContextType.SHOW);

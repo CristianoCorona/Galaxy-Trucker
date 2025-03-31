@@ -4,6 +4,9 @@ import it.polimi.ingsw.app.server.model.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.stream.Collectors;
 
@@ -11,27 +14,13 @@ public class Stardust extends Card{
 
     private int count;
     private Player currentPlayer;
+    private int currentPenalty;
 
     public Stardust(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         count=0;
-    }
-
-    @Override
-    public void effect(Game game) {
-        int n;
-        LinkedList<Shipboard> players= game.getActivePlayers().stream() //todo, might be implemented in a method
-                                        .sorted((s1,s2)->{ //should create a list like (#4,#3,#2,#1)
-                                            if(s1.getPosition()>s2.getPosition()) return -1;
-                                            if(s1.getPosition()<s2.getPosition) return 1;
-                                            else return 0; //it shouldn't happen
-                                        })
-                                        .collect(Collectors.toList());
-
-        for(Ship s: players){
-            n=s.countExposedConnectors();//todo;don't know where the method will be
-            game.getFlightboard().moveBackwards(s.getRocket(),n); //todo
-        }
+        currentPlayer=null;
+        currentPenalty=0;
     }
 
     @Override
@@ -41,6 +30,8 @@ public class Stardust extends Card{
 
     @Override
     public void setUp() {
+        ArrayList<Player> players = new ArrayList<>(game.getActivePlayers());
+        Collections.reverse(players);
         try{
             currentPlayer=game.getActivePlayers(count);
         }
@@ -48,5 +39,52 @@ public class Stardust extends Card{
             context.setCurrentContextType(ContextType.END);
             effect();
         }
+        ArrayList<Player> playersInvolved = new ArrayList<>();
+        playersInvolved.add(currentPlayer);
+        context.setPlayersInvolved(playersInvolved);
+        context.setCurrentCriterion(CriterionType.EXPOSED_CONNECTORS);
+        context.setCurrentContextType(ContextType.SHOW);
+    }
+
+    @Override
+    public void show() {
+        context.setCurrentContextType(ContextType.CRITERION);
+        effect();
+    }
+
+    @Override
+    public void criterion() {
+        currentPenalty = currentPlayer.getShip().countExposedConnectors();
+        context.setCurrentContextType(ContextType.PENALTY);
+        effect();
+    }
+
+    @Override
+    public void penalty() {
+        game.getFlightboard().moveBackward(currentPlayer.getRocket(),currentPenalty);
+        count++;
+        context.setCurrentContextType(ContextType.SETUP);
+    }
+
+    @Override
+    public void end() {
+        for (Player player: game.getActivePlayers()){
+            if(player.isDubbed()){ game.endFlight(player);}
+        }
+        game.orderActivePlayers();
+        context.reset();
+        //todo: logic for game-state system
+    }
+
+    @Override
+    public void attack() {
+    }
+
+    @Override
+    public void choice() {
+    }
+
+    @Override
+    public void reward() {
     }
 }
