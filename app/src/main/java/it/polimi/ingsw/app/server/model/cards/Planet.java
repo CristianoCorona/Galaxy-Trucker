@@ -1,24 +1,32 @@
 package it.polimi.ingsw.app.server.model.cards;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.util.List;
 import java.util.Optional;
 
 public class Planet {
-    private Optional<PlayerColor> player; //todo
+    private PlayerColor player; //todo
     final private List<GoodsType> goods; //todo
 
-    public Planet(List<Good> goods) {
-        this.player = Optional.empty();
+    public Planet(List<GoodsType> goods) {
+        this.player = null;
         this.goods = goods;
     }
 
     public Optional<PlayerColor> getPlayer() {
-        return player;
+        return Optional.of(player);
     }
 
-    public void setPlayer(Optional<PlayerColor> player) {
+    public void setPlayer(PlayerColor player) throws InvalidSpaceExc {
+        if(this.player != null){
+            throw new InvalidSpaceExc();
+        }
         this.player = player;
     }
 
-    public List<Good> getGoods() {
+    public List<GoodsType> getGoods() {
         return goods;
     }
 }

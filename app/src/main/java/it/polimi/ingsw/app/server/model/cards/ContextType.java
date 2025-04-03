@@ -1,9 +1,5 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.Game;
-import it.polimi.ingsw.app.server.model.components.*;
-import it.polimi.ingsw.app.server.model.player.*;
-
 import java.util.HashMap;
 import java.util.List;
 

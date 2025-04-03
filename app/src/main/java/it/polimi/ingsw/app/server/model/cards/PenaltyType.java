@@ -1,7 +1,62 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.model.*;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.player.*;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Optional;
+
 public enum PenaltyType {
-    FLIGHT_DAYS,
-    CREW_LOSS,
-    HIT
+    FLIGHT_DAYS{
+        @Override
+        public void apply(Game game,List<Player> penalized, int penalty) {
+            for (Player player : penalized) {
+                game.getFlightboard().moveBackward(player.getRocket(), penalty);
+            }
+        }
+    },
+    CREW_LOSS{
+        @Override
+        public void apply(Game game, List<Player> penalized, int penalty) {
+            for (Player player : penalized) {
+                player.setChoiceNeeded(true);
+            }
+            Context context = game.getContext();
+            context.setPlayersInvolved(penalized);
+            context.setCurrentContextType(ContextType.CHOICE);
+        }
+    },
+    GOOD_LOSS{
+        public void apply(Game game, List<Player> penalized, int penalty) {
+            for (Player player : penalized) {
+                player.setChoiceNeeded(true);
+            }
+            Context context = game.getContext();
+            context.setPlayersInvolved(penalized);
+            context.setCurrentContextType(ContextType.CHOICE);
+        }
+    },
+    HIT {
+        @Override
+        public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
+            for (Player player : penalized) {
+                if (!player.getShipSafe()) {
+                    Component target = targets.get(player);
+                    player.getShip().destroyComponent(target.getRow(), target.getCol());
+                }
+            }
+        }
+
+    };
+
+        public void apply(Game game, List<Player> penalized, int penalty) {
+            return;
+        }
+
+        public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
+            return;
+        }
+
 }

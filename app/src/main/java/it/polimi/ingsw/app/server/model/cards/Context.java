@@ -13,9 +13,10 @@ public class Context {
     private final Game game;
     private List<Player> playersInvolved;
     private List<Planet> availablePlanets;
+    private Choice currChoice;
     private Hit incomingHit;
     private CriterionType currentCriterion;
-    private PenaltyType currentPenalty;
+    private Penalty currentPenalty;
     private List<GoodsType> currentReward;
     private ContextType currentContextType;
     private Card currentCard;
@@ -24,6 +25,7 @@ public class Context {
         this.game = game;
         playersInvolved = new ArrayList<>();
         availablePlanets = new ArrayList<>();
+        currChoice = null;
         incomingHit = null;
         currentCriterion = null;
         currentPenalty = null;
@@ -42,6 +44,8 @@ public class Context {
         return availablePlanets;
     }
 
+    public Choice getChoice() {return currChoice;}
+
     public Hit getIncomingHit() {
         return incomingHit;
     }
@@ -49,7 +53,7 @@ public class Context {
     public CriterionType getCurrentCriterion() {
         return currentCriterion;
     }
-    public PenaltyType getCurrentPenalty() {
+    public Penalty getCurrentPenalty() {
         return currentPenalty;
     }
 
@@ -75,6 +79,8 @@ public class Context {
         this.availablePlanets = availablePlanets;
     }
 
+    public void setChoice(Choice choice) {currChoice = choice;}
+
     public void setIncomingHit(Hit incomingHit) {
         this.incomingHit = incomingHit;
     }
@@ -83,7 +89,7 @@ public class Context {
         this.currentCriterion = currentCriterion;
     }
 
-    public void setCurrentPenalty(PenaltyType currentPenalty) {
+    public void setCurrentPenalty(Penalty currentPenalty) {
         this.currentPenalty = currentPenalty;
     }
 
@@ -102,6 +108,7 @@ public class Context {
     public void reset(){
         playersInvolved.clear();
         availablePlanets.clear();
+        currChoice = null;
         incomingHit = null;
         currentCriterion = null;
         currentPenalty = null;
@@ -116,6 +123,14 @@ public class Context {
             results.put(player,player.computeCriterion(currentCriterion));
         }
         return results;
+    }
+
+    public void applyPenalty(){
+        currentPenalty.apply(game,playersInvolved);
+    }
+
+    public void handleChoice(Game game, Player player, boolean choice, int row, int col, int num){
+        currChoice.handle(game,player,choice,row,col,num);
     }
 
 }

@@ -13,11 +13,11 @@ import java.util.List;
 public enum HitType {
     SMALL_METEOR{
         @Override
-        public void requiresChoice(Player player, Component target, Orientation orientation) {
+        public boolean requiresChoice(Player player, Component target, Orientation orientation) {
             if(target.isSmoothSide(player.getShip(),orientation)){
                 player.setShipSafe(true);
                 player.setChoiceNeeded(false);
-                return;
+                return false;
             }
             boolean shielded = false;
             ArrayList<Component> shields = player.getShip().getComponents_map().get("ShieldGenerator");
@@ -30,19 +30,20 @@ public enum HitType {
             if(!shielded||(!player.hasBatteries())) {
                 player.setShipSafe(false);
                 player.setChoiceNeeded(false);
-                return;
+                return false;
             }
             player.setChoiceNeeded(true);//player has to decide if he wants to use his battery
+            return true;
         }
     }, LARGE_METEOR{
         @Override
-        public void requiresChoice(Player player, Component target, Orientation orientation) {
+        public boolean requiresChoice(Player player, Component target, Orientation orientation) {
             ArrayList<Component> cannons = player.getShip().getComponents_map().get("Cannon");
             for(Component cannon : cannons){
                 if(cannon.getOrientation().equals(orientation)) {
                     player.setShipSafe(true);
                     player.setChoiceNeeded(false);
-                    return;
+                    return false;
                 }
             }
             boolean shootable = false;
@@ -56,14 +57,15 @@ public enum HitType {
             if(!shootable||(!player.hasBatteries())){
                 player.setShipSafe(false);
                 player.setChoiceNeeded(false);
-
+                return false;
             }
             player.setChoiceNeeded(true);//player has to decide if he wants to use his battery
+            return true;
         }
 
     }, SMALL_CANNON{
         @Override
-        public void requiresChoice(Player player, Component target, Orientation orientation) {
+        public boolean requiresChoice(Player player, Component target, Orientation orientation) {
             boolean shielded = false;
             ArrayList<Component> shields = player.getShip().getComponents_map().get("ShieldGenerator");
             for (Component shield : shields) {
@@ -75,20 +77,22 @@ public enum HitType {
             if(!shielded||(!player.hasBatteries())) {
                 player.setShipSafe(false);
                 player.setChoiceNeeded(false);
-                return;
+                return false;
             }
             player.setChoiceNeeded(true);//player has to decide if he wants to use his battery
+            return true;
         }
     }, LARGE_CANNON{
         @Override
-        public void requiresChoice(Player player, Component target, Orientation orientation) {
+        public boolean requiresChoice(Player player, Component target, Orientation orientation) {
             player.setShipSafe(false);
-            player.setChoiceNeeded(false);//the player is cooked
+            player.setChoiceNeeded(false);
+            return false;//the player is cooked
         }
-    },SABOTAGE{
+    }/*,SABOTAGE{ shouldn't be needed
         @Override
-        public void requiresChoice(Player player, Component target, Orientation orientation) {}
-    };
+        public boolean requiresChoice(Player player, Component target, Orientation orientation) {return false;}
+    }*/;
 
-    public abstract void requiresChoice(Player player, Component target, Orientation orientation);
+    public abstract boolean requiresChoice(Player player, Component target, Orientation orientation);
 }

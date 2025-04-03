@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.*;
@@ -24,20 +25,20 @@ public class MeteorSwarm extends Card {
     }
 
     @Override
-    public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
+    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         Player player = game.getPlayerByColor();
+        try {
+            context.handleChoice(game, player, choice, row_battery, col_battery, num);
+        }
+        catch(InvalidComponentExc e) { throw e;}
         if(!choice){
             player.setShipSafe(false);
             player.setChoiceNeeded(false);
             return;
         }
         else{
-            try{
-                player.useBattery(row_battery,col_battery);
                 player.setShipSafe(true);
                 player.setChoiceNeeded(false);
-            }
-            catch(); //todo
         }
     }
 
@@ -52,7 +53,6 @@ public class MeteorSwarm extends Card {
             effect();
         }
         //set meteor
-        context.setCurrentPenalty(PenaltyType.HIT);
         context.setIncomingHit(currentMeteor);
         targets.clear();
         //the first player can roll the dice
@@ -73,7 +73,6 @@ public class MeteorSwarm extends Card {
     @Override
     public void attack() {
         boolean sent = false;
-        context.setCurrentContextType(ContextType.ATTACK);
         int dices_result = context.getPlayersInvolved().getFirst().rollDices();
         //all the active players are getting hit
         ArrayList<Player> playersInvolved = new ArrayList<>();
@@ -89,8 +88,9 @@ public class MeteorSwarm extends Card {
             }
         }
         if(sent){
-            //set involved players: who ahs a choice?
+            //set involved players: who has a choice?
             context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.BATTERY_CHOICE);
             return;
         }
         else{ //no one has to choose
@@ -109,13 +109,9 @@ public class MeteorSwarm extends Card {
 
     @Override
     public void penalty() {
-        for(Player player : context.getPlayersInvolved()){
-            if(!player.getShipSafe()){
-                Component target = targets.get(player);
-                player.getShip().destroyComponent(target.getRow(),target.getCol());
-            }
+        context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT));
+        context.applyPenalty();
             //todo->state shift to validation + return in SETUP (incrementing count,...)
-        }
     }
 
     @Override

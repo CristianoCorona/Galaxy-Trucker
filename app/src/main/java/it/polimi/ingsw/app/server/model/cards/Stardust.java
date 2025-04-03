@@ -24,8 +24,7 @@ public class Stardust extends Card{
     }
 
     @Override
-    public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
-
+    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
     }
 
     @Override
@@ -61,8 +60,8 @@ public class Stardust extends Card{
 
     @Override
     public void penalty() {
-        context.setCurrentPenalty(PenaltyType.FLIGHT_DAYS);
-        game.getFlightboard().moveBackward(currentPlayer.getRocket(),currentPenalty);
+        context.setCurrentPenalty(new Penalty(game,currentPenalty,null,PenaltyType.FLIGHT_DAYS));
+        context.applyPenalty();
         count++;
         context.setCurrentContextType(ContextType.SETUP);
     }
