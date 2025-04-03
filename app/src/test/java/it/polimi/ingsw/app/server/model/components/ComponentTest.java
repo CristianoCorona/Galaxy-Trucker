@@ -7,9 +7,12 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Optional;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 
+import it.polimi.ingsw.app.server.exceptions.OutOfBoundsExc;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.model.player.Ship;
 
@@ -36,6 +39,65 @@ public class ComponentTest{
                 {true, true, true, true, true, true, true} 
             };
             ship = new Ship(constraints);
+    }
+
+    @Nested
+    public class ComponentNeighborTest{
+        @BeforeEach
+        void setUp(){
+            comp = new StructuralModule(smooth, smooth, smooth, smooth);
+            aux = new StructuralModule(smooth, smooth, smooth, smooth);
+        }
+
+        @ParameterizedTest
+        @EnumSource(it.polimi.ingsw.app.server.model.components.Orientation.class)
+        void testShouldThrowOutOfBoundsOnUpLeftCorner(Orientation toget){
+            switch (toget) {
+                case Orientation.NORTH:
+                    ship.weldComponent(comp, 0, 0);
+                    break;
+                case Orientation.WEST:
+                    ship.weldComponent(comp, 0, 0);
+                    break;
+                case Orientation.SOUTH:
+                    ship.weldComponent(comp, 4, 6);
+                    break;
+                default:
+                    ship.weldComponent(comp, 4, 6);
+                    break;
+            }
+            assertThrows(OutOfBoundsExc.class, ()-> comp.getNeighbor(ship, toget));
+        }
+
+        @ParameterizedTest
+        @EnumSource(it.polimi.ingsw.app.server.model.components.Orientation.class)
+        void testShouldReturnEmpty(Orientation toget){
+            ship.weldComponent(comp, 1, 1);
+            boolean result = comp.getNeighbor(ship, toget).isEmpty();
+            assertEquals(true, result);
+        }
+
+        @ParameterizedTest
+        @EnumSource(it.polimi.ingsw.app.server.model.components.Orientation.class)
+        void testShouldReturnNeighbor(Orientation toget){
+            ship.weldComponent(comp, 1, 1);
+            switch (toget) {
+                case Orientation.NORTH:
+                    ship.weldComponent(aux, 0, 1);
+                    break;
+                case Orientation.WEST:
+                    ship.weldComponent(aux, 1, 0);
+                    break;
+                case Orientation.SOUTH:
+                    ship.weldComponent(aux, 2, 1);
+                    break;
+                default:
+                    ship.weldComponent(aux, 1, 2);
+                    break;
+            }
+            boolean result = aux.equals(comp.getNeighbor(ship, toget).get());
+            assertEquals(true, result);
+        }
     }
 
     @Nested
