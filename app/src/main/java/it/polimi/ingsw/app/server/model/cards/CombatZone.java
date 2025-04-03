@@ -1,25 +1,211 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.player.Player;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.util.List;
+import java.util.*;
+
+import static java.util.Arrays.stream;
 
 public class CombatZone extends Card{
-    private final List<Criterion> criterion;
+    private final List<CriterionType> criterion;
+    private final List<Penalty> penalties;
+    private int count=0;
+    private int positionalCount=1;
+    private Player currPlayer=null;
+    private Player looser=null;
+    private int currPlayerResult=0;
+    private int min_result=100;
+    private int toLoose=0;
+    private boolean criterionChoice=true;
+    private final List<Component> usedComponent = new ArrayList<>();
 
-    public CombatZone(String name, int level, int lostDays, int rewardCredits,List<Criterion> criterion) {
-        super(name, level, lostDays, rewardCredits);
+
+    public CombatZone(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<CriterionType> criterion, List<Penalty> penalties) {
+        super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.criterion = criterion;
+        this.penalties = penalties;
     }
 
-    public void effect(Game game){
-        for(Criterion criterion : criterion){
-            ShipBoard target=criterion.evaluateCriterion(game);
-            criterion.getPenalty().applyPenalty(game,target);
+    @Override
+    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        Player player = game.getPlayerFromColor(color); //todo: stop this phase if there's no choice available
+        if(criterionChoice) {
+            Optional<Component> target = player.getShip().getFromGrid(row_target,col_target);
+            if(target.isPresent() && !usedComponent.contains(target.get())) {
+                context.handleChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+                usedComponent.add(target.get());
+                currPlayerResult += target.get().getPrimaryInfo();
+                if(context.getChoice().canStillDecide(player,usedComponent)) {
+                    return;
+                }
+                else{ //last available choice for the player
+                    criterionChoice=false;
+                    player.setChoiceNeeded(false);
+                    context.setCurrentContextType(ContextType.SHOW);
+                };
+            }
+        }
+        else { //the choice is about loosing something
+            context.handleChoice(game, player, choice, row_battery, col_battery, row_target, col_target, num);
+            if(context.getChoice().equals(Choice.BATTERY_CHOICE)){ //hit penalty context
+                if(choice){
+                    player.setShipSafe(true);
+                }
+                else{
+                    player.setShipSafe(false);
+                }
+                player.setChoiceNeeded(false);
+                context.setCurrentContextType(ContextType.PENALTY);
+                effect();
+            }
+            toLoose -= num;
+            if (toLoose <= 0 || !(context.getChoice().canStillDecide(player,new ArrayList<>()))) { //if he paid his debt or he cannot pay anymore, we can move on to the next criterion
+                player.setChoiceNeeded(false);
+                count++;
+                resetInternalState();
+                context.setCurrentContextType(ContextType.SETUP);
+            }
+        }
+    }
+
+    @Override
+    public void setUp() {
+        try {
+            CriterionType currentCriterion = criterion.get(count);
+            Penalty currentPenalty = penalties.get(count);
+            List<Player> players = new ArrayList<Player>(game.getActivePlayers());
+            context.setPlayersInvolved(players); //everyone is involved in the criterion evaluation
+            context.setCurrentCriterion(currentCriterion);
+            context.setCurrentPenalty(currentPenalty);
+            if(currentPenalty.getPenaltyType().equals(PenaltyType.HIT)){
+                context.setIncomingHit(currentPenalty.getHit());
+            }
+            context.setCurrentContextType(ContextType.SHOW);
+            return;
+        }
+        catch (IndexOutOfBoundsException e) { //card has been resolved
+            context.setCurrentContextType(ContextType.END);
+            effect();
+        }
+    }
+
+    @Override
+    public void show() {
+        try {
+            currPlayer = game.getPlayerFromPosition(positionalCount);
+            ArrayList<Player> playerInvolved = new ArrayList<>();
+            playerInvolved.add(currPlayer);
+            context.setPlayersInvolved(playerInvolved);
+            currPlayerResult = context.evaluateCriterion().get(currPlayer); //from the results map I get the only value available
+            if (currPlayer.getChoiceNeeded()) { //in computeCriterion() method in Player, the boolean is set coherently
+                criterionChoice = true;
+                context.setCurrentContextType(ContextType.CHOICE);
+                context.setChoice(Choice.BATTERY_CHOICE); //they can improve their score using batteries
+                return;
+            } else {
+                context.setCurrentContextType(ContextType.CRITERION);
+                effect();
+            }
+        }
+        catch (IndexOutOfBoundsException e) { //every player has been evaluated; we can penalize the looser
+            List<Player> player = new ArrayList<>();
+            player.add(looser);
+            context.setPlayersInvolved(player);
+            if(context.getCurrentPenalty().getPenaltyType().equals(PenaltyType.HIT)){
+                context.setCurrentContextType(ContextType.ATTACK);
+            }
+            else {
+                context.setCurrentContextType(ContextType.PENALTY);
+            }        }
+
+    }
+
+    @Override
+    public void criterion() {
+        if (currPlayerResult < min_result) { //if there's a tie, we won't update the looser
+            min_result = currPlayerResult;
+            looser = currPlayer;
+            positionalCount++;
+            usedComponent.clear();
+            context.setCurrentContextType(ContextType.SHOW);
+            effect();
+        }
+    }
+
+    @Override
+    public void penalty() {
+        ArrayList<Player> playerInvolved = new ArrayList<>();
+        playerInvolved.add(looser);
+        context.applyPenalty(); //for HIT we'll move to validation and from validation to setup!
+        if(context.getCurrentPenalty().getPenaltyType().equals(PenaltyType.FLIGHT_DAYS)){
+            count++;
+            resetInternalState();
+            context.setCurrentContextType(ContextType.SETUP);
+        }
+        else {
+            toLoose=penalties.get(count).getToLoose();
+            context.getCurrentPenalty().getPenaltyType().setCorrectChoice(context);
+        }
+    }
+
+    @Override
+    public void choice() {
+        if (criterionChoice) {
+            criterionChoice = false;
+            currPlayer.setChoiceNeeded(false);
+            context.setCurrentContextType(ContextType.CRITERION);
+            effect();
+        }
+        else{ //we come from a penalization; we can move to the next criterion
+
+        }
+    }
+
+    @Override
+    public void attack() {
+        int dices_result = looser.rollDices();
+        Optional<Component> target = looser.getShip().getHitComponent(currentMeteor.getOrientation(),dices_result); //todo: implement in player/ship
+        if(target.isEmpty()) looser.setShipSafe(true); //if the hit missed, the player is safe
+        else{
+            if(context.getIncomingHit().requiresChoice(looser,target.get())) {
+                context.setCurrentContextType(ContextType.CHOICE);
+                context.setChoice(Choice.BATTERY_CHOICE);
+                return;
+            }
+            else {
+                context.setCurrentContextType(ContextType.PENALTY);
+                effect();
+            }
         }
 
-
     }
+
+    @Override
+    public void end() {
+        for (Player player : game.getActivePlayers()){
+            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0||player.isDubbed()){
+                game.endFlight(player);
+            }
+        }
+        context.reset();
+    }
+
+    @Override
+    public void reward() {
+    }
+
+    private void resetInternalState(){
+        positionalCount=0;
+        toLoose=0;
+        currPlayerResult=0;
+        currPlayer=null;
+        looser=null;
+        min_result=100;
+        return;
+}
 
 
 

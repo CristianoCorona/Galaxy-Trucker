@@ -111,7 +111,6 @@ public class MeteorSwarm extends Card {
     public void penalty() {
         context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT));
         context.applyPenalty();
-            //todo->state shift to validation + return in SETUP (incrementing count,...)
     }
 
     @Override

@@ -26,6 +26,12 @@ public enum PenaltyType {
             Context context = game.getContext();
             context.setPlayersInvolved(penalized);
             context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.CREW_CHOICE);
+        }
+
+        @Override
+        public void setCorrectChoice(Context context) {
+            context.setChoice(Choice.CREW_CHOICE);
         }
     },
     GOOD_LOSS{
@@ -36,6 +42,12 @@ public enum PenaltyType {
             Context context = game.getContext();
             context.setPlayersInvolved(penalized);
             context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.GOODS_CHOICE);
+        }
+
+        @Override
+        public void setCorrectChoice(Context context) {
+            context.setChoice(Choice.GOODS_CHOICE);
         }
     },
     HIT {
@@ -47,6 +59,7 @@ public enum PenaltyType {
                     player.getShip().destroyComponent(target.getRow(), target.getCol());
                 }
             }
+            //todo->state shift to validation + return in SETUP (incrementing count,...)
         }
 
     };
@@ -54,9 +67,10 @@ public enum PenaltyType {
         public void apply(Game game, List<Player> penalized, int penalty) {
             return;
         }
-
         public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
             return;
         }
+        public void setCorrectChoice(Context context){return;}
+
 
 }
