@@ -101,6 +101,37 @@ public class ComponentTest{
     }
 
     @Nested
+    public class ComponentLegalityTest{
+        @Test
+        void testShouldReturnTrueWithIsland(){
+            comp = new StructuralModule(smooth, smooth, smooth, smooth);
+            ship.weldComponent(comp, 1, 1);
+            boolean result = comp.checkLegal(ship);
+            assertEquals(true, result);
+        }
+
+        @Test
+        void testShouldReturnTrueWithALegalConnection(){
+            aux = new StructuralModule(one, one, one, one);
+            comp = new StructuralModule(one, one, one, one);
+            ship.weldComponent(comp, 1, 1);
+            ship.weldComponent(aux, 0, 1);
+            boolean result = comp.checkLegal(ship);
+            assertEquals(true, result);
+        }
+
+        @Test
+        void testShouldReturnFalseWithIllegalConnection(){
+            aux = new StructuralModule(one, one, one, one);
+            comp = new StructuralModule(two, two, two, two);
+            ship.weldComponent(comp, 1, 1);
+            ship.weldComponent(aux, 0, 1);
+            boolean result = comp.checkLegal(ship);
+            assertEquals(false, result);
+        }
+    }
+
+    @Nested
     public class ComponentExposedConnectorsTest{
         @Test
         void testShouldReturnZeroFromSmoothIslandComponent(){
