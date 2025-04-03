@@ -164,7 +164,7 @@ public class ComponentTest{
     }
 
     @Nested
-    public class ComponentIsConnectedTest{
+    public class ComponentIsSmoothTest{
         @BeforeEach
         void setUp(){
             comp = new StructuralModule(smooth, smooth, one, one);
@@ -175,14 +175,14 @@ public class ComponentTest{
         @ParameterizedTest
         @EnumSource(value = it.polimi.ingsw.app.server.model.components.Orientation.class, names = {"NORTH", "EAST"})
         void testShouldReturnFalseWithSmoothSides(Orientation orientation){
-            boolean result = comp.isConnected(orientation);
+            boolean result = comp.isSmoothSide(orientation);
             assertEquals(false, result);
         }
         
         @ParameterizedTest
         @EnumSource(value = it.polimi.ingsw.app.server.model.components.Orientation.class, names = {"SOUTH", "WEST"})
         void testShouldReturnTrueWithoutSmoothSide(Orientation orientation){
-            boolean result = comp.isConnected(orientation);
+            boolean result = comp.isSmoothSide(orientation);
             assertEquals(true, result);
         }
     }

@@ -26,6 +26,10 @@ public abstract class Component{
         return component_code;
     }
 
+    public Orientation getOrientation(){
+        return this.orientation;
+    }
+
     public void setPosition(int row, int col){
         this.row = row;
         this.col = col;
@@ -150,7 +154,7 @@ public abstract class Component{
         return count;
     }
 
-    public boolean isConnected(Orientation tocheck){ //assuming checkLegal() has already been called
+    public boolean isSmoothSide(Orientation tocheck){ //assuming checkLegal() has already been called
         int offset;
         switch(tocheck){
             case Orientation.NORTH:
