@@ -103,7 +103,7 @@ public class Ship {
         for (Orientation orientation : Orientation.values()) {
             try {
                 neigh = node.getNeighbor(this, orientation);
-                if (neigh.isPresent() && !visited.contains(neigh.get()) ) { //todo: && check smooth-smooth
+                if (neigh.isPresent() && !visited.contains(neigh.get()) && node.isConnected(orientation)) { //if there's a smooth-smooth interface, we don't explore the path
                     visited = dfs(neigh.get(), visited);
                 }
             }
@@ -174,7 +174,6 @@ public class Ship {
         return count;
     }
 
-    //todo: for testing
     public HashMap<String, ArrayList<Component>> getComponents_map() {
         return new HashMap<>(components_map);
     }
