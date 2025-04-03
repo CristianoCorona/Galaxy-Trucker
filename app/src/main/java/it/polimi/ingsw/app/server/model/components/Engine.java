@@ -17,7 +17,7 @@ public class Engine extends Component{
         // Must be south
         if (this.orientation != Orientation.SOUTH) 
             return false;
-        if (row < ship.getGridRowLength() && this.getNeighbor(ship, Orientation.SOUTH).isPresent()) 
+        if (row < ship.getGridRowLength()-1 && this.getNeighbor(ship, Orientation.SOUTH).isPresent()) 
             return false;
 
         return super.checkLegal(ship);

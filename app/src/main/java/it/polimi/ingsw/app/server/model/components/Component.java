@@ -44,12 +44,12 @@ public abstract class Component{
                 else
                     throw new OutOfBoundsExc();
             case Orientation.SOUTH:
-                if (row < ship.getGridColLength())
+                if (row < ship.getGridColLength()-1)
                     return ship.getFromGrid(row+1, col);
                 else
                     throw new OutOfBoundsExc();
             default:
-                if (col < ship.getGridRowLength())
+                if (col < ship.getGridRowLength()-1)
                     return ship.getFromGrid(row, col+1);
                 else
                     throw new OutOfBoundsExc();
@@ -80,7 +80,7 @@ public abstract class Component{
         }
 
         // check down
-        if(row < ship.getGridRowLength()){
+        if(row < ship.getGridRowLength()-1){
             if (this.getNeighbor(ship, Orientation.SOUTH).isPresent()){
                 offset = (6 - this.orientation.ordinal()) % 4;
                 aux = (4 - this.orientation.ordinal()) % 4;
@@ -90,7 +90,7 @@ public abstract class Component{
         }
 
         // check right
-        if(col < ship.getGridColLength()){
+        if(col < ship.getGridColLength()-1){
             if (this.getNeighbor(ship, Orientation.EAST).isPresent()){
                 offset = (7 - this.orientation.ordinal()) % 4;
                 aux = (5 - this.orientation.ordinal()) % 4;

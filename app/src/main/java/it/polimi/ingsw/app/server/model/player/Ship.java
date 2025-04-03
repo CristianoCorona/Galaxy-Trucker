@@ -14,9 +14,12 @@ public class Ship {
     private final HashMap<String,ArrayList<Component>> components_map;
     private final ArrayList<Optional<Component>> sideboard;
 
-    public Ship(boolean[][] constraints,int starting_row, int starting_col) {
+    public Ship(boolean[][] constraints) {
         //initializing empty grid; size is as big as the biggest grid in the game
         int col_max = 7, row_max = 5;
+        int starting_row=((row_max - (row_max%2))/2);
+        int starting_col=((col_max - (col_max%2))/2);
+
         grid = new ArrayList<ArrayList<Optional<Component>>>();
         for (int i = 0; i < row_max; i++) {
             ArrayList<Optional<Component>> row = new ArrayList<Optional<Component>>();
@@ -117,6 +120,8 @@ public class Ship {
 
         //the component can now be welded
         grid.get(row).set(col,Optional.of(component));
+        //setting position after
+        component.setPosition(row, col);
 
         //insertion in the map
         String code = component.getComponentCode();

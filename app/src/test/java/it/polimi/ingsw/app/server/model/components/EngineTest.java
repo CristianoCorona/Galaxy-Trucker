@@ -28,7 +28,7 @@ public class EngineTest{
             {true, true, true, true, true, true, true},
             {true, true, true, true, true, true, true} 
         };
-        ship = new Ship(constraints, 2, 3);
+        ship = new Ship(constraints);
     }
 
     @ParameterizedTest
@@ -51,7 +51,7 @@ public class EngineTest{
     void testWithEngineOnEdgeShouldSucceed(){
         engine.rightRotate();
         engine.rightRotate();
-        ship.weldComponent(engine, 2, 4);
+        ship.weldComponent(engine, 4, 2);
         assertEquals(true, engine.checkLegal(ship));
     }
 
