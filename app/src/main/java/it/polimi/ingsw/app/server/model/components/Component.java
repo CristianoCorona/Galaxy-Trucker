@@ -103,21 +103,9 @@ public abstract class Component{
 
     public void rightRotate(){
         orientation = orientation.rightRotate();
-
-        Connector auxiliar = this.connection[3];
-        this.connection[3] = this.connection[2];
-        this.connection[2] = this.connection[1];
-        this.connection[1] = this.connection[0];
-        this.connection[0] = auxiliar;
     }     
     public void leftRotate(){
         orientation = orientation.leftRotate();
-
-        Connector auxiliar = this.connection[0];
-        this.connection[0] = this.connection[1];
-        this.connection[1] = this.connection[2];
-        this.connection[2] = this.connection[3];
-        this.connection[3] = auxiliar;
     }
 
     public int countExposedConnectors(Ship ship){
@@ -162,7 +150,7 @@ public abstract class Component{
         return count;
     }
 
-    public boolean isConnected(Ship ship, Orientation tocheck){ //assuming checkLegal() has already been called
+    public boolean isConnected(Orientation tocheck){ //assuming checkLegal() has already been called
         int offset;
         switch(tocheck){
             case Orientation.NORTH:
