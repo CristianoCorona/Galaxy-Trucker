@@ -101,6 +101,38 @@ public class ComponentTest{
     }
 
     @Nested
+    public class ComponentExposedConnectorsTest{
+        @Test
+        void testShouldReturnZeroFromSmoothIslandComponent(){
+            comp = new StructuralModule(smooth, smooth, smooth, smooth);
+            ship.weldComponent(comp, 1, 1);
+            assertEquals(0, comp.countExposedConnectors(ship));
+        }
+
+        void testShouldReturnFourFromNotSmoothIslandComponent(){
+            comp = new StructuralModule(one, one, one, one);
+            ship.weldComponent(comp, 1, 1);
+            assertEquals(4, comp.countExposedConnectors(ship));
+        }
+
+        void testShouldReturnThreeFromConnectedComponent(){
+            aux = new StructuralModule(one, one, one, one);
+            comp = new StructuralModule(one, one, one, one);
+            ship.weldComponent(comp, 1, 1);
+            ship.weldComponent(aux, 0, 1);
+            assertEquals(3, comp.countExposedConnectors(ship));
+        }
+
+        void testShouldReturnTwoFromConnectedComponentWithSmooth(){
+            aux = new StructuralModule(one, one, one, one);
+            comp = new StructuralModule(one, one, one, smooth);
+            ship.weldComponent(comp, 1, 1);
+            ship.weldComponent(aux, 0, 1);
+            assertEquals(2, comp.countExposedConnectors(ship));
+        }
+    }
+
+    @Nested
     public class ComponentIsConnectedTest{
         @BeforeEach
         void setUp(){
