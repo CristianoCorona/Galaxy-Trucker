@@ -26,6 +26,10 @@ public abstract class Component{
         return component_code;
     }
 
+    public Orientation getOrientation(){
+        return this.orientation;
+    }
+
     public void setPosition(int row, int col){
         this.row = row;
         this.col = col;
@@ -44,112 +48,133 @@ public abstract class Component{
                 else
                     throw new OutOfBoundsExc();
             case Orientation.SOUTH:
-                if (row < ship.getGridRowLength())
+                if (row < ship.getGridColLength()-1)
                     return ship.getFromGrid(row+1, col);
                 else
                     throw new OutOfBoundsExc();
             default:
-                if (col < ship.getGridColLength())
+                if (col < ship.getGridRowLength()-1)
                     return ship.getFromGrid(row, col+1);
                 else
                     throw new OutOfBoundsExc();
         }
     }
                                                             
-    public boolean checkLegal(Ship ship) { 
+    public boolean checkLegal(Ship ship) {
+        int offset;
+        int aux;
         // check up
-        try{
-            if (this.getNeighbor(ship, Orientation.NORTH).isPresent())
-                if(!this.connection[0].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[2]))
+        if(row > 0){
+            if (this.getNeighbor(ship, Orientation.NORTH).isPresent()){
+                offset = (4 - this.orientation.ordinal()) % 4;
+                aux = (6 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[aux]))
                     return false;
+            }
         }
-        catch (OutOfBoundsExc e){};
 
         // check left
-        try{
-            if (this.getNeighbor(ship, Orientation.WEST).isPresent())
-                if(!this.connection[1].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[3]))
+        if(col > 0){
+            if (this.getNeighbor(ship, Orientation.WEST).isPresent()){
+                offset = (5 - this.orientation.ordinal()) % 4;
+                aux = (7 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[aux]))
                     return false;
+            }
         }
-        catch (OutOfBoundsExc e){};
 
         // check down
-        try{
-            if (this.getNeighbor(ship, Orientation.SOUTH).isPresent())
-                if(!this.connection[2].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[0]))
+        if(row < ship.getGridRowLength()-1){
+            if (this.getNeighbor(ship, Orientation.SOUTH).isPresent()){
+                offset = (6 - this.orientation.ordinal()) % 4;
+                aux = (4 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[aux]))
                     return false;
+            }
         }
-        catch (OutOfBoundsExc e){};
 
         // check right
-        try{
-            if (this.getNeighbor(ship, Orientation.EAST).isPresent())
-                if(!this.connection[3].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[1]))
+        if(col < ship.getGridColLength()-1){
+            if (this.getNeighbor(ship, Orientation.EAST).isPresent()){
+                offset = (7 - this.orientation.ordinal()) % 4;
+                aux = (5 - this.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[aux]))
                     return false;
+            }
         }
-        catch (OutOfBoundsExc e){};
         return true;
     }
 
     public void rightRotate(){
         orientation = orientation.rightRotate();
-
-        Connector auxiliar = this.connection[3];
-        this.connection[3] = this.connection[2];
-        this.connection[2] = this.connection[1];
-        this.connection[1] = this.connection[0];
-        this.connection[0] = auxiliar;
     }     
     public void leftRotate(){
         orientation = orientation.leftRotate();
-
-        Connector auxiliar = this.connection[0];
-        this.connection[0] = this.connection[1];
-        this.connection[1] = this.connection[2];
-        this.connection[2] = this.connection[3];
-        this.connection[3] = auxiliar;
     }
 
     public int countExposedConnectors(Ship ship){
         int count = 0;
-        
+
+        int offset = (4 - this.orientation.ordinal()) % 4;
         // up 
-        if (this.connection[0].getType() != "SmoothSide"){
-            try{
+        if (this.connection[offset].getType() != "SmoothSide"){
+            if(row > 0){
                 if(!this.getNeighbor(ship, Orientation.NORTH).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
+        offset = (5 - this.orientation.ordinal()) % 4;
         // left
-        if (this.connection[1].getType() != "SmoothSide"){
-            try{
+        if (this.connection[offset].getType() != "SmoothSide"){
+            if(col > 0){
                 if(!this.getNeighbor(ship, Orientation.WEST).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
+        offset = (6 - this.orientation.ordinal()) % 4;
         // down
-        if (this.connection[2].getType() != "SmoothSide"){
-            try{
+        if (this.connection[offset].getType() != "SmoothSide"){
+            if(row < ship.getGridRowLength()){
                 if(!this.getNeighbor(ship, Orientation.SOUTH).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
+        offset = (7 - this.orientation.ordinal()) % 4;
         // right
-        if (this.connection[3].getType() != "SmoothSide"){
-            try{
+        if (this.connection[offset].getType() != "SmoothSide"){
+            if(col < ship.getGridColLength()){
                 if(!this.getNeighbor(ship, Orientation.EAST).isPresent())
                     count ++;
             }
-            catch(OutOfBoundsExc e){};
         }
 
         return count;
+    }
+
+    public boolean isSmoothSide(Orientation tocheck){ //assuming checkLegal() has already been called
+        int offset;
+        switch(tocheck){
+            case Orientation.NORTH:
+                offset = (4 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            case Orientation.WEST:
+                offset = (5 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            case Orientation.SOUTH:
+                offset = (6 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+            default:
+                offset = (7 - this.orientation.ordinal()) % 4;
+                if(this.connection[offset].getType() == "SmoothSide") return false;
+                break;
+        }
+        return true;
     }
 
     public int getPrimaryInfo() throws MethodNotFoundExc{

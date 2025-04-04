@@ -6,6 +6,7 @@ public class DoubleCannon extends Cannon{
     public DoubleCannon(Connector north, Connector west, Connector south, Connector east){
         super(north, west, south, east);
         this.component_code = "DoubleCannon";
+        strength = 2;
     }
 
     @Override
@@ -15,5 +16,17 @@ public class DoubleCannon extends Cannon{
             strength = 2;
         else
             strength = 1;
+    }
+
+    @Override
+    public void rightRotate() {
+        super.rightRotate();
+        this.setPrimaryInfo(this.orientation.ordinal());
+    }
+
+    @Override
+    public void leftRotate() {
+        super.leftRotate();
+        this.setPrimaryInfo(this.orientation.ordinal());
     }
 }

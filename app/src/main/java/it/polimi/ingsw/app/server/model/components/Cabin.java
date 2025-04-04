@@ -36,7 +36,7 @@ public class Cabin extends Component{
     public void removeUnit(int tokill) throws NoMoreToRemoveExc{
         if (tokill > num_crewmates)
             throw new NoMoreToRemoveExc();
-        num_crewmates =- tokill;
+        num_crewmates -= tokill;
     }
 }
 
