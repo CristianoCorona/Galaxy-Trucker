@@ -160,7 +160,9 @@ public class CombatZone extends Card{
             effect();
         }
         else{ //we come from a penalization; we can move to the next criterion
-
+            count++;
+            resetInternalState();
+            context.setCurrentContextType(ContextType.SETUP);
         }
     }
 

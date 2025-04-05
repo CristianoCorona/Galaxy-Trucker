@@ -17,6 +17,11 @@ import java.util.stream.Collectors;
 public enum Choice {
     BATTERY_CHOICE{
         @Override
+        public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+            game.getContext().getCurrentCard().handleBatteryChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
+        }
+
+        @Override
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             if(choice){
                 Optional<Component> batteryComponent = player.getShip().getFromGrid(row_battery,col_battery);
@@ -45,6 +50,12 @@ public enum Choice {
         }
     },
     CREW_CHOICE{
+
+        @Override
+        public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+            game.getContext().getCurrentCard().handleCrewChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
+        }
+
         @Override
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             if(choice){
@@ -68,6 +79,12 @@ public enum Choice {
         
     },
     GOODS_CHOICE{
+
+        @Override
+        public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+            game.getContext().getCurrentCard().handleGoodsChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
+        }
+
         @Override
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             Optional<Component> cargoHold = player.getShip().getFromGrid(row_target,col_target);
@@ -86,6 +103,12 @@ public enum Choice {
         }
     },
     LANDINGPLANET_CHOICE{
+
+        @Override
+        public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+            game.getContext().getCurrentCard().handleLandingPlanetChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
+        }
+
       @Override
       public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
           if(choice){
@@ -98,8 +121,19 @@ public enum Choice {
           }
 
       }
+    },
+    YESORNO_CHOICE{
+        @Override
+        public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+            game.getContext().getCurrentCard().handleYesOrNoChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
+        }
+
+        @Override
+        public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        }
     };
 
+    public abstract void visit(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num);
     public abstract void handle (Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num);
     public boolean canStillDecide(Player player,List<Component> usedComponents){return true;}
 }

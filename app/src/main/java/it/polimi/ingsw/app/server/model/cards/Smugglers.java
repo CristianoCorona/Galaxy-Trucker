@@ -1,30 +1,155 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
+import it.polimi.ingsw.app.server.exceptions.OutOfBoundsExc;
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
+import it.polimi.ingsw.app.server.model.player.Player;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-public class Smugglers extends Attackers {
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
-    private final int penality;
-    private final List<Good> goodsList;
+public class Smugglers extends Card {
+    private final List<GoodsType> goodsReward;
+    private final int strength;
+    private int count=0;
+    private int currPlayerPower=0;
+    private List<Component> usedDoubleCannons=new ArrayList<>();
+    private Player currentPlayer=null;
 
-    public Smugglers(String name, int level, int lostDays, int rewardCredits, float cannonStrenght, int penality, List<Good> goodsList) {
-        super(name, level, lostDays, rewardCredits, cannonStrenght);
-        this.penality = penality;
-        this.goodsList = goodsList;
 
+    public Smugglers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<GoodsType> goodsReward, int strength) {
+        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        this.goodsReward = goodsReward;
+        this.strength = strength;
     }
 
-    public void effect(Game game) {
-        //for(ShipBoard shipBoard : game.getActivePlayers()){   non serve giusto?
-            if(shipBoard.calculateCannonStrenght() > getCannonStrenght()){
-                game.getFlightBoard().moveBackwards(shipBoard.getMyRocket(),getLostDays());
-                shipBoard.addGood(goodsList);
-                //break;
-            } else if (shipBoard.calculateCannonStrenght() < getCannonStrenght()) {
-                shipBoard.removeGood(penality);
+    @Override
+    public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        Component currentDoubleCannon;
+        //player must get something within the grid
+        currentDoubleCannon = player.getShip().getFromGrid(row_target,col_target);
+
+        if(!currentDoubleCannon.getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
+            throw new InvalidComponentExc("Not a DoubleCannon");
+        }
+        Choice.BATTERY_CHOICE.handle(game,player,choice,row_battery,col_battery,row_target,col_target,num); //use battery
+        currPlayerPower+=currentDoubleCannon.getPrimaryInfo();
+        usedDoubleCannons.add(currentDoubleCannon);
+        if(!Choice.BATTERY_CHOICE.canStillDecide(player, usedDoubleCannons)){ //if player cannot improve his strength anymore
+            context.setCurrentContextType(ContextType.CRITERION);
+            player.setChoiceNeeded(false);
+            effect();
+        }
+    }
+
+    @Override
+    public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        if(choice){ //player wants the prize
+            game.getFlightboard().moveBackward(player.getRocket(), lostDays);
+            context.setChoice(Choice.GOODS_CHOICE);
+            context.setCurrentContextType(ContextType.CHOICE);
+            return;
+        }
+        else{ //player doesn't want the reward; the card is solved
+            context.setCurrentContextType(ContextType.END);
+            effect();
+        }
+    }
+
+    @Override
+    public void handleGoodsChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+    }
+
+    @Override
+    public void setUp() {
+        try {
+            currentPlayer = game.getActivePlayers().get(count); //starting from the first player
+        }
+        catch (IndexOutOfBoundsException e){ //every player has been defeated
+            context.setCurrentContextType(ContextType.END);
+            effect();
+        }
+        //setting player involved
+        List<Player> playersInvolved = new ArrayList<Player>();
+        playersInvolved.add(currentPlayer);
+        context.setPlayersInvolved(playersInvolved);
+        //setting Criterion and Reward
+        context.setCurrentCriterion(CriterionType.CANNON_POWER);
+        context.setCurrentReward(goodsReward);
+        context.setCurrentContextType(ContextType.SHOW);
+    }
+
+    @Override
+    public void show() {
+        HashMap<Player,Integer> results;
+        results=context.evaluateCriterion();
+        currPlayerPower=results.get(currentPlayer);
+        if(currentPlayer.getChoiceNeeded()){
+            context.setChoice(Choice.BATTERY_CHOICE);
+            context.setCurrentContextType(ContextType.CHOICE);
+        }
+    }
+
+    @Override
+    public void choice() { //player is satisfied with his strength
+        context.setCurrentContextType(ContextType.CRITERION);
+        effect();
+    }
+
+    @Override
+    public void criterion() {
+        if(currPlayerPower<strength){ //player looses
+            context.setCurrentContextType(ContextType.PENALTY);
+        }
+        else if(currPlayerPower==strength){ //player ties:he is safe, but smugglers attack the next player
+            count++;
+            resetInternalState();
+            context.setCurrentContextType(ContextType.SETUP);
+            effect();
+        }
+        else{ //player wins!
+            context.setChoice(Choice.YESORNO_CHOICE); //does the player want to claim the reward?
+        }
+    }
+
+    @Override
+    public void penalty() {
+        //the player looses his two most valuable goods (batteries if he has no goods, nothing if he is nullatenente): issue #24
+        count++;
+        resetInternalState();
+        context.setCurrentContextType(ContextType.SETUP);
+    }
+
+    @Override
+    public void reward() { //player is satisfied with his goods selection
+        context.setCurrentContextType(ContextType.END);
+        effect();
+    }
+
+    @Override
+    public void end() {
+        for(Player p: game.getActivePlayers()){
+            for (Player player : game.getActivePlayers()){
+                if(player.isDubbed()){
+                    game.endFlight(player);
+                }
             }
+            context.reset();
+        }
+    }
 
-       // }
+    public void resetInternalState(){
+        currPlayerPower=0;
+        usedDoubleCannons.clear();
+        currentPlayer=null;
+    }
 
+    @Override
+    public void attack() {
     }
 }

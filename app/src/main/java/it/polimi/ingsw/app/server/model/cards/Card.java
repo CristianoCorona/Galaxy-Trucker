@@ -36,7 +36,10 @@ public abstract class Card {
     public void effect(){
         context.getCurrentContextType().action(context);
     }
-    public abstract void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num);
+    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+        Player player = game.getPlayerFromColor(color);
+        context.getChoice().visit(game,player,choice,row_battery,row_target,col_battery,col_target, num);
+    }
     public abstract void setUp();
     public abstract void show();
     public abstract void criterion();
@@ -45,4 +48,15 @@ public abstract class Card {
     public abstract void penalty();
     public abstract void reward();
     public abstract void end();
+
+    public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    }
+    public void handleCrewChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    }
+    public void handleGoodsChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    }
+    public void handleLandingPlanetChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    }
+    public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    }
 }
