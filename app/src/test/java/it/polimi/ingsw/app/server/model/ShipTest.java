@@ -3,12 +3,13 @@ import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.model.player.Ship;
 import it.polimi.ingsw.app.server.exceptions.*;
-import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+
 
 public class ShipTest {
 
@@ -76,7 +77,7 @@ public class ShipTest {
         //wrong n1
         wrong_ship1 = new Ship(constraints);
 
-        Component c4_0 = new DoubleCannon(smooth,one,two,two);
+        Component c4_0 = new DoubleCannon(smooth,one,two,two  );
         Component c1_0 = new Cannon(smooth,one,two,one);
         Component c8_0 = new StructuralModule(smooth,two,smooth,two);
 
@@ -135,9 +136,9 @@ public class ShipTest {
 
     @Test
     public void testConstructor() throws OutOfBoundsExc{
-        assertEquals(ship.getFromGrid(starting_row, starting_col).get().getComponentCode(),"Cabin");
-        assert(ship.getGridRowLength()==constraints[0].length);
-        assert(ship.getGridColLength()==constraints.length);
+        assertEquals("Cabin", ship.getFromGrid(starting_row, starting_col).get().getComponentCode());
+        assertEquals(ship.getGridRowLength(), constraints[0].length);
+        assertEquals(ship.getGridColLength(), constraints.length);
     }
 
     //Sideboard
@@ -161,9 +162,9 @@ public class ShipTest {
         ship.componentToSideboard(first);
         ship.componentToSideboard(second);
         assertEquals(ship.componentFromSideboard(0),first);
-        assert(ship.getSideboard().getFirst().isEmpty());
+        assertTrue(ship.getSideboard().getFirst().isEmpty());
         assertEquals(ship.componentFromSideboard(1),second);
-        assert(ship.getSideboard().getFirst().isEmpty() && ship.getSideboard().get(1).isEmpty());
+        assertTrue(ship.getSideboard().getFirst().isEmpty() && ship.getSideboard().get(1).isEmpty());
     }
 
     //Welding and Deletion
@@ -174,8 +175,8 @@ public class ShipTest {
         int col_test = starting_col+1;
         ship.weldComponent(test,row_test,col_test);
         assertEquals(ship.getFromGrid(row_test,col_test).get(),test);
-        assert(ship.getComponents_map().containsKey(test.getComponentCode()));
-        assert(ship.getComponents_map().get(test.getComponentCode()).contains(test));
+        assertTrue(ship.getComponents_map().containsKey(test.getComponentCode()));
+        assertTrue(ship.getComponents_map().get(test.getComponentCode()).contains(test));
     }
 
     @Test
@@ -190,14 +191,14 @@ public class ShipTest {
 
     @Test
     public void testShipShouldDestroyComponent() throws EmptyExc,OutOfBoundsExc{
-        assert(ship.getComponents_map().containsKey("Cabin"));
+        assertTrue(ship.getComponents_map().containsKey("Cabin"));
         Component test = new Cabin(two,uni,smooth,uni);
         ship.weldComponent(test,starting_row,starting_col+1);
-        assert(ship.getComponents_map().get("Cabin").contains(test));
+        assertTrue(ship.getComponents_map().get("Cabin").contains(test));
         ship.destroyComponent(starting_row,starting_col);
-        assert(ship.getFromGrid(starting_row,starting_col).isEmpty());
+        assertTrue(ship.getFromGrid(starting_row,starting_col).isEmpty());
         ship.destroyComponent(starting_row,starting_col+1);
-        assert(!ship.getComponents_map().containsKey("Cabin"));
+        assertFalse(ship.getComponents_map().containsKey("Cabin"));
     }
 
     @Test
@@ -209,27 +210,26 @@ public class ShipTest {
     //checkConnections()
     @Test
     public void testShouldApproveConnections(){
-        assert(ship.checkConnections());
-        assert(correct_ship1.checkConnections());
-        assert(correct_ship2.checkConnections());
-        assert(disconnected_ship1.checkConnections());
-        assert(disconnected_ship2.checkConnections());
+        assertTrue(ship.checkConnections());
+        assertTrue(correct_ship1.checkConnections());
+        assertTrue(correct_ship2.checkConnections());
+        assertTrue(disconnected_ship1.checkConnections());
+        assertTrue(disconnected_ship2.checkConnections());
     }
 
     @Test
     public void testShouldNotApproveConnections(){
-        assert(!wrong_ship1.checkConnections());
-        assert(!wrong_ship2.checkConnections());
+        assertFalse(wrong_ship1.checkConnections());
+        assertFalse(wrong_ship2.checkConnections());
     }
 
     //checkIslands()
     @Test
     public void testShouldCheckIfConnected(){
-        assert(ship.checkIslands());
-        assert(correct_ship1.checkIslands());
-        assert(correct_ship2.checkIslands());
-        assert(!disconnected_ship1.checkIslands());
-        assert(!disconnected_ship2.checkIslands());
+        assertTrue(ship.checkIslands());
+        assertTrue(correct_ship1.checkIslands());
+        assertTrue(correct_ship2.checkIslands());
+        assertFalse(disconnected_ship1.checkIslands());
+        assertFalse(disconnected_ship2.checkIslands());
     }
-
 }
