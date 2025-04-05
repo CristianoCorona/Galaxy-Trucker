@@ -64,11 +64,13 @@ public abstract class Component{
         int offset;
         int aux;
         // check up
+        Component neigh;
         if(row > 0){
             if (this.getNeighbor(ship, Orientation.NORTH).isPresent()){
+                neigh=this.getNeighbor(ship,Orientation.NORTH).get();
                 offset = (4 - this.orientation.ordinal()) % 4;
-                aux = (6 - this.orientation.ordinal()) % 4;
-                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.NORTH).get().connection[aux]))
+                aux = (6 - neigh.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(neigh.connection[aux]))
                     return false;
             }
         }
@@ -76,29 +78,32 @@ public abstract class Component{
         // check left
         if(col > 0){
             if (this.getNeighbor(ship, Orientation.WEST).isPresent()){
+                neigh=this.getNeighbor(ship,Orientation.WEST).get();
                 offset = (5 - this.orientation.ordinal()) % 4;
-                aux = (7 - this.orientation.ordinal()) % 4;
-                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.WEST).get().connection[aux]))
+                aux = (7 - neigh.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(neigh.connection[aux]))
                     return false;
             }
         }
 
         // check down
-        if(row < ship.getGridRowLength()-1){
+        if(row < ship.getGridColLength()-1){
             if (this.getNeighbor(ship, Orientation.SOUTH).isPresent()){
+                neigh=this.getNeighbor(ship,Orientation.SOUTH).get();
                 offset = (6 - this.orientation.ordinal()) % 4;
-                aux = (4 - this.orientation.ordinal()) % 4;
-                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.SOUTH).get().connection[aux]))
+                aux = (4 - neigh.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(neigh.connection[aux]))
                     return false;
             }
         }
 
         // check right
-        if(col < ship.getGridColLength()-1){
+        if(col < ship.getGridRowLength()-1){
             if (this.getNeighbor(ship, Orientation.EAST).isPresent()){
+                neigh=this.getNeighbor(ship,Orientation.EAST).get();
                 offset = (7 - this.orientation.ordinal()) % 4;
-                aux = (5 - this.orientation.ordinal()) % 4;
-                if(!this.connection[offset].checkConnector(this.getNeighbor(ship, Orientation.EAST).get().connection[aux]))
+                aux = (5 - neigh.orientation.ordinal()) % 4;
+                if(!this.connection[offset].checkConnector(neigh.connection[aux]))
                     return false;
             }
         }
@@ -159,22 +164,22 @@ public abstract class Component{
         switch(tocheck){
             case Orientation.NORTH:
                 offset = (4 - this.orientation.ordinal()) % 4;
-                if(this.connection[offset].getType() == "SmoothSide") return false;
+                if(this.connection[offset].getType() == "SmoothSide") return true;
                 break;
             case Orientation.WEST:
                 offset = (5 - this.orientation.ordinal()) % 4;
-                if(this.connection[offset].getType() == "SmoothSide") return false;
+                if(this.connection[offset].getType() == "SmoothSide") return true;
                 break;
             case Orientation.SOUTH:
                 offset = (6 - this.orientation.ordinal()) % 4;
-                if(this.connection[offset].getType() == "SmoothSide") return false;
+                if(this.connection[offset].getType() == "SmoothSide") return true;
                 break;
             default:
                 offset = (7 - this.orientation.ordinal()) % 4;
-                if(this.connection[offset].getType() == "SmoothSide") return false;
+                if(this.connection[offset].getType() == "SmoothSide") return true;
                 break;
         }
-        return true;
+        return false;
     }
 
     public int getPrimaryInfo() throws MethodNotFoundExc{

@@ -47,7 +47,7 @@ public enum HitType {
                 }
             }
             boolean shootable = false;
-            cannons = player.getShip().getComponents_map().get("DoubleCannon")
+            cannons = player.getShip().getComponents_map().get("DoubleCannon");
             for (Component doubleCannon : cannons) {
                 if(doubleCannon.getOrientation().equals(orientation)){
                     shootable = true;

@@ -15,7 +15,7 @@ public class Engine extends Component{
     @Override
     public boolean checkLegal(Ship ship){
         // Must be south
-        if (this.orientation != Orientation.SOUTH) 
+        if (this.orientation != Orientation.NORTH)
             return false;
         if (row < ship.getGridRowLength()-1 && this.getNeighbor(ship, Orientation.SOUTH).isPresent()) 
             return false;

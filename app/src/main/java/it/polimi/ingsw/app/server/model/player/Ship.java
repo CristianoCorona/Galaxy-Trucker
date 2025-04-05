@@ -53,13 +53,20 @@ public class Ship {
         if(outOfBounds(row,col)) throw new OutOfBoundsExc() ;
         return grid.get(row).get(col);
     }
-    public int getGridRowLength(){return grid.size();}
-    public int getGridColLength(){return grid.getFirst().size();}
-
+    public int getGridRowLength(){return grid.getFirst().size();}
+    public int getGridColLength(){return grid.size();}
 
     public boolean checkConnections(){
-        Optional<Component> curr;
-        for(int i = 0; i < grid.size(); i++){
+        for(String key:components_map.keySet()){
+            for(Component c:components_map.get(key)){
+                if(!c.checkLegal(this)) {
+                    return false;
+                }
+            }
+        }
+        return true;
+        /*Optional<Component> curr;
+          for(int i = 0; i < grid.size(); i++){
             for(int j = 0; j < grid.get(i).size(); j++){
                 curr=grid.get(i).get(j);
                 if(curr.isPresent()){
@@ -67,10 +74,11 @@ public class Ship {
                 }
             }
         }
-        return true;
+        return true;*/
     }
 
     public boolean checkIslands(){
+        if(components_map.isEmpty()) return true;
         //recursive
         //find first item
         Set<Component> visited = new HashSet<>(); //it will be used to keep track of visited "nodes"
@@ -79,9 +87,6 @@ public class Ship {
                                         .filter(Optional::isPresent) //discard empty ones
                                         .map(Optional::get) //Stream of Components
                                         .findAny(); //returns Optional<Component>
-        if(start.isEmpty()){
-            //todo; what should we do if the ship is empty?
-        }
         visited=dfs(start.get(),visited);
         //let's see if we found every welded component
         Set<Component> welded = grid.stream()
@@ -100,7 +105,7 @@ public class Ship {
         for (Orientation orientation : Orientation.values()) {
             try {
                 neigh = node.getNeighbor(this, orientation);
-                if (neigh.isPresent() && !visited.contains(neigh.get())) {
+                if (neigh.isPresent() && !visited.contains(neigh.get()) && !node.isSmoothSide(orientation)) { //if there's a smooth-smooth interface, we don't explore the path
                     visited = dfs(neigh.get(), visited);
                 }
             }
@@ -118,10 +123,10 @@ public class Ship {
         //check whether the space is already occupied
         if(grid.get(row).get(col).isPresent()) throw new InvalidSpaceExc();
 
+        //let's set the component info on his position in the grid
+        component.setPosition(row,col);
         //the component can now be welded
         grid.get(row).set(col,Optional.of(component));
-        //setting position after
-        component.setPosition(row, col);
 
         //insertion in the map
         String code = component.getComponentCode();
@@ -147,8 +152,6 @@ public class Ship {
     }
 
 
-
-
     public void componentToSideboard(Component component) throws NoMoreSpaceExc{
         if (sideboard.getFirst().isPresent() && sideboard.get(1).isPresent()) throw new NoMoreSpaceExc();
         if(sideboard.getFirst().isEmpty()) sideboard.set(0,Optional.of(component));
@@ -157,7 +160,9 @@ public class Ship {
 
     public Component componentFromSideboard(int i) throws EmptyExc{
         if(sideboard.get(i).isEmpty()) throw new EmptyExc();
-        return sideboard.get(i).get();
+        Component result = sideboard.get(i).get();
+        sideboard.set(i,Optional.empty());
+        return result;
     }
 
     public int countExposedConnectors(){
@@ -169,5 +174,12 @@ public class Ship {
                     .reduce(count,Integer::sum);
         }
         return count;
+    }
+
+    public HashMap<String, ArrayList<Component>> getComponents_map() {
+        return new HashMap<>(components_map);
+    }
+    public ArrayList<Optional<Component>> getSideboard() {
+        return new ArrayList<>(sideboard);
     }
 }
