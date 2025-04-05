@@ -72,7 +72,10 @@ public enum Choice {
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             Optional<Component> cargoHold = player.getShip().getFromGrid(row_target,col_target);
             if(cargoHold.isPresent() && (cargoHold.get().getComponentCode().equals("CargoHold")||cargoHold.get().getComponentCode().equals("SpecialCargoHold"))){
-                choice?player.addGood(row_target,col_target,num):player.removeGood(row_target,col_target,num);
+                if(choice)
+                    player.addGood(row_target,col_target,num);
+                else
+                    player.removeGood(row_target,col_target,num);
             }
         }
 
@@ -88,11 +91,9 @@ public enum Choice {
           if(choice){
             try{
                 Planet targetPlanet = game.getContext().getAvailablePlanets().get(num);
-            }
-            catch(IndexOutOfBoundsException e){throw e;}
-            try{
                 targetPlanet.setPlayer(player.getPlayerColor());
             }
+            catch(IndexOutOfBoundsException e){throw e;}
             catch(InvalidSpaceExc e){throw e;}
           }
 

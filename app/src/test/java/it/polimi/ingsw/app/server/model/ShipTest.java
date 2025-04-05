@@ -76,7 +76,7 @@ public class ShipTest {
         //wrong n1
         wrong_ship1 = new Ship(constraints);
 
-        Component c4_0 = new DoubleCannon(smooth,one,two,one);
+        Component c4_0 = new DoubleCannon(smooth,one,two,two);
         Component c1_0 = new Cannon(smooth,one,two,one);
         Component c8_0 = new StructuralModule(smooth,two,smooth,two);
 
@@ -84,7 +84,7 @@ public class ShipTest {
 
         wrong_ship1.weldComponent(c4_0,starting_row-1,starting_col);
         wrong_ship1.weldComponent(c1_0,starting_row,starting_col+1);
-        wrong_ship1.weldComponent(c8_0,starting_row+1,starting_col+2);
+        wrong_ship1.weldComponent(c8_0,starting_row+1,starting_col+1);
 
 
         //wrong n2
@@ -224,7 +224,7 @@ public class ShipTest {
 
     //checkIslands()
     @Test
-    public void testShouldNotFindIslands(){
+    public void testShouldCheckIfConnected(){
         assert(ship.checkIslands());
         assert(correct_ship1.checkIslands());
         assert(correct_ship2.checkIslands());

@@ -59,7 +59,9 @@ public class Ship {
     public boolean checkConnections(){
         for(String key:components_map.keySet()){
             for(Component c:components_map.get(key)){
-                if(!c.checkLegal(this)) return false;
+                if(!c.checkLegal(this)) {
+                    return false;
+                }
             }
         }
         return true;
@@ -103,7 +105,7 @@ public class Ship {
         for (Orientation orientation : Orientation.values()) {
             try {
                 neigh = node.getNeighbor(this, orientation);
-                if (neigh.isPresent() && !visited.contains(neigh.get()) && node.isConnected(orientation)) { //if there's a smooth-smooth interface, we don't explore the path
+                if (neigh.isPresent() && !visited.contains(neigh.get()) && !node.isSmoothSide(orientation)) { //if there's a smooth-smooth interface, we don't explore the path
                     visited = dfs(neigh.get(), visited);
                 }
             }
