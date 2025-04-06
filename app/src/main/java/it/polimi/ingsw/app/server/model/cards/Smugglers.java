@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.exceptions.OutOfBoundsExc;
 import it.polimi.ingsw.app.server.model.Game;
@@ -11,13 +12,14 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
 
 public class Smugglers extends Card {
     private final List<GoodsType> goodsReward;
     private final int strength;
     private int count=0;
     private int currPlayerPower=0;
-    private List<Component> usedDoubleCannons=new ArrayList<>();
+    private final List<Component> usedDoubleCannons=new ArrayList<>();
     private Player currentPlayer=null;
 
 
@@ -29,20 +31,26 @@ public class Smugglers extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        Component currentDoubleCannon;
+        Optional<Component> currentDoubleCannon;
         //player must get something within the grid
         currentDoubleCannon = player.getShip().getFromGrid(row_target,col_target);
+        //Exceptions
+        if (currentDoubleCannon.isEmpty()) throw new EmptyExc();
 
         if(!currentDoubleCannon.getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a DoubleCannon");
         }
+
+        if(usedDoubleCannons.contains(currentDoubleCannon.get())) throw new InvalidComponentExc("This DoubleCannon has already been used");
+        //
         Choice.BATTERY_CHOICE.handle(game,player,choice,row_battery,col_battery,row_target,col_target,num); //use battery
-        currPlayerPower+=currentDoubleCannon.getPrimaryInfo();
-        usedDoubleCannons.add(currentDoubleCannon);
+        currPlayerPower+=currentDoubleCannon.get().getPrimaryInfo();
+        usedDoubleCannons.add(currentDoubleCannon.get());
         if(!Choice.BATTERY_CHOICE.canStillDecide(player, usedDoubleCannons)){ //if player cannot improve his strength anymore
             context.setCurrentContextType(ContextType.CRITERION);
             player.setChoiceNeeded(false);
             effect();
+            return;
         }
     }
 
@@ -55,6 +63,7 @@ public class Smugglers extends Card {
             return;
         }
         else{ //player doesn't want the reward; the card is solved
+            player.setChoiceNeeded(false);
             context.setCurrentContextType(ContextType.END);
             effect();
         }
@@ -103,7 +112,7 @@ public class Smugglers extends Card {
 
     @Override
     public void criterion() {
-        if(currPlayerPower<strength){ //player looses
+        if(currPlayerPower<strength){ //player loses
             context.setCurrentContextType(ContextType.PENALTY);
         }
         else if(currPlayerPower==strength){ //player ties:he is safe, but smugglers attack the next player
@@ -113,6 +122,7 @@ public class Smugglers extends Card {
             effect();
         }
         else{ //player wins!
+            context.setCurrentContextType(ContextType.CHOICE);
             context.setChoice(Choice.YESORNO_CHOICE); //does the player want to claim the reward?
         }
     }

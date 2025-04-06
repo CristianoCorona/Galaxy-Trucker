@@ -35,7 +35,7 @@ public enum PenaltyType {
         }
     },
     GOOD_LOSS{
-        public void apply(Game game, List<Player> penalized, int penalty) {
+        public void apply(Game game, List<Player> penalized, int penalty) { //todo: you don't get to choose freely what goods to lose!
             for (Player player : penalized) {
                 player.setChoiceNeeded(true);
             }

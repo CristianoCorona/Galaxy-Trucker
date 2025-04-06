@@ -12,14 +12,12 @@ public class Penalty {
     private final int toLoose;
     private final HashMap<Player,Component> targets;
     private final PenaltyType penaltyType;
-    private final Hit hit;
 
-    public Penalty(Game game,int toLoose, HashMap<Player,Component> targets, PenaltyType penaltyType, Hit hit) {
+    public Penalty(Game game,int toLoose, HashMap<Player,Component> targets, PenaltyType penaltyType) {
         this.game = game;
         this.toLoose = toLoose;
         this.targets = targets;
         this.penaltyType = penaltyType;
-        this.hit = hit; //only penalties of tupe HIT will have it; others will set null
     }
 
     public void apply(Game game,List<Player> players) {
@@ -29,10 +27,6 @@ public class Penalty {
 
     public PenaltyType getPenaltyType() {
         return penaltyType;
-    }
-
-    public Hit getHit() {
-        return hit;
     }
 
     public int getToLoose() {
