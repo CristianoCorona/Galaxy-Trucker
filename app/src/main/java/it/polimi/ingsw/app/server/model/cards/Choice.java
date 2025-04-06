@@ -64,7 +64,7 @@ public enum Choice {
                         player.killCrewmates(row_target,col_target,num); //todo: this method should handle the NoMoreToRemove exception
                 }
                 else{
-                    throw(new InvalidComponentExc("Not a CargoHold"));
+                    throw(new InvalidComponentExc("Not a Cabin"));
                 }
             }
         }

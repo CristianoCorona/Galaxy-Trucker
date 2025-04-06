@@ -57,7 +57,7 @@ public class Pirate extends Card {
         //Exceptions
         if (currentDoubleCannon.isEmpty()) throw new EmptyExc();
 
-        if(!currentDoubleCannon.getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
+        if(!currentDoubleCannon.get().getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a DoubleCannon");
         }
 
