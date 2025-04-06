@@ -24,10 +24,6 @@ public class Stardust extends Card{
     }
 
     @Override
-    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-    }
-
-    @Override
     public void setUp() {
         ArrayList<Player> players = new ArrayList<>(game.getActivePlayers());
         Collections.reverse(players);

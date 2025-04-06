@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.Game;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
@@ -22,14 +23,15 @@ public class OpenSpace extends Card {
     }
 
     @Override
-    public void handleDecision(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target) {
-        try{
-            game.getPlayerByColor(color).improveCriterion(row_battery,col_battery); //todo: discuss with Player section;
-            usedDoubleEngines.add(currentPlayer.getShip().getFromGrid(row_target,col_target));
-            if(usedDoubleEngines.equals(currentPlayer.getShip().getComponentsMap().get("DoubleEngine"))||currentPlayer.getBatteries()==0)
-                currentPlayer.setChoiceNeeded(false); //If he already used all of its doubleEngines or he has no more batteries
+    public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        if(player.getShip().getFromGrid(row_target,col_target).isEmpty() || !player.getShip().getFromGrid(row_target,col_target).get().getComponentCode().equals("DoubleEngine")) throw new InvalidComponentExc("Not a DoubleEngine");
+
+        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        player.improveCriterion(row_battery,col_battery);
+        usedDoubleEngines.add(player.getShip().getFromGrid(row_target,col_target));
+        if(usedDoubleEngines.equals(currentPlayer.getShip().getComponentsMap().get("DoubleEngine"))||currentPlayer.getBatteries()==0){
+            effect(); //forced to move to the next phase
         }
-        catch(){}; //todo:depends on thrown exception
     }
 
     @Override
@@ -62,6 +64,7 @@ public class OpenSpace extends Card {
     public void criterion() {
         HashMap<Player,Integer> results = context.evaluateCriterion();
         if (currentPlayer.getChoiceNeeded()){
+            context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);
         }
         else{
