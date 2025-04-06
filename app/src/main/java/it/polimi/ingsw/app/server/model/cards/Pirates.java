@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 
-public class Pirate extends Card {
+public class Pirates extends Card {
     private final List<Hit> hitPenalties;
     private final int strength;
     private boolean hasBeenDefeated = false;
@@ -24,7 +24,7 @@ public class Pirate extends Card {
     private boolean choiceForHit=false;
 
 
-    public Pirate(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<Hit> hitPenalties, int strength) {
+    public Pirates(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<Hit> hitPenalties, int strength) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.hitPenalties = hitPenalties;
         this.strength = strength;
