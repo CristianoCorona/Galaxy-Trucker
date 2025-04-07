@@ -14,32 +14,15 @@ public class AbandonedShip extends Card{
     private int count=0;
     private boolean anybodyLanded = false;
     private int currPlayerLostCrew=0;
+    private Player currPlayer=null;
 
     public AbandonedShip(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
     }
 
     @Override
-    public String toString() {
-        return "Card{" +
-                "name='" + name + '\'' +
-                ", level=" + level +
-                ", lostDays=" + lostDays +
-                ", rewardCredits=" + rewardCredits +
-                ", lostCrewmates=" + lostThings +
-                '}';
-    }
-
-    @Override
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(choice){ //player wants to land
-            if(player.computeCriterion(CriterionType.CREW_NUMBER)<lostThings) { //player cannot get the reward; its choice is not valid
-                player.setChoiceNeeded(false);
-                count++;
-                context.setCurrentContextType(ContextType.SETUP);
-                throw new IllegalStateException("You are not allowed to land");
-                return;
-            }
             anybodyLanded = true;
             game.getFlightboard().moveBackward(player.getRocket(),lostDays);
             context.setCurrentPenalty(new Penalty(game,lostThings,null,PenaltyType.CREW_LOSS));
@@ -84,11 +67,10 @@ public class AbandonedShip extends Card{
     public void setUp() {
         try {
             List<Player> involvedPlayers = new ArrayList<>();
-            involvedPlayers.add(game.getActivePlayers().get(count));
+            currPlayer = game.getActivePlayers().get(count);
+            involvedPlayers.add(currPlayer);
             context.setPlayersInvolved(involvedPlayers); //players have to choose if they want to land
-            player.setChoiceNeeded(true);
-            context.setCurrentContextType(ContextType.CHOICE);
-            context.setChoice(Choice.YESORNO_CHOICE);
+            context.setCurrentContextType(ContextType.CRITERION);
         }
         catch(IndexOutOfBoundsException e){
             context.setCurrentContextType(ContextType.END);//nobody landed
@@ -97,12 +79,44 @@ public class AbandonedShip extends Card{
     }
 
     @Override
+    public void criterion() {
+        if(currPlayer.computeCriterion(CriterionType.CREW_NUMBER)<lostThings) { //player cannot get the reward
+            count++;
+            context.setCurrentContextType(ContextType.SETUP);
+        }
+        else{ //he might land if he wants to
+            currPlayer.setChoiceNeeded(true);
+            context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.YESORNO_CHOICE);
+        }
+    }
+
+    @Override
     public void end() {
         if(anybodyLanded){
-            Player explorer = context.getPlayersInvolved().getFirst(); //the player who landed is the active one
-            if(explorer.isDubbed()) game.endFlight(explorer);
+            if(currPlayer.isDubbed()) game.endFlight(currPlayer); //the player who landed is the active one
         }
         context.reset();
         //todo: game-state logic
+    }
+
+    @Override
+    public void show() {
+    }
+
+    @Override
+    public void attack() {
+    }
+
+    @Override
+    public void choice() {
+    }
+
+    @Override
+    public void penalty() {
+    }
+
+    @Override
+    public void reward() {
     }
 }
