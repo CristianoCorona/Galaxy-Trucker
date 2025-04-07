@@ -74,6 +74,7 @@ public class Epidemic extends Card {
                 game.endFlight(p);
             }
         }
+        context.reset();
         //todo: game-logic to change state
     }
 

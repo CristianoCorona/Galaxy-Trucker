@@ -12,7 +12,6 @@ import java.util.List;
 import java.util.Optional;
 
 public class Slavers extends Card{
-    private final int numCrewmatesLost;
     private final int strength;
     private int count=0;
     private int currPlayerPower=0;
@@ -21,9 +20,8 @@ public class Slavers extends Card{
     private boolean hasBeenDefeated = false;
     private int currPlayerLostCrew = 0;
 
-    public Slavers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, int numCrewmatesLost, int strength) {
+    public Slavers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, int strength) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
-        this.numCrewmatesLost = numCrewmatesLost;
         this.strength = strength;
     }
 
@@ -70,8 +68,8 @@ public class Slavers extends Card{
         }
 
         context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
-
-        if(!context.getChoice().canStillDecide(player,null) || currPlayerLostCrew>=numCrewmatesLost){ //if the player has no crewmates or he has paid his debt
+        currPlayerLostCrew+=num;
+        if(!context.getChoice().canStillDecide(player,null) || currPlayerLostCrew>=lostThings){ //if the player has no crewmates or he has paid his debt
             player.setChoiceNeeded(false);
             count++;
             resetInternalState();
@@ -162,7 +160,7 @@ public class Slavers extends Card{
 
     @Override
     public void penalty() {
-        context.setCurrentPenalty(new Penalty(game,numCrewmatesLost,null, PenaltyType.CREW_LOSS));
+        context.setCurrentPenalty(new Penalty(game,lostThings,null, PenaltyType.CREW_LOSS));
         context.applyPenalty();
     }
 
