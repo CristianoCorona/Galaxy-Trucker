@@ -25,20 +25,23 @@ public class MeteorSwarm extends Card {
     }
 
     @Override
-    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        Player player = game.getPlayerByColor();
-        try {
-            context.handleChoice(game, player, choice, row_battery, col_battery, num);
-        }
-        catch(InvalidComponentExc e) { throw e;}
+    public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        context.solveChoice(game, player, choice, row_battery, col_battery,row_target,col_target, num);
         if(!choice){
             player.setShipSafe(false);
             player.setChoiceNeeded(false);
             return;
         }
         else{
-                player.setShipSafe(true);
-                player.setChoiceNeeded(false);
+            player.setShipSafe(true);
+            player.setChoiceNeeded(false);
+        }
+        player.setChoiceNeeded(false);
+        List<Player> playersInvolved = context.getPlayersInvolved();
+        playersInvolved.remove(player);
+        context.setPlayersInvolved(playersInvolved);
+        if(playersInvolved.isEmpty()){ //no more choices to make
+            effect();
         }
     }
 
@@ -101,14 +104,13 @@ public class MeteorSwarm extends Card {
 
     @Override
     public void choice() {
-        //the view of the last player to choose calls the effect() method
-        //every player has decided
         context.setCurrentContextType(ContextType.PENALTY);
         effect();
     }
 
     @Override
     public void penalty() {
+        context.setPlayersInvolved(game.getActivePlayers());
         context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT));
         context.applyPenalty();
     }

@@ -1,32 +1,108 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
+import it.polimi.ingsw.app.server.model.player.Player;
 
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class AbandonedStation extends Card {
-   private final int requiredCrewmates;
-   private final List <Good> goods;
-
-   public AbandonedStation(String name, int level, int lostDays, int rewardCredits, int requiredCrewmates, List<Good> goods) {
-       super(name, level, lostDays, rewardCredits);
-       this.requiredCrewmates = requiredCrewmates;
-       this.goods = goods;
-   }
+    //note that crewRequired is just another day for lostThings; it's always an int, but there's no loss in this card
+    private final List <GoodsType> goods;
+    private int count = 0;
+    private boolean anybodyLanded = false;
+    private Player currPlayer=null;
 
 
+    public AbandonedStation(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int crewRequired,List <GoodsType> goods) {
+        super(name, game, context, level, lostDays, rewardCredits, crewRequired);
+        this.goods = goods;
+    }
 
-   public void effect(Game game) {
-       game.getFlightBoard().setCurrCard();
-       if(shipBoard.countCrew >= requiredCrewmates){
-               shipBoard.addGood(goods);
-               game.getFlightBoard().moveBackwards(shipBoard.getMyRocket(),getLostDays());
-           }
+    @Override
+    public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        if(choice){ //player wants to land
+            anybodyLanded = true;
+            context.setChoice(Choice.GOODS_CHOICE);
+        }
+        else{ //next player
+            player.setChoiceNeeded(false);
+            count++;
+            context.setCurrentContextType(ContextType.SETUP);
+            effect();
+        }
+    }
 
-       }
+    @Override //todo: you should remove goods from the rewards when you take them on your Ship
+    public void handleGoodsChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+    }
 
-   }
+    @Override
+    public void setUp() {
+        try {
+            List<Player> involvedPlayers = new ArrayList<>();
+            currPlayer = game.getActivePlayers().get(count);
+            involvedPlayers.add(currPlayer);
+            context.setPlayersInvolved(involvedPlayers); //players have to choose if they want to land
+            context.setCurrentReward(goods);
+            context.setCurrentCriterion(CriterionType.CREW_NUMBER);
+            context.setCurrentContextType(ContextType.CRITERION);
+            effect();
+        }
+        catch(IndexOutOfBoundsException e){
+            context.setCurrentContextType(ContextType.END);//nobody landed
+            effect();
+        }
+    }
 
+    @Override
+    public void criterion() {
+        int numCrewmates = currPlayer.evaluateCriterion(CriterionType.CREW_NUMBER);
+        if(numCrewmates>=lostThings){ //player might land
+            currPlayer.setChoiceNeeded(true);
+            context.setChoice(Choice.YESORNO_CHOICE);
+            context.setCurrentContextType(ContextType.CHOICE);
+        }
+        else {
+            count++;
+            context.setCurrentContextType(ContextType.SETUP);
+            effect();
+        }
+    }
 
+    @Override
+    public void choice() {
+        //player is satisfied: penalize and ending
+        game.getFlightboard().moveBackward(currPlayer.getRocket(),lostDays);
+        currPlayer.setChoiceNeeded(false);
+        context.setCurrentContextType(ContextType.END);
+    }
+
+    @Override
+    public void end() {
+        if(anybodyLanded){
+            if(currPlayer.isDubbed()) game.endFlight(currPlayer); //the player who landed is the active one
+        }
+        context.reset();
+        //todo: game-state logic
+    }
+
+    @Override
+    public void show() {
+    }
+
+    @Override
+    public void attack() {
+    }
+
+    @Override
+    public void penalty() {
+    }
+
+    @Override
+    public void reward() {
+    }
 }

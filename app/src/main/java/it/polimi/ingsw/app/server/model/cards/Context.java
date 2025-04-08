@@ -129,7 +129,7 @@ public class Context {
         currentPenalty.apply(game,playersInvolved);
     }
 
-    public void handleChoice(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num){
+    public void solveChoice(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num){
         currChoice.handle(game,player,choice,row_battery,col_battery,row_target,col_target,num);
     }
 

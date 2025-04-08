@@ -1,5 +1,7 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.Game;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.Player;
@@ -30,44 +32,62 @@ public class CombatZone extends Card{
     }
 
     @Override
-    public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        Player player = game.getPlayerFromColor(color); //todo: stop this phase if there's no choice available
+    public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(criterionChoice) {
-            Optional<Component> target = player.getShip().getFromGrid(row_target,col_target);
-            if(target.isPresent() && !usedComponent.contains(target.get())) {
-                context.handleChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+            Optional<Component> target = player.getShip().getFromGrid(row_target, col_target);
+            if (target.isPresent() && !usedComponent.contains(target.get())) {
+                context.solveChoice(game, player, choice, row_battery, col_battery, row_target, col_target, num);
                 usedComponent.add(target.get());
                 currPlayerResult += target.get().getPrimaryInfo();
-                if(context.getChoice().canStillDecide(player,usedComponent)) {
+                if (context.getChoice().canStillDecide(player, usedComponent)) {
                     return;
-                }
-                else{ //last available choice for the player
-                    criterionChoice=false;
+                } else { //last available choice for the player
                     player.setChoiceNeeded(false);
                     context.setCurrentContextType(ContextType.SHOW);
-                };
+                }
+            } else {
+                throw new InvalidComponentExc("Invalid choice");
             }
         }
-        else { //the choice is about loosing something
-            context.handleChoice(game, player, choice, row_battery, col_battery, row_target, col_target, num);
-            if(context.getChoice().equals(Choice.BATTERY_CHOICE)){ //hit penalty context
-                if(choice){
+        else{ //choice is to avoid getting hit
+            if(context.getChoice().equals(Choice.BATTERY_CHOICE)) { //hit penalty context
+                if (choice) {
                     player.setShipSafe(true);
-                }
-                else{
+                } else {
                     player.setShipSafe(false);
                 }
                 player.setChoiceNeeded(false);
                 context.setCurrentContextType(ContextType.PENALTY);
                 effect();
             }
-            toLoose -= num;
-            if (toLoose <= 0 || !(context.getChoice().canStillDecide(player,new ArrayList<>()))) { //if he paid his debt or he cannot pay anymore, we can move on to the next criterion
-                player.setChoiceNeeded(false);
-                count++;
-                resetInternalState();
-                context.setCurrentContextType(ContextType.SETUP);
-            }
+        }
+    }
+
+    @Override
+    public void handleCrewChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        Optional<Component> cabin;
+
+        cabin = player.getShip().getFromGrid(row_target,col_target);
+
+        //Exceptions
+        if(cabin.isEmpty()) throw new EmptyExc();
+
+        if(!cabin.getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
+            throw new InvalidComponentExc("Not a Cabin");
+        }
+
+        if(cabin.get().getPrimaryInfo()<num) {
+            throw new InvalidComponentExc("Not enough Crewmates!");
+        }
+
+        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+
+        toLoose -= num;
+        if (toLoose <= 0 || !(context.getChoice().canStillDecide(player,new ArrayList<>()))) { //if he paid his debt or he cannot pay anymore, we can move on to the next criterion
+            player.setChoiceNeeded(false);
+            count++;
+            resetInternalState();
+            context.setCurrentContextType(ContextType.SETUP);
         }
     }
 
@@ -104,7 +124,6 @@ public class CombatZone extends Card{
                 criterionChoice = true;
                 context.setCurrentContextType(ContextType.CHOICE);
                 context.setChoice(Choice.BATTERY_CHOICE); //they can improve their score using batteries
-                return;
             } else {
                 context.setCurrentContextType(ContextType.CRITERION);
                 effect();
@@ -158,9 +177,6 @@ public class CombatZone extends Card{
             currPlayer.setChoiceNeeded(false);
             context.setCurrentContextType(ContextType.CRITERION);
             effect();
-        }
-        else{ //we come from a penalization; we can move to the next criterion
-
         }
     }
 
