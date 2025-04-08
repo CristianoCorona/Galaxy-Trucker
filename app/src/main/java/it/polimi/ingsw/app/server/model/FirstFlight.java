@@ -15,18 +15,18 @@ public class FirstFlight extends Game{
 
    @Override
    public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
-       if(starting_player.containsKey(color) || !active_players.contains(color) || starting_player.size()>4)
+       if(starting_player.containsKey(color) || starting_player.size()>4)
            throw new NoMoreSpaceExc();
 
-       boolean[][] constraint = {
+       boolean[][] constraints = {
            {false, false, false, true, false, false, false},
            {false, false, true, true, true, false, false},
            {false, true, true, true, true, true, false},
            {false, true, true, true, true, true, false},
            {false, true, true, false, true, true, false}
        };
-       Player player = new Player(nickname, color, constraint);
-       active_players.add(color);
+       Player player = new Player(nickname, color, constraints);
+       active_players.add(player);
        starting_player.put(color, player);
    }
 }

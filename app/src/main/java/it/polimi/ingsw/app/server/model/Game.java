@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model;
 
 import java.util.PriorityQueue;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
@@ -13,7 +14,7 @@ public abstract class Game{
     protected String type;
     private State curr_state;
     protected final HashMap<PlayerColor, Player> starting_player;
-    protected final ArrayList<PlayerColor> active_players;
+    protected final ArrayList<Player> active_players;
     protected FlightBoard flightboard;
     protected final PriorityQueue<Component> secret_components;
     protected final ArrayList<Component> seen_components;
@@ -36,36 +37,32 @@ public abstract class Game{
         this.curr_state = next_state;
     }
     public void removeActivePlayer(String nickname){
-        boolean ispresent = false;
-        PlayerColor color;
-        for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
-            if(entry.getValue().getNickname() == nickname){
-                ispresent = true;
-                color = entry.getKey();
-                if(!active_players.contains(color))
-                    throw new IllegalArgumentException("This player is already inactive");
-                active_players.remove(color);
-            }
+        for(Player player : active_players){
+            if(player.getNickname() == nickname)
+                active_players.remove(player);
+            else
+                throw new IllegalArgumentException("This player is already inactive or is not present");
         }
-        if (ispresent == false)
-            throw new IllegalArgumentException("This player is not in the Game");
     }
     public void restoreActivePlayer(String nickname){
         boolean ispresent = false;
-        PlayerColor color;
         for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
-            if(entry.getValue().getNickname() == nickname){
+            if(entry.getValue().getNickname() == nickname)
                 ispresent = true;
-                color = entry.getKey();
-                if(active_players.contains(color))
-                    throw new IllegalArgumentException("This player is already active");
-                active_players.add(color);
-            }
         }
         if (ispresent == false)
             throw new IllegalArgumentException("This player is not in the Game");
+
+        for(Player player : active_players){
+            if(player.getNickname() == nickname)
+                throw new IllegalArgumentException("This player is already active");
+            else
+                active_players.remove(player);
+        }
     }
-    public void orderActivePlayer(){}
+    public void orderActivePlayer(){
+        active_players.sort(Comparator.comparingInt(Player::getPosition));
+    }
 
     /***SET_UP***/
     public abstract void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc;
