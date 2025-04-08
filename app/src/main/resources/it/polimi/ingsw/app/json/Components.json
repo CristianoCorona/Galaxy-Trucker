@@ -1,0 +1,1432 @@
+[
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "StructuralModule",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "color": "Orange"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Purple"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Purple"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "color": "Purple"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ],
+        "color": "Purple"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "color": "Purple"
+    },
+    {
+        "type": "LifeSupportSystem",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "color": "Purple"
+    },
+
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cabin",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCapacity":2
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":3
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "maxCapacity":3
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCapacity":3
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":3
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCapacity":3
+    },
+    {
+        "type": "BatteryComponent",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCapacity":3
+    },
+
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Cannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+    {
+        "type": "CargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 3
+    },
+
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ],
+        "maxCompartments": 1
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ],
+        "maxCompartments": 2
+    },
+    {
+        "type": "SpecialCargoHold",
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ],
+        "maxCompartments": 2
+    }
+]
