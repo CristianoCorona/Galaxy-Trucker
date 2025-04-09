@@ -45,7 +45,7 @@ public class Ship {
         }
     }
 
-    private boolean outOfBounds(int row, int col) {
+    public boolean outOfBounds(int row, int col) {
         return(row<0||row>=grid.size()||col<0||col>=grid.getFirst().size());
     }
 
