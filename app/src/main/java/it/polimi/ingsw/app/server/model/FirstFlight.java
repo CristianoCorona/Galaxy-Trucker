@@ -9,7 +9,6 @@ public class FirstFlight extends Game{
         super();
         this.type = "FirstFlight";
         
-        // TODO: Initialize decks for FlightBoard
         // TODO: Flightboard initialized in FirstFlight and IntermediateFlight 
    }
 

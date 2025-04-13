@@ -27,11 +27,8 @@ public abstract class Game{
         active_players = new ArrayList<>();
         secret_components = new ArrayDeque<>();
         seen_components = new ArrayList<>();
-
         
         // IN SUBCLASSES:
-        // TODO: Initialize all pieces from .json
-        // TODO: Initialize decks for FlightBoard
         // TODO: Flightboard initialized in FirstFlight and IntermediateFlight 
     }
 
@@ -256,6 +253,7 @@ public abstract class Game{
         if(!active_players.contains(target))
             throw new IllegalArgumentException("This player is not active");
         
+
         //check remaining flips
         //check if player is finished
         // TODO: capire cosa fare con la clessidra!
@@ -286,6 +284,26 @@ public abstract class Game{
         }
 
         target.setShipReady(true);
+
+        if(curr_state.canAdvance(this))
+            curr_state.advanceAndStart(this);
+    }
+
+        
+    /**VALIDATION**/
+    public void checkLegal(PlayerColor color){
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        target.checkShip();
+
+        if(curr_state.canAdvance(this))
+            curr_state.advanceAndStart(this);
     }
 }
 
