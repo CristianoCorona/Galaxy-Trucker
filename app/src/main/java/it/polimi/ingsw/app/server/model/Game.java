@@ -1,12 +1,14 @@
 package it.polimi.ingsw.app.server.model;
 
-import java.util.PriorityQueue;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Optional;
 
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.flightboard.*;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -16,14 +18,14 @@ public abstract class Game{
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
     protected FlightBoard flightboard;
-    protected final PriorityQueue<Component> secret_components;
+    protected final ArrayDeque<Component> secret_components;
     protected final ArrayList<Component> seen_components;
 
     public Game(){
         curr_state = State.SET_UP;
         starting_player = new HashMap<PlayerColor, Player>();
         active_players = new ArrayList<>();
-        secret_components = new PriorityQueue<>();
+        secret_components = new ArrayDeque<>();
         seen_components = new ArrayList<>();
 
         
@@ -33,9 +35,11 @@ public abstract class Game{
         // TODO: Flightboard initialized in FirstFlight and IntermediateFlight 
     }
 
+    /***COMMON***/
     public void setState(State next_state){
         this.curr_state = next_state;
     }
+
     public void removeActivePlayer(String nickname){
         for(Player player : active_players){
             if(player.getNickname() == nickname)
@@ -44,6 +48,7 @@ public abstract class Game{
                 throw new IllegalArgumentException("This player is already inactive or is not present");
         }
     }
+
     public void restoreActivePlayer(String nickname){
         boolean ispresent = false;
         for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
@@ -60,11 +65,227 @@ public abstract class Game{
                 active_players.remove(player);
         }
     }
+    
     public void orderActivePlayer(){
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
+    //public void checkLoss()
 
     /***SET_UP***/
-    public abstract void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc;
+    public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
+        if(curr_state != State.SET_UP)
+            throw new IllegalArgumentException("Game already started, can't add new players");
+    }
+
+    /**ASSEMBLING**/
+    public void pickSecretComponent(PlayerColor color) throws HandFullExc, FinishedBuildingExc{
+        if (secret_components.isEmpty())
+            throw new EmptyExc();
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        Component picked = secret_components.pop();
+        try {
+            target.setCurrentPick(picked);
+        } 
+        catch (HandFullExc e) {
+            throw e;
+        }
+        catch (FinishedBuildingExc e){
+            throw e;
+        }
+    }
+
+    public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, FinishedBuildingExc{
+        if (seen_components.isEmpty())
+            throw new EmptyExc();
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        Component picked = seen_components.get(index);
+        try {
+            target.setCurrentPick(picked);
+        } 
+        catch (HandFullExc e) {
+            throw e;
+        }
+        catch (FinishedBuildingExc e){
+            throw e;
+        }
+    }
+
+    public void weldComponent(PlayerColor color, int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+        
+        try{
+            target.weldComponent(row, col);
+        }
+        catch(InvalidSpaceExc e){
+            throw e;
+        }
+        catch(HandEmptyExc e){
+            throw e;
+        }
+        catch(WrongItemExc e){
+            throw e;
+        }
+    }
+    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
+    public abstract void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, FinishedBuildingExc;
+
+    public void discartComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+         if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(!target.getFullHand())
+            throw new HandEmptyExc();
+        if(!target.getScryDeck().isEmpty())
+            throw new WrongItemExc();
+
+        target.setFullHand(false);
+        Component aux = target.getCurrentPick();
+        seen_components.add(aux);
+    }
+
+    public void rightRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+         if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(!target.getFullHand())
+            throw new HandEmptyExc();
+        if(!target.getScryDeck().isEmpty())
+            throw new WrongItemExc();
+        target.getCurrentPick().rightRotate();
+    }
+    public void leftRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+         if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(!target.getFullHand())
+            throw new HandEmptyExc();
+        if(!target.getScryDeck().isEmpty())
+            throw new WrongItemExc();
+        target.getCurrentPick().leftRotate();
+    }
+
+    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, FinishedBuildingExc{
+         if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(target.getFullHand())
+            throw new HandFullExc();
+        if(target.isShipReady())
+            throw new FinishedBuildingExc();
+
+        try {
+            PrepDeck scry_deck = flightboard.getScryDeck(index);
+            target.setScryDeck(scry_deck);
+            target.setDeckIndex(index);
+        } 
+        catch (DeckAlreadyTakenExc e) {
+            throw e;
+        }
+        catch (IllegalArgumentException e){
+            throw e;
+        }
+
+    }
+
+    public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(!target.getFullHand())
+            throw new HandEmptyExc();
+        if(target.getScryDeck().isEmpty())
+            throw new WrongItemExc();
+        
+        PrepDeck aux = target.getScryDeck().get();
+        flightboard.setScryDeck(aux, target.getDeckIndex());
+        target.setScryDeck(null);
+        target.setDeckIndex(-1);
+    }
+
+    public void flipHourGlass(PlayerColor color){
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+        
+        //check remaining flips
+        //check if player is finished
+        // TODO: capire cosa fare con la clessidra!
+    }
+
+    public void placeRocket(PlayerColor color, int position) throws HandFullExc, FinishedBuildingExc, InvalidSpaceExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(target.getFullHand())
+            throw new HandFullExc();
+        if(target.isShipReady())
+            throw new FinishedBuildingExc();
+
+        try {
+            flightboard.placeRocket(position, target.getRocket());
+        } 
+        catch (InvalidSpaceExc e) {
+            throw e;
+        }
+        catch (IllegalArgumentException e) {
+            throw e;
+        }
+
+        target.setShipReady(true);
+    }
 }
 

@@ -2,7 +2,7 @@ package it.polimi.ingsw.app.server.model;
 
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.*;
 
 public class IntermediateFlight extends Game{
     public IntermediateFlight(){
@@ -15,6 +15,7 @@ public class IntermediateFlight extends Game{
 
    @Override
    public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
+       super.addPlayer(nickname, color);
        if(starting_player.containsKey(color) || starting_player.size()>4)
            throw new NoMoreSpaceExc();
 
@@ -28,5 +29,53 @@ public class IntermediateFlight extends Game{
        Player player = new Player(nickname, color, constraints);
        active_players.add(player);
        starting_player.put(color, player);
+   }
+
+   @Override
+   public void componentToSideBoard(PlayerColor color) throws HandEmptyExc ,NoMoreSpaceExc, WrongItemExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        try {
+            target.toSideBoard(target.getCurrentPick());
+        } 
+        catch(HandEmptyExc e){
+            throw e;
+        }
+        catch(NoMoreSpaceExc e){
+            throw e;
+        }
+        catch (WrongItemExc e) {
+            throw e;
+        }
+   }
+
+   @Override
+   public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, FinishedBuildingExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        try {
+            target.fromSideboard(index);
+        } 
+        catch(HandFullExc e){
+            throw e;
+        }
+        catch(InvalidSpaceExc e){
+            throw e;
+        }
+        catch(FinishedBuildingExc e){
+            throw e;
+        }
    }
 }
