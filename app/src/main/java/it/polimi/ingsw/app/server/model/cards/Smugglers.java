@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 public class Smugglers extends Card {
-    private final List<GoodsType> goodsReward;
+    private final List<GoodsType> goods;
     private final int strength;
     private int count=0;
     private int currPlayerPower=0;
@@ -23,9 +23,9 @@ public class Smugglers extends Card {
     private Player currentPlayer=null;
 
 
-    public Smugglers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<GoodsType> goodsReward, int strength) {
+    public Smugglers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<GoodsType> goods, int strength) {
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
-        this.goodsReward = goodsReward;
+        this.goods = goods;
         this.strength = strength;
     }
 
@@ -89,7 +89,7 @@ public class Smugglers extends Card {
         context.setPlayersInvolved(playersInvolved);
         //setting Criterion and Reward
         context.setCurrentCriterion(CriterionType.CANNON_POWER);
-        context.setCurrentReward(goodsReward);
+        context.setCurrentReward(goods);
         context.setCurrentContextType(ContextType.SHOW);
     }
 

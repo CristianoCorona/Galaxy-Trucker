@@ -1,0 +1,614 @@
+[
+  {
+    "name": "Slavers",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays" : 0,
+    "rewardCredits": 5,
+    "lostThings": 3,
+    "strength": 6,
+    "image": "GT-cards_I_IT_01.jpg"
+  },
+  {
+    "name": "Smugglers",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 2,
+    "goodsReward": [
+      "YELLOW",
+      "GREEN",
+      "BLUE"
+    ],
+    "strength": 4,
+    "image": "GT-cards_I_IT_012.jpg"
+  },
+  {
+    "name": "Pirates",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 4,
+    "lostThings": 0,
+    "hitPenalties": [
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_CANNON"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_CANNON"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_CANNON"
+      }
+    ],
+    "strength": 5,
+    "image": "GT-cards-I-IT_013.jpg"
+  },
+  {
+    "name": "Stardust",
+    "firstFlight":true,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_014.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_015.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_016.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_017.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_018.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "EAST",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-I-IT_019.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "SMALL_METEOR"
+      },
+
+      {
+        "orientation": "EAST",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "SOUTH",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-I-IT_0110.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      }
+    ],
+    "image": "GT-cards-I-IT_0111.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["RED","GREEN","BLUE","BLUE","BLUE"]
+      },
+      {
+        "goods": ["RED","YELLOW","BLUE"]
+      },
+      {
+        "goods": ["RED","BLUE","BLUE","BLUE"]
+      },
+      {
+        "goods": ["RED","GREEN"]
+      }
+    ],
+    "image": "GT-cards-I-IT_0112.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 2,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["RED","RED"]
+      },
+      {
+        "goods": ["RED","BLUE","BLUE"]
+      },
+      {
+        "goods": ["YELLOW"]
+      }
+    ],
+    "image": "GT-cards-I-IT_0113.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["YELLOW","GREEN","BLUE","BLUE"]
+      },
+      {
+        "goods": ["YELLOW","YELLOW"]
+      }
+    ],
+    "image": "GT-cards-I-IT_0114.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["GREEN","GREEN"]
+      },
+      {
+        "goods": ["YELLOW"]
+      },
+      {
+        "goods": ["BLUE","BLUE","BLUE"]
+      }
+    ],
+    "image": "GT-cards-I-IT_0115.jpg"
+  },
+  {
+    "name": "CombatZone",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 2,
+    "criterion": ["CREW_NUMBER","ENGINE_POWER","CANNON_POWER"],
+    "penalties": [
+      {
+        "toLoose" : 3,
+        "targets" : null,
+        "toComplete...": null
+      }
+    ],
+    "image": "GT-cards-I-IT_0116.jpg"
+  },
+  {
+    "name": "AbandonedShip",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 3,
+    "lostThings": 2,
+    "image": "GT-cards-I-IT_0117.jpg"
+  },
+  {
+    "name": "AbandonedStation",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 5,
+    "goods": ["YELLOW","GREEN"],
+    "image": "GT-cards-I-IT_0119.jpg"
+  },
+  {
+    "name": "AbandonedStation",
+    "firstFlight": false,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 6,
+    "goods": ["RED","RED"],
+    "image": "GT-cards-I-IT_0120.jpg"
+  },
+  {
+    "name": "Slavers",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 2,
+    "rewardCredits": 8,
+    "lostThings": 4,
+    "strength": 7,
+    "image": "GT-cards-II-IT_01.jpg"
+  },
+  {
+    "name": "Smugglers",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 3,
+    "goods" : ["RED","YELLOW","YELLOW"],
+    "strength": 8,
+    "image": "GT-cards-II-IT_012.jpg"
+  },
+  {
+  "name": "Pirates",
+  "firstFlight": false,
+  "level": 2,
+  "lostDays": 2,
+  "rewardCredits": 7,
+  "lostThings": 0,
+    "hitPenalties" : [
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_CANNON"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_CANNON"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_CANNON"
+      }
+    ],
+  "strength": 6,
+  "image": "GT-cards-II-IT_013.jpg"
+  },
+  {
+    "name": "Stardust",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "image": "GT-cards-II-IT_014.jpg"
+  },
+  {
+    "name": "Epidemic",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "image": "GT-cards-II-IT_015.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-II-IT_016.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-II-IT_017.jpg"
+  },
+  {
+    "name": "Openspace",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-II-IT_018.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-II-IT_019.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "SOUTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "SOUTH",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-II-IT_0110.jpg"
+  },
+  {
+    "name": "MeteorSwarm",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "NORTH",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "EAST",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "EAST",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "EAST",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-II-IT_0111.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 4,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["RED","RED","RED","YELLOW"]
+      },
+      {
+        "goods": ["RED","RED","GREEN","GREEN"]
+      },
+      {
+        "goods": ["RED","BLUE","BLUE","BLUE","BLUE"]
+      }
+    ],
+    "image": "GT-cards-II-IT_0112.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["RED","RED"]
+      },
+      {
+        "goods": ["GREEN","GREEN","GREEN","GREEN"]
+      }
+    ],
+    "image": "GT-cards-II-IT_0113.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 2,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["RED","YELLOW"]
+      },
+      {
+        "goods": ["YELLOW","GREEN","BLUE"]
+      },
+      {
+        "goods": ["GREEN","GREEN"]
+      },
+      {
+        "goods": ["YELLOW"]
+      }
+    ],
+    "image": "GT-cards-II-IT_0114.jpg"
+  },
+  {
+    "name": "Planets",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 0,
+    "planets": [
+      {
+        "goods": ["GREEN","GREEN","GREEN","GREEN"]
+      },
+      {
+        "goods": ["YELLOW","YELLOW"]
+      },
+      {
+        "goods": ["BLUE","BLUE","BLUE","BLUE"]
+      }
+    ],
+    "image": "GT-cards-II-IT_0115.jpg"
+  },
+  {
+    "name": "CombatZone",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 3,
+    "rewardCredits": 0,
+    "lostThings": 2,
+    "criterion": ["CREW_NUMBER","ENGINE_POWER","CANNON_POWER"],
+    "penalties": [
+      {
+        "toLoose" : 3,
+        "targets" : null,
+        "toComplete...": null
+      }
+    ],
+    "image": "GT-cards-II-IT_0116.jpg"
+  },
+  {
+    "name": "AbandonedShip",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 1,
+    "rewardCredits": 6,
+    "lostThings": 4,
+    "image": "GT-cards-II-IT_0117.jpg"
+  },
+  {
+    "name": "AbandonedShip",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 2,
+    "rewardCredits": 8,
+    "lostThings": 5,
+    "image": "GT-cards-II-IT_0118.jpg"
+  },
+  {
+    "name": "AbandonedStation",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 1,
+    "rewardCredits": 0,
+    "lostThings": 7,
+    "goods": ["RED","YELLOW"],
+    "image": "GT-cards-II-IT_0119.jpg"
+  },
+  {
+    "name": "AbandonedStation",
+    "firstFlight": false,
+    "level": 2,
+    "lostDays": 2,
+    "rewardCredits": 0,
+    "lostThings": 8,
+    "goods": ["YELLOW","YELLOW","GREEN"],
+    "image": "GT-cards-II-IT_0119.jpg"
+  }
+]
