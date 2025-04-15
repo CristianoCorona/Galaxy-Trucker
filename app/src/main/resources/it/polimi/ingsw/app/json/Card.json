@@ -235,6 +235,8 @@
     "name": "Planets",
     "firstFlight": false,
     "level": 1,
+            throw new CannotAdvanceExc();
+
     "lostDays": 1,
     "rewardCredits": 0,
     "lostThings": 0,
