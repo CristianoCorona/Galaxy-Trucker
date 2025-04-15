@@ -15,6 +15,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 public abstract class Game{
     protected String type;
     private State curr_state;
+    private State prev_state;
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
     protected FlightBoard flightboard;
@@ -35,6 +36,11 @@ public abstract class Game{
     /***COMMON***/
     public void setState(State next_state){
         this.curr_state = next_state;
+    }
+
+    public void updatePreviousState(){
+        if(curr_state != prev_state)
+        prev_state = curr_state;
     }
 
     public void removeActivePlayer(String nickname){
@@ -66,7 +72,59 @@ public abstract class Game{
     public void orderActivePlayer(){
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
-    //public void checkLoss()
+
+    // TODO Need to implement!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    public void handleLoss(PlayerColor color){}
+    // può avere senso metterlo in player? dopotutto anche se il giocatore ha perso rimane in active player, quindi non c'è molto da cambiare in game
+
+    public void destroyComponent(PlayerColor color, int row, int col) throws EmptyExc, InvalidSpaceExc, AlreadyFinishedExc{
+        if (secret_components.isEmpty())
+            throw new EmptyExc();
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        // 1. Destroy component if possible
+        if(!(curr_state == State.VALIDATION && target.isValidShip() == true)){
+            try{
+                target.destroyComponent(row, col);
+            } 
+            catch(EmptyExc e){
+                throw e;
+            }
+            catch(InvalidSpaceExc e){
+                throw e;
+            }
+        }
+
+        // 2. Check legality 
+        target.checkShip();
+        if(target.isValidShip()){
+            if(prev_state == State.ASSEMBLING) // first validation
+                if(curr_state.canAdvance(this))
+                    curr_state.advanceAndStart(this);
+
+            if(curr_state == State.VALIDATION && prev_state == State.ASSEMBLING) // general validation
+                if(curr_state.canAdvance(this)){
+                    curr_state = prev_state;
+                    prev_state = State.VALIDATION;
+                }
+            // flight -> nothing
+        }
+        else{
+            updatePreviousState();
+            setState(State.VALIDATION);
+        }
+
+        // 3. checkLoss + handleLoss
+        boolean loss = target.checkLoss();
+        if (loss)
+            handleLoss(color);
+    }
 
     /***SET_UP***/
     public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
@@ -75,7 +133,7 @@ public abstract class Game{
     }
 
     /**ASSEMBLING**/
-    public void pickSecretComponent(PlayerColor color) throws HandFullExc, FinishedBuildingExc{
+    public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc{
         if (secret_components.isEmpty())
             throw new EmptyExc();
         if (!starting_player.containsKey(color))
@@ -93,12 +151,12 @@ public abstract class Game{
         catch (HandFullExc e) {
             throw e;
         }
-        catch (FinishedBuildingExc e){
+        catch (AlreadyFinishedExc e){
             throw e;
         }
     }
 
-    public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, FinishedBuildingExc{
+    public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, AlreadyFinishedExc{
         if (seen_components.isEmpty())
             throw new EmptyExc();
         if (!starting_player.containsKey(color))
@@ -116,7 +174,7 @@ public abstract class Game{
         catch (HandFullExc e) {
             throw e;
         }
-        catch (FinishedBuildingExc e){
+        catch (AlreadyFinishedExc e){
             throw e;
         }
     }
@@ -144,7 +202,7 @@ public abstract class Game{
         }
     }
     public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
-    public abstract void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, FinishedBuildingExc;
+    public abstract void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc;
 
     public void discartComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
          if (!starting_player.containsKey(color))
@@ -196,7 +254,7 @@ public abstract class Game{
         target.getCurrentPick().leftRotate();
     }
 
-    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, FinishedBuildingExc{
+    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc{
          if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -208,7 +266,7 @@ public abstract class Game{
         if(target.getFullHand())
             throw new HandFullExc();
         if(target.isShipReady())
-            throw new FinishedBuildingExc();
+            throw new AlreadyFinishedExc();
 
         try {
             PrepDeck scry_deck = flightboard.getScryDeck(index);
@@ -259,7 +317,7 @@ public abstract class Game{
         // TODO: capire cosa fare con la clessidra!
     }
 
-    public void placeRocket(PlayerColor color, int position) throws HandFullExc, FinishedBuildingExc, InvalidSpaceExc{
+    public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -271,7 +329,7 @@ public abstract class Game{
         if(target.getFullHand())
             throw new HandFullExc();
         if(target.isShipReady())
-            throw new FinishedBuildingExc();
+            throw new AlreadyFinishedExc();
 
         try {
             flightboard.placeRocket(position, target.getRocket());
@@ -282,7 +340,7 @@ public abstract class Game{
         catch (IllegalArgumentException e) {
             throw e;
         }
-
+        
         target.setShipReady(true);
 
         if(curr_state.canAdvance(this))
@@ -305,5 +363,65 @@ public abstract class Game{
         if(curr_state.canAdvance(this))
             curr_state.advanceAndStart(this);
     }
+
+
+    /**PREPARING_FLIGHT**/
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        try{
+            target.addCrewmate(row, col, type);
+        } 
+        catch(AlreadyFinishedExc e){
+            throw e;
+        }
+        catch(InvalidComponentExc e){
+            throw e;
+        }
+        catch(InvalidSpaceExc e){
+            throw e;
+        }
+        catch(IllegalArgumentException e){ //invalid type
+            throw e;
+        }
+    }
+
+    public void finishPreparing(PlayerColor color) throws AlreadyFinishedExc, CannotAdvanceExc{
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        // check if already ready
+        if(target.isShipReady())
+            throw new AlreadyFinishedExc();
+        // check if ship is valid (has placed all the token required)
+        if(!target.isValidShip())
+            throw new CannotAdvanceExc();
+
+        target.setShipReady(true);
+
+        if(curr_state.canAdvance(this))
+            curr_state.advanceAndStart(this);
+    }
 }
 
+/*
+              __________________________
+              |Steve le...             |
+              |     pooooooooii        |
+              | Le poissont Steve!     |
+              | _______________________|
+              |/
+>[·___________·]<
+    _|    \_
+*/

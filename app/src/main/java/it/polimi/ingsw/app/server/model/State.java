@@ -12,6 +12,7 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game) {
+            game.updatePreviousState();
             game.setState(State.ASSEMBLING);
             // initialize components (with a game function to use polimorfism)
             // initialize decks (with a game function to use polimorfism)
@@ -31,6 +32,7 @@ public enum State{
         public void advanceAndStart(Game game) {
             game.secret_components.clear();
             game.seen_components.clear();
+            game.updatePreviousState();
             game.setState(State.VALIDATION);
             // TODO need to call checkLegal() for each player and then show changes to view
         }
@@ -47,6 +49,7 @@ public enum State{
         @Override
         public void advanceAndStart(Game game) {
             // TODO Auto-generated method stub
+            game.updatePreviousState();
             game.setState(State.PREPARING_FLIGHT);
         }
     }, 

@@ -55,7 +55,7 @@ public class IntermediateFlight extends Game{
    }
 
    @Override
-   public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, FinishedBuildingExc{
+   public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc{
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -73,7 +73,7 @@ public class IntermediateFlight extends Game{
         catch(InvalidSpaceExc e){
             throw e;
         }
-        catch(FinishedBuildingExc e){
+        catch(AlreadyFinishedExc e){
             throw e;
         }
    }
