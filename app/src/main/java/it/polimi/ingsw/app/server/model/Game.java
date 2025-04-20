@@ -4,11 +4,12 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
-import java.util.Optional;
 
 import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.flightboard.*;
+import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -16,6 +17,7 @@ public abstract class Game{
     protected String type;
     private State curr_state;
     private State prev_state;
+    private Context context;
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
     protected FlightBoard flightboard;
@@ -24,6 +26,7 @@ public abstract class Game{
 
     public Game(){
         curr_state = State.SET_UP;
+        context = new Context(this);
         starting_player = new HashMap<PlayerColor, Player>();
         active_players = new ArrayList<>();
         secret_components = new ArrayDeque<>();
@@ -73,9 +76,31 @@ public abstract class Game{
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
 
-    // TODO Need to implement!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-    public void handleLoss(PlayerColor color){}
-    // può avere senso metterlo in player? dopotutto anche se il giocatore ha perso rimane in active player, quindi non c'è molto da cambiare in game
+    public void handleLoss(PlayerColor color){
+        if (secret_components.isEmpty())
+            throw new EmptyExc();
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        // 1. Remove rocket from flightboard
+        int board_position = target.getRocket().getPosition();
+        flightboard.removeFromBoard(board_position);
+        // 2. Set player position to -1 (so that i know not to consider this player in other cases
+        target.setPosition(-1);
+        // 3. Sell goods at half price
+        int value = target.sellGoods() / 2;
+        target.addCredits(value);
+        // 4. Pay penalty for lost pieces + set penalty to zero
+        target.payPenalty();        
+        // 5. Deallocate everything i dont need
+        target.emptyShip();
+        target.setShipReady(true);
+    }
 
     public void destroyComponent(PlayerColor color, int row, int col) throws EmptyExc, InvalidSpaceExc, AlreadyFinishedExc{
         if (secret_components.isEmpty())
@@ -104,26 +129,25 @@ public abstract class Game{
         // 2. Check legality 
         target.checkShip();
         if(target.isValidShip()){
-            if(prev_state == State.ASSEMBLING) // first validation
+            if(prev_state == State.ASSEMBLING){ // first validation
                 if(curr_state.canAdvance(this))
                     curr_state.advanceAndStart(this);
+            }
 
-            if(curr_state == State.VALIDATION && prev_state == State.ASSEMBLING) // general validation
-                if(curr_state.canAdvance(this)){
-                    curr_state = prev_state;
-                    prev_state = State.VALIDATION;
-                }
-            // flight -> nothing
+            else{
+                if(curr_state == State.VALIDATION && prev_state == State.RESOLVING_CARD) // general validation
+                    if(curr_state.canAdvance(this)){
+                        curr_state = prev_state;
+                        prev_state = State.VALIDATION;
+                    }
+                // resolving_card -> nothing
+                context.getCurrentCard().effect(); // Incrementing counter (ex: counter for current meteor)
+            }
         }
         else{
             updatePreviousState();
             setState(State.VALIDATION);
         }
-
-        // 3. checkLoss + handleLoss
-        boolean loss = target.checkLoss();
-        if (loss)
-            handleLoss(color);
     }
 
     /***SET_UP***/
@@ -412,6 +436,33 @@ public abstract class Game{
 
         if(curr_state.canAdvance(this))
             curr_state.advanceAndStart(this);
+    }
+
+
+    /**FLIGHT**/
+    public void drawCard(PlayerColor color) throws InvalidStateExc{ 
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+
+        if(curr_state != State.FLIGHT)
+            throw new InvalidStateExc();
+
+        if(!target.equals(active_players.get(0)))
+            throw new IllegalArgumentException("This player is not first, so he cannot draw a new card");
+
+        if(curr_state.canAdvance(this)){
+            curr_state.advanceAndStart(this);
+            return;
+        }
+
+        // draw a card
+        Card curr_card = flightboard.getPlayDeck().pop();
+        context.setCurrentCard(curr_card);
     }
 }
 
