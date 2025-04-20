@@ -1,15 +1,19 @@
 package it.polimi.ingsw.app.server.model;
 
+import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
 
 public class FirstFlight extends Game{
+    private final int hourglass_flips = 1;
+    private final int tracksize = 24;
+    private final int[] starting_positions = {0, 1, 3, 6};
     public FirstFlight(){
         super();
         this.type = "FirstFlight";
-        
-        // TODO: Flightboard initialized in FirstFlight and IntermediateFlight 
+        hourglass = new HourGlass(hourglass_flips);
+        flightboard = new FlightBoard(tracksize, starting_positions);
    }
 
    @Override

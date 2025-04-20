@@ -18,6 +18,7 @@ public abstract class Game{
     private State curr_state;
     private State prev_state;
     private Context context;
+    protected HourGlass hourglass;
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
     protected FlightBoard flightboard;
@@ -31,9 +32,6 @@ public abstract class Game{
         active_players = new ArrayList<>();
         secret_components = new ArrayDeque<>();
         seen_components = new ArrayList<>();
-        
-        // IN SUBCLASSES:
-        // TODO: Flightboard initialized in FirstFlight and IntermediateFlight 
     }
 
     /***COMMON***/
@@ -90,7 +88,11 @@ public abstract class Game{
         // 1. Remove rocket from flightboard
         int board_position = target.getRocket().getPosition();
         flightboard.removeFromBoard(board_position);
-        // 2. Set player position to -1 (so that i know not to consider this player in other cases
+        // 2. Set player position to -1 (so that i know not to consider this player in other cases)
+        // remember to fix other players positions too!
+        orderActivePlayer();
+        for (; board_position < active_players.size(); board_position++)
+            active_players.get(board_position+1).setPosition(board_position-1);
         target.setPosition(-1);
         // 3. Sell goods at half price
         int value = target.sellGoods() / 2;
@@ -335,10 +337,14 @@ public abstract class Game{
         if(!active_players.contains(target))
             throw new IllegalArgumentException("This player is not active");
         
-
-        //check remaining flips
-        //check if player is finished
-        // TODO: capire cosa fare con la clessidra!
+        int remaining_flip = hourglass.getRemainingFlips();
+        if(remaining_flip == 1 && !target.isShipReady())
+            throw new CannotFlipHourglassExc();
+        try {
+            hourglass.flipHourglass();
+        } catch (CannotFlipHourglassExc e) {
+            throw e;
+        }
     }
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
