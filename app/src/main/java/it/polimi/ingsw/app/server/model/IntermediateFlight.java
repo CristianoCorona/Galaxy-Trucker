@@ -81,4 +81,35 @@ public class IntermediateFlight extends Game{
             throw e;
         }
    }
+
+   @Override
+   public void assignPodiumBonus() throws IllegalStateException {
+       if(curr_state != State.ENDGAME)
+           throw new IllegalStateException();
+       for (Player player : active_players) {
+           int position = player.getPosition();
+           if(position > 0)
+               player.addCredits((5 - position)<<1);
+       }
+   }
+
+   @Override
+   public void assignBestShipBonus() throws IllegalStateException {
+       if(curr_state != State.ENDGAME)
+           throw new IllegalStateException();
+       Player winner = null;
+       int exposed;
+       int currmin = 5000;
+       for (Player player : active_players) {
+           if(player.getPosition() > 0){
+               exposed = player.countExposedConnectors();
+               if(exposed < currmin){
+                   currmin = exposed;
+                   winner = player;
+               }
+           }
+       }
+       if(winner != null)
+           winner.addCredits(4);
+   }
 }

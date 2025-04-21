@@ -15,7 +15,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public abstract class Game{
     protected String type;
-    private State curr_state;
+    protected State curr_state;
     private State prev_state;
     private Context context;
     protected HourGlass hourglass;
@@ -469,6 +469,36 @@ public abstract class Game{
         // draw a card
         Card curr_card = flightboard.getPlayDeck().pop();
         context.setCurrentCard(curr_card);
+    }
+
+
+    /**ENDGAME**/
+    public abstract void assignPodiumBonus() throws IllegalStateException; 
+
+    public abstract void assignBestShipBonus() throws IllegalStateException;
+
+    public void sellGoods() throws IllegalStateException{
+        if(curr_state != State.ENDGAME)
+            throw new IllegalStateException();
+        for(Player player : active_players){
+            if(player.getPosition() > 0){
+                int sold = player.sellGoods();
+                player.addCredits(sold);
+            }
+        }
+    }
+
+    public void applyPenalty(){
+        if(curr_state != State.ENDGAME)
+            throw new IllegalStateException();
+        for(Player player : active_players){
+            player.payPenalty();
+        }
+    }
+    public void orderByCredits(){
+        if(curr_state != State.ENDGAME)
+            throw new IllegalStateException();
+        active_players.sort(Comparator.comparingInt(Player::countExposedConnectors));
     }
 }
 

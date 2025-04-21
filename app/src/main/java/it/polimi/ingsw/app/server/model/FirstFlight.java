@@ -38,4 +38,35 @@ public class FirstFlight extends Game{
    public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc{} //there's no sideboard
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc{} //there's no sideboard
+
+   @Override
+   public void assignPodiumBonus() throws IllegalStateException {
+       if(curr_state != State.ENDGAME)
+           throw new IllegalStateException();
+       for (Player player : active_players) {
+           int position = player.getPosition();
+           if(position > 0)
+               player.addCredits(5 - position);
+       }
+   }
+
+   @Override
+   public void assignBestShipBonus() throws IllegalStateException {
+       if(curr_state != State.ENDGAME)
+           throw new IllegalStateException();
+       Player winner = null;
+       int exposed;
+       int currmin = 5000;
+       for (Player player : active_players) {
+           if(player.getPosition() > 0){
+               exposed = player.countExposedConnectors();
+               if(exposed < currmin){
+                   currmin = exposed;
+                   winner = player;
+               }
+           }
+       }
+       if(winner != null)
+           winner.addCredits(2);
+   }
 }
