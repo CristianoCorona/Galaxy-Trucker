@@ -45,15 +45,20 @@ public class FirstFlight extends Game{
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc{} //there's no sideboard
 
-@Override
-public void shufflePlayDeck() throws IllegalStateException{
-    if(curr_state != State.PREPARING_FLIGHT)
-        throw new IllegalStateException();
-    ArrayList<Card> aux = new ArrayList<>(flightboard.getPlayDeck());
-    Collections.shuffle(aux);
-    Deque<Card> playdeck = new ArrayDeque<>(aux);
-    flightboard.setPlayDeck(playdeck);
-}
+   @Override
+   public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {}
+   @Override
+   public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc {}
+
+   @Override
+   public void shufflePlayDeck() throws IllegalStateException{
+       if(curr_state != State.PREPARING_FLIGHT)
+           throw new IllegalStateException();
+       ArrayList<Card> aux = new ArrayList<>(flightboard.getPlayDeck());
+       Collections.shuffle(aux);
+       Deque<Card> playdeck = new ArrayDeque<>(aux);
+       flightboard.setPlayDeck(playdeck);
+   }
 
    @Override
    public void assignPodiumBonus() throws IllegalStateException {

@@ -282,53 +282,9 @@ public abstract class Game{
         target.getCurrentPick().leftRotate();
     }
 
-    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc{
-         if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
+    public abstract void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
 
-        Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
-
-        if(target.getFullHand())
-            throw new HandFullExc();
-        if(target.isShipReady())
-            throw new AlreadyFinishedExc();
-
-        try {
-            ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
-            target.setScryDeck(scry_deck);
-            target.setDeckIndex(index);
-        } 
-        catch (DeckAlreadyTakenExc e) {
-            throw e;
-        }
-        catch (IllegalArgumentException e){
-            throw e;
-        }
-
-    }
-
-    public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
-        Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
-
-        if(!target.getFullHand())
-            throw new HandEmptyExc();
-        if(target.getScryDeck().isEmpty())
-            throw new WrongItemExc();
-        
-        ArrayList<Card> aux = target.getScryDeck().get();
-        flightboard.setScryDeck(aux, target.getDeckIndex());
-        target.setScryDeck(null);
-        target.setDeckIndex(-1);
-    }
+    public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
     public void flipHourGlass(PlayerColor color){
         if (!starting_player.containsKey(color))

@@ -82,33 +82,37 @@ public enum State{
     FLIGHT{
         @Override
         public boolean canAdvance(Game game){
-            // TODO Auto-generated method stub
-            // check if play deck is empty
+            if (game.flightboard.getPlayDeck().isEmpty())
+                return true;
+            return false;
         }
         @Override
         public void advanceAndStart(Game game){
-            // TODO Auto-generated method stub
-            // change state to endgame
+            // Maybe set isReady to false to indicate if a player want to see the next endgame bonus
+            game.updatePreviousState();
+            game.setState(State.ENDGAME);
         }
     }, 
     RESOLVING_CARD{
         @Override
         public boolean canAdvance(Game game){
-            // TODO Auto-generated method stub
+            return true; // can alway advance
+                         // anyway i dont have an indicator to know if the card is resolved
         }
         @Override
         public void advanceAndStart(Game game){
-            // TODO Auto-generated method stub
+            game.updatePreviousState();
+            game.setState(State.FLIGHT);
         }
     }, 
     ENDGAME{
         @Override
         public boolean canAdvance(Game game){
-            // TODO Auto-generated method stub
+            return true; // Should be able to finish the game at any time
         }
         @Override
         public void advanceAndStart(Game game){
-            // TODO Auto-generated method stub
+            // Should finish this particular game
         }
     };
 
