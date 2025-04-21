@@ -1,6 +1,12 @@
 package it.polimi.ingsw.app.server.model;
 
+import java.util.Collections;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.ArrayList;
+
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
+import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
@@ -32,6 +38,23 @@ public class IntermediateFlight extends Game{
        Player player = new Player(nickname, color, constraints);
        active_players.add(player);
        starting_player.put(color, player);
+   }
+
+   @Override
+   public void shufflePlayDeck() throws IllegalStateException{
+       if(curr_state != State.PREPARING_FLIGHT)
+           throw new IllegalStateException();
+       ArrayList<Card> aux = new ArrayList<>(flightboard.getPlayDeck());
+       aux.addAll(flightboard.getScryDeck(0));
+       flightboard.setScryDeck(null, 0);
+       aux.addAll(flightboard.getScryDeck(1));
+       flightboard.setScryDeck(null, 1);
+       aux.addAll(flightboard.getScryDeck(2));
+       flightboard.setScryDeck(null, 2);
+
+       Collections.shuffle(aux);
+       Deque<Card> playdeck = new ArrayDeque<>(aux);
+       flightboard.setPlayDeck(playdeck);
    }
 
    @Override

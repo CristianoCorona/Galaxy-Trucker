@@ -123,7 +123,7 @@ public abstract class Game{
             catch(EmptyExc e){
                 throw e;
             }
-            catch(InvalidSpaceExc e){
+            catch(InvalidSpadeceExc e){
                 throw e;
             }
         }
@@ -153,6 +153,8 @@ public abstract class Game{
     }
 
     /***SET_UP***/
+    public abstract void setSecretPile();
+    public abstract void setDecks();
     public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
         if(curr_state != State.SET_UP)
             throw new IllegalArgumentException("Game already started, can't add new players");
@@ -295,7 +297,7 @@ public abstract class Game{
             throw new AlreadyFinishedExc();
 
         try {
-            PrepDeck scry_deck = flightboard.getScryDeck(index);
+            ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
             target.setScryDeck(scry_deck);
             target.setDeckIndex(index);
         } 
@@ -322,7 +324,7 @@ public abstract class Game{
         if(target.getScryDeck().isEmpty())
             throw new WrongItemExc();
         
-        PrepDeck aux = target.getScryDeck().get();
+        ArrayList<Card> aux = target.getScryDeck().get();
         flightboard.setScryDeck(aux, target.getDeckIndex());
         target.setScryDeck(null);
         target.setDeckIndex(-1);
@@ -396,7 +398,11 @@ public abstract class Game{
 
 
     /**PREPARING_FLIGHT**/
-    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
+    public abstract void shufflePlayDeck() throws IllegalStateException;
+
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
+        if (curr_state != State.PREPARING_FLIGHT)
+            throw new InvalidStateExc();
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -422,7 +428,9 @@ public abstract class Game{
         }
     }
 
-    public void finishPreparing(PlayerColor color) throws AlreadyFinishedExc, CannotAdvanceExc{
+    public void finishPreparing(PlayerColor color) throws InvalidStateExc, AlreadyFinishedExc, CannotAdvanceExc{
+        if (curr_state != State.PREPARING_FLIGHT)
+            throw new InvalidStateExc();
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 

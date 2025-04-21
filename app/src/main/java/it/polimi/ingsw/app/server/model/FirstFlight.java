@@ -1,6 +1,12 @@
 package it.polimi.ingsw.app.server.model;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Deque;
+import java.util.ArrayDeque;
+
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
+import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
@@ -38,6 +44,16 @@ public class FirstFlight extends Game{
    public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc{} //there's no sideboard
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc{} //there's no sideboard
+
+@Override
+public void shufflePlayDeck() throws IllegalStateException{
+    if(curr_state != State.PREPARING_FLIGHT)
+        throw new IllegalStateException();
+    ArrayList<Card> aux = new ArrayList<>(flightboard.getPlayDeck());
+    Collections.shuffle(aux);
+    Deque<Card> playdeck = new ArrayDeque<>(aux);
+    flightboard.setPlayDeck(playdeck);
+}
 
    @Override
    public void assignPodiumBonus() throws IllegalStateException {
