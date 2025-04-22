@@ -1,10 +1,32 @@
 package it.polimi.ingsw.app.server.model.components;
+
 import java.util.Optional;
 import java.util.ArrayList;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
 
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.exceptions.*;
+
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "type"
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = BatteryComponent.class, name = "BatteryComponent"),
+    @JsonSubTypes.Type(value = Cabin.class, name = "Cabin"),
+    @JsonSubTypes.Type(value = Cannon.class, name = "Cannon"),
+    @JsonSubTypes.Type(value = CargoHold.class, name = "CargoHold"),
+    @JsonSubTypes.Type(value = DoubleCannon.class, name = "DoubleCannon"),
+    @JsonSubTypes.Type(value = DoubleEngine.class, name = "DoubleEngine"),
+    @JsonSubTypes.Type(value = Engine.class, name = "Engine"),
+    @JsonSubTypes.Type(value = LifeSupportSystem.class, name = "LifeSupportSystem"),
+    @JsonSubTypes.Type(value = ShieldGenerator.class, name = "ShieldGenerator"),
+    @JsonSubTypes.Type(value = SpecialCargoHold.class, name = "SpecialCargoHold"),
+    @JsonSubTypes.Type(value = StructuralModule.class, name = "StructuralModule"),
+})
 
 public abstract class Component{
     protected String component_code;

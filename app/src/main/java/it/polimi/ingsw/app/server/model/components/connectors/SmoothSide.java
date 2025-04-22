@@ -1,6 +1,9 @@
 package it.polimi.ingsw.app.server.model.components.connectors;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public class SmoothSide extends Connector{
+    @JsonCreator
     public SmoothSide(){
         type = "SmoothSide";
     }

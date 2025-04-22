@@ -1,6 +1,9 @@
 package it.polimi.ingsw.app.server.model.components.connectors;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public class TwoPipe extends Connector{
+    @JsonCreator
     public TwoPipe(){
         type = "TwoPipe";
     }
