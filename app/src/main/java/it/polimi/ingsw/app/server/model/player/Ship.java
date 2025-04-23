@@ -136,10 +136,10 @@ public class Ship {
         return;
     }
 
-    public void destroyComponent(int row, int col) throws EmptyExc,OutOfBoundsExc{
-        if(outOfBounds(row,col)) throw new OutOfBoundsExc();
+    public void destroyComponent(int row, int col) throws InvalidSpaceExc{
+        if(outOfBounds(row,col)) throw new InvalidSpaceExc();
         Optional<Component> target =  grid.get(row).get(col);
-        if(target.isEmpty()) throw new EmptyExc();
+        if(target.isEmpty()) throw new InvalidSpaceExc();
         //remove from map
         String code = target.get().getComponentCode();
         components_map.get(code).remove(target.get());
