@@ -1,5 +1,7 @@
 package it.polimi.ingsw.app.server.model;
 
+import java.io.File;
+
 import it.polimi.ingsw.app.server.model.player.*;
 
 public enum State{
@@ -12,11 +14,9 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
-            game.setSecretPile();
+            File component_json = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
+            game.setSecretPile(component_json);
             game.setDecks();
-            // initialize components (with a game function to use polimorfism)
-            // initialize decks (with a game function to use polimorfism)
-            // TODO show changes to view (need to draw Assembling stuff)
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
         }

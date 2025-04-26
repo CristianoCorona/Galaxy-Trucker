@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model;
 
+import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -123,7 +124,7 @@ public abstract class Game{
             catch(EmptyExc e){
                 throw e;
             }
-            catch(InvalidSpadeceExc e){
+            catch(InvalidSpaceExc e){
                 throw e;
             }
         }
@@ -153,8 +154,10 @@ public abstract class Game{
     }
 
     /***SET_UP***/
-    public abstract void setSecretPile();
+    public abstract void setSecretPile(File jsonfile);
+
     public abstract void setDecks();
+
     public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
         if(curr_state != State.SET_UP)
             throw new IllegalArgumentException("Game already started, can't add new players");

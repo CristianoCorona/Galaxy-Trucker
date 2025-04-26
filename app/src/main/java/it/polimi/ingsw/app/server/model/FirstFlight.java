@@ -2,14 +2,22 @@ package it.polimi.ingsw.app.server.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Deque;
 import java.util.ArrayDeque;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+import java.io.File;
+
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
+import it.polimi.ingsw.app.server.model.components.*;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
+import java.io.IOException;
 
 public class FirstFlight extends Game{
     private final int hourglass_flips = 1;
@@ -38,6 +46,52 @@ public class FirstFlight extends Game{
        Player player = new Player(nickname, color, constraints);
        active_players.add(player);
        starting_player.put(color, player);
+   }
+
+   @Override
+   public void setSecretPile(File jsonfile) {
+       ObjectMapper mapper = new ObjectMapper();
+       mapper.registerSubtypes(
+               StructuralModule.class,
+               LifeSupportSystem.class,
+               Cabin.class
+               );
+       mapper.registerSubtypes(
+               OnePipe.class,
+               TwoPipe.class,
+               UniversalPipe.class,
+               SmoothSide.class
+               );
+
+
+       ArrayList<Component> components = new ArrayList<>();
+       try {
+           JsonNode root = mapper.readTree(jsonfile);
+
+           for (JsonNode node : root) {
+               String type = node.get("type").asText();
+
+               if (type.equals("LifeSupportSystem")) {
+                   // Override: forza il tipo a StructuralModule
+                   ((ObjectNode) node).put("type", "StructuralModule");
+               }
+               Component component = mapper.treeToValue(node, Component.class);
+               components.add(component);
+           }
+       } catch (IOException e) {
+           throw new RuntimeException("Error serializing JSON file", e);
+       }
+
+       Collections.shuffle(components);
+       ArrayDeque<Component> secret_pile = new ArrayDeque<>();
+       for (Component component : components){ 
+           int iter = (int) Math.random() * 4;
+           for ( ; iter > 0; iter--)
+               component.rightRotate();
+           secret_pile.add(component);
+       }
+       this.secret_components.clear();
+       this.secret_components.addAll(secret_pile);
    }
 
    @Override

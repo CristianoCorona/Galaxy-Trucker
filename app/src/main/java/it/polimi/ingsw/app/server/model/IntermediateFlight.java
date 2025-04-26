@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.server.model;
 
 import java.util.Collections;
+import java.io.File;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.ArrayList;
@@ -9,7 +11,10 @@ import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
+import it.polimi.ingsw.app.server.model.components.*;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.*;
+import java.io.IOException;
 
 public class IntermediateFlight extends Game{
     private final int hourglass_flips = 2;
@@ -38,6 +43,43 @@ public class IntermediateFlight extends Game{
        Player player = new Player(nickname, color, constraints);
        active_players.add(player);
        starting_player.put(color, player);
+   }
+
+   @Override
+   public void setSecretPile(File jsonfile) {
+       ObjectMapper mapper = new ObjectMapper();
+       mapper.registerSubtypes(
+               StructuralModule.class,
+               LifeSupportSystem.class,
+               Cabin.class
+               );
+       mapper.registerSubtypes(
+               OnePipe.class,
+               TwoPipe.class,
+               UniversalPipe.class,
+               SmoothSide.class
+               );
+
+       Component[] components;
+       try {
+           components = mapper.readValue(jsonfile, Component[].class);
+       } catch (IOException e) {
+           throw new RuntimeException("Error deserializing json file", e);
+       }
+       //dopo ruoto i pezzi, li mischio e li metto nella secret-pile
+       ArrayList<Component> component_list = new ArrayList<>();
+       Collections.addAll(component_list, components);
+
+       Collections.shuffle(component_list);
+       ArrayDeque<Component> secret_pile = new ArrayDeque<>();
+       for (Component component : component_list){ 
+           int iter = (int) Math.random() * 4;
+           for ( ; iter > 0; iter--)
+               component.rightRotate();
+           secret_pile.add(component);
+       }
+       this.secret_components.clear();
+       this.secret_components.addAll(secret_pile);
    }
 
    @Override
