@@ -67,7 +67,7 @@ public abstract class Game{
             if(player.getNickname() == nickname)
                 throw new IllegalArgumentException("This player is already active");
             else
-                active_players.remove(player);
+                active_players.add(player);
         }
     }
     
@@ -76,8 +76,6 @@ public abstract class Game{
     }
 
     public void handleLoss(PlayerColor color){
-        if (secret_components.isEmpty())
-            throw new EmptyExc();
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -106,8 +104,6 @@ public abstract class Game{
     }
 
     public void destroyComponent(PlayerColor color, int row, int col) throws EmptyExc, InvalidSpaceExc, AlreadyFinishedExc{
-        if (secret_components.isEmpty())
-            throw new EmptyExc();
         if (!starting_player.containsKey(color))
             throw new IllegalArgumentException("This color is not in the game");
 
@@ -158,10 +154,7 @@ public abstract class Game{
 
     public abstract void setDecks();
 
-    public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
-        if(curr_state != State.SET_UP)
-            throw new IllegalArgumentException("Game already started, can't add new players");
-    }
+    public abstract void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc;
 
     /**ASSEMBLING**/
     public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc{
@@ -357,7 +350,7 @@ public abstract class Game{
 
 
     /**PREPARING_FLIGHT**/
-    public abstract void shufflePlayDeck() throws IllegalStateException;
+    public abstract void shufflePlayDeck() throws InvalidStateExc;
 
     public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
         if (curr_state != State.PREPARING_FLIGHT)
@@ -440,13 +433,13 @@ public abstract class Game{
 
 
     /**ENDGAME**/
-    public abstract void assignPodiumBonus() throws IllegalStateException; 
+    public abstract void assignPodiumBonus() throws InvalidStateExc; 
 
-    public abstract void assignBestShipBonus() throws IllegalStateException;
+    public abstract void assignBestShipBonus() throws InvalidStateExc;
 
-    public void sellGoods() throws IllegalStateException{
+    public void sellGoods() throws InvalidStateExc{
         if(curr_state != State.ENDGAME)
-            throw new IllegalStateException();
+            throw new InvalidStateExc();
         for(Player player : active_players){
             if(player.getPosition() > 0){
                 int sold = player.sellGoods();
@@ -457,14 +450,14 @@ public abstract class Game{
 
     public void applyPenalty(){
         if(curr_state != State.ENDGAME)
-            throw new IllegalStateException();
+            throw new InvalidStateExc();
         for(Player player : active_players){
             player.payPenalty();
         }
     }
     public void orderByCredits(){
         if(curr_state != State.ENDGAME)
-            throw new IllegalStateException();
+            throw new InvalidStateExc();
         active_players.sort(Comparator.comparingInt(Player::countExposedConnectors));
     }
 }

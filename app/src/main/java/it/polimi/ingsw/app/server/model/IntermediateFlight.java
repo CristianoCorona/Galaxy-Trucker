@@ -28,8 +28,9 @@ public class IntermediateFlight extends Game{
     }
 
    @Override
-   public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc{
-       super.addPlayer(nickname, color);
+   public void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc{
+       if(curr_state != State.SET_UP)
+           throw new InvalidStateExc();
        if(starting_player.containsKey(color) || starting_player.size()>4)
            throw new NoMoreSpaceExc();
 
