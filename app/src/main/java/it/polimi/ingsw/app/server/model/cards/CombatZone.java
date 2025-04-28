@@ -8,6 +8,9 @@ import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.*;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 import static java.util.Arrays.stream;
 
@@ -25,7 +28,18 @@ public class CombatZone extends Card{
     private final List<Component> usedComponent = new ArrayList<>();
 
 
-    public CombatZone(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<CriterionType> criterion, List<Penalty> penalties) {
+    @JsonCreator
+    public CombatZone(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings, 
+            @JsonProperty("criterion") List<CriterionType> criterion, 
+            @JsonProperty("penalties") List<Penalty> penalties
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.criterion = criterion;
         this.penalties = penalties;

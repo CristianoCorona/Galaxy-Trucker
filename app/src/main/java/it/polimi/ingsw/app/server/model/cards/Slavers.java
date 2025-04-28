@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class Slavers extends Card{
     private final int strength;
@@ -20,7 +23,17 @@ public class Slavers extends Card{
     private boolean hasBeenDefeated = false;
     private int currPlayerLostCrew = 0;
 
-    public Slavers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, int strength) {
+    @JsonCreator
+    public Slavers(
+            @JacksonInject("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JacksonInject("level") int level, 
+            @JacksonInject("lostDays") int lostDays, 
+            @JacksonInject("rewardCredits") int rewardCredits, 
+            @JacksonInject("lostThings") int lostThings, 
+            @JacksonInject("strength") int strength
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.strength = strength;
     }

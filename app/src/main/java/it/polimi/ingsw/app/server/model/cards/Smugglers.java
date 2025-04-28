@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class Smugglers extends Card {
     private final List<GoodsType> goods;
@@ -22,8 +25,18 @@ public class Smugglers extends Card {
     private final List<Component> usedDoubleCannons=new ArrayList<>();
     private Player currentPlayer=null;
 
-
-    public Smugglers(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<GoodsType> goods, int strength) {
+    @JsonCreator
+    public Smugglers(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings, 
+            @JsonProperty("goods") List<GoodsType> goods, 
+            @JsonProperty("strength") int strength
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.goods = goods;
         this.strength = strength;

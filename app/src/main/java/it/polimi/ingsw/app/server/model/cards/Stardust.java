@@ -9,14 +9,25 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.stream.Collectors;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class Stardust extends Card{
-
     private int count;
     private Player currentPlayer;
     private int currentPenalty;
 
-    public Stardust(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+    @JsonCreator
+    public Stardust(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         count=0;
         currentPlayer=null;

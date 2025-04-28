@@ -5,12 +5,17 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Planet {
     private PlayerColor player; //todo
     final private List<GoodsType> goods; //todo
 
-    public Planet(List<GoodsType> goods) {
+    @JsonCreator
+    public Planet(
+            @JsonProperty List<GoodsType> goods
+            ){
         this.player = null;
         this.goods = goods;
     }

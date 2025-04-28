@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class MeteorSwarm extends Card {
     private final List<Hit> incomingMeteors;
@@ -16,7 +19,17 @@ public class MeteorSwarm extends Card {
     private int count;
     private final HashMap<Player,Component> targets;
 
-    public MeteorSwarm(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings,  List<Hit> incomingMeteors) {
+    @JsonCreator
+    public MeteorSwarm(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings,  
+            @JsonProperty("incomingMeteors") List<Hit> incomingMeteors
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.incomingMeteors = incomingMeteors;
         currentMeteor = null;
