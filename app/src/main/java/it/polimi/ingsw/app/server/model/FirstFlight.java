@@ -50,7 +50,7 @@ public class FirstFlight extends Game{
    }
 
    @Override
-   public void setSecretPile(File jsonfile) {
+   public void setSecretPile(File jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
        mapper.registerSubtypes(
                StructuralModule.class,
@@ -93,6 +93,32 @@ public class FirstFlight extends Game{
        }
        this.secret_components.clear();
        this.secret_components.addAll(secret_pile);
+   }
+
+   @Override
+   public void setDecks(File jsonfile) throws IOException{
+       ObjectMapper mapper = new ObjectMapper();
+       ArrayList<Card> firstFlightCards = new ArrayList<>();
+
+       try {
+           JsonNode aux = mapper.readTree(jsonfile);
+           if (aux.isArray()){
+               for (JsonNode node : aux){
+                   JsonNode firstFlightNode = node.get("firstFlight");
+
+                   if (firstFlightNode.asBoolean()){
+                       Card card = mapper.treeToValue(node, Card.class);
+                       firstFlightCards.add(card);
+                   }
+               }
+           }
+       } 
+       catch (Exception e) {
+           throw new RuntimeException("Error serializing JSON file", e);
+       }
+       
+       ArrayDeque<Card> playdeck = new ArrayDeque<>(firstFlightCards);
+       this.flightboard.setPlayDeck(playdeck);
    }
 
    @Override

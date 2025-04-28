@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model;
 
 import java.io.File;
+import java.io.IOException;
 
 import it.polimi.ingsw.app.server.model.player.*;
 
@@ -15,8 +16,14 @@ public enum State{
         @Override
         public void advanceAndStart(Game game){
             File component_json = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
-            game.setSecretPile(component_json);
-            game.setDecks();
+            File card_json = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
+            try {
+                game.setSecretPile(component_json);
+                game.setDecks(card_json);
+            } 
+            catch (IOException e) {
+                System.err.println("Error deserializing JSON file");
+            }
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
         }

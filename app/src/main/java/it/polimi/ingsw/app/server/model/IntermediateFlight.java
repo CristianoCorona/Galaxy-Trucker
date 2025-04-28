@@ -2,6 +2,8 @@ package it.polimi.ingsw.app.server.model;
 
 import java.util.Collections;
 import java.io.File;
+
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -47,7 +49,7 @@ public class IntermediateFlight extends Game{
    }
 
    @Override
-   public void setSecretPile(File jsonfile) {
+   public void setSecretPile(File jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
        mapper.registerSubtypes(
                StructuralModule.class,
@@ -67,7 +69,6 @@ public class IntermediateFlight extends Game{
        } catch (IOException e) {
            throw new RuntimeException("Error deserializing json file", e);
        }
-       //dopo ruoto i pezzi, li mischio e li metto nella secret-pile
        ArrayList<Component> component_list = new ArrayList<>();
        Collections.addAll(component_list, components);
 
@@ -81,6 +82,59 @@ public class IntermediateFlight extends Game{
        }
        this.secret_components.clear();
        this.secret_components.addAll(secret_pile);
+   }
+
+   @Override
+   public void setDecks(File jsonfile) throws IOException{
+       ObjectMapper mapper = new ObjectMapper();
+       ArrayList<Card> lvl1 = new ArrayList<>();
+       ArrayList<Card> lvl2 = new ArrayList<>();
+
+       try {
+           JsonNode aux = mapper.readTree(jsonfile);
+
+           if (aux.isArray()){
+               for (JsonNode node : aux){
+                   JsonNode levelNode = node.get("level");
+                   int level = levelNode.asInt();
+                   Card card = mapper.treeToValue(node, Card.class);
+                   if (level == 1)
+                       lvl1.add(card);
+                   else if (level == 2)
+                       lvl2.add(card);
+               }
+           }
+       } 
+       catch (IOException e) {
+           throw new RuntimeException("Error deserializing json file", e);
+       }
+
+       Collections.shuffle(lvl1);
+       Collections.shuffle(lvl2);
+
+       ArrayList<Card> scrydeck = new ArrayList<>();
+       for (int index = 0; index < 3; index++) {
+           scrydeck.add(lvl1.get(0));
+           lvl1.remove(0);
+
+           scrydeck.add(lvl2.get(0));
+           lvl2.remove(0);
+           scrydeck.add(lvl2.get(0));
+           lvl2.remove(0);
+
+           this.flightboard.setScryDeck(scrydeck, index);
+       }
+
+       ArrayDeque<Card> playdeck = new ArrayDeque<>();
+       playdeck.add(lvl1.get(0));
+       lvl1.remove(0);
+
+       playdeck.add(lvl2.get(0));
+       lvl2.remove(0);
+       playdeck.add(lvl2.get(0));
+       lvl2.remove(0);
+
+       this.flightboard.setPlayDeck(playdeck);
    }
 
    @Override

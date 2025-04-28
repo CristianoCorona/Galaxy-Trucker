@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -150,9 +151,9 @@ public abstract class Game{
     }
 
     /***SET_UP***/
-    public abstract void setSecretPile(File jsonfile);
+    public abstract void setSecretPile(File jsonfile) throws IOException;
 
-    public abstract void setDecks();
+    public abstract void setDecks(File jsonfile) throws IOException;
 
     public abstract void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc;
 
