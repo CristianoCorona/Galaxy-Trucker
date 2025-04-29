@@ -202,6 +202,7 @@ public class IntermediateFlight extends Game{
 
        try {
            ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
+           flightboard.setScryDeck(null, index);
            target.setScryDeck(scry_deck);
            target.setDeckIndex(index);
        } 
