@@ -46,9 +46,19 @@ public class FlightBoard{
         this.playdeck = playdeck;
     }
 
-    public void placeRocket(int position, Rocket rocket) throws InvalidSpaceExc, IllegalArgumentException{
+    public void placeRocket(int start_position, Rocket rocket) throws InvalidSpaceExc, IllegalArgumentException{
+        if (start_position < 1 || start_position > 4 )
+            throw new IllegalArgumentException("There are only 4 starting positions, chose from one of those");
+        if (board_track.get(this.starting_positions[Math.abs(start_position-4)]) != null)
+            throw new InvalidSpaceExc();
+
+        this.board_track.set(this.starting_positions[Math.abs(start_position-4)], rocket);
     }
 
     public void removeFromBoard(int position) throws EmptyExc{
+        if (board_track.get(position) == null)
+            throw new EmptyExc();
+
+        this.board_track.set(position, null);
     }
 }
