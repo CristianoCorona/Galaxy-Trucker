@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.flightboard;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 
@@ -9,15 +10,25 @@ import it.polimi.ingsw.app.server.model.cards.Card;
 
 //AUXILIAR CLASS TO AVOID ERRORDS
 public class FlightBoard{
-    ArrayList<Rocket> board_track;
-    Deque<Card> playdeck;
-    ArrayList<ArrayList<Card>> scrydecks;
+    private final ArrayList<Rocket> board_track;
+    private final int[] starting_positions;
+    private final Deque<Card> playdeck;
+    private final ArrayList<ArrayList<Card>> scrydecks;
 
     public FlightBoard(int tracksize, int[] starting_positions){
-        // playdeck and scrydecks initialized empty
+        // initialize board_track with correct size 
+        this.board_track = new ArrayList<>(tracksize);
+        this.starting_positions = starting_positions;
+        // playdeck and scrydecks initialized empty (all null)
+        scrydecks = new ArrayList<>(3);
+        scrydecks.add(null);
+        scrydecks.add(null);
+        scrydecks.add(null);
+        playdeck = new ArrayDeque<>(3);
+        playdeck.add(null);
     }
 
-    public ArrayList<Card> getScryDeck(int index)throws DeckAlreadyTakenExc, IllegalArgumentException{
+    public ArrayList<Card> getScryDeck(int index) throws DeckAlreadyTakenExc, IllegalArgumentException{
         if(scrydecks.get(index) == null)
             throw new DeckAlreadyTakenExc();
         return scrydecks.get(index);
