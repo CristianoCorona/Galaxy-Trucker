@@ -461,6 +461,24 @@ public abstract class Game{
             throw new InvalidStateExc();
         active_players.sort(Comparator.comparingInt(Player::countExposedConnectors));
     }
+
+    //getter
+
+    public Player getPlayerFromColor(PlayerColor color){
+        return starting_player.get(color);
+    }
+
+    public FlightBoard getFlightboard() {
+        return flightboard;
+    }
+
+    public Context getContext() {
+        return context;
+    }
+
+    public ArrayList<Player> getActive_players() {
+        return active_players;
+    }
 }
 
 /*
