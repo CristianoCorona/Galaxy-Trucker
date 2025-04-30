@@ -1,5 +1,8 @@
 package it.polimi.ingsw.app.server.model.components;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 
@@ -7,7 +10,13 @@ public class Cabin extends Component{
     private int num_crewmates;
     private Type type;
 
-    public Cabin(Connector north, Connector west, Connector south, Connector east){
+    @JsonCreator
+    public Cabin(
+            @JsonProperty("connection[0]") Connector north, 
+            @JsonProperty("connection[1]") Connector west, 
+            @JsonProperty("connection[2]") Connector south, 
+            @JsonProperty("connection[3]") Connector east
+            ){
         super(north, west, south, east);
         component_code = "Cabin";
     }

@@ -1,6 +1,9 @@
 package it.polimi.ingsw.app.server.model.components.connectors;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+
 public class UniversalPipe extends Connector{
+    @JsonCreator
     public UniversalPipe(){
         type = "UniversalPipe";
     }

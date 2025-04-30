@@ -1,10 +1,32 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
+import com.fasterxml.jackson.annotation.JsonSubTypes;
+
 import it.polimi.ingsw.app.server.model.Game;
 import it.polimi.ingsw.app.server.model.player.*;
 
-public abstract class Card {
+@JsonTypeInfo(
+    use = JsonTypeInfo.Id.NAME,
+    include = JsonTypeInfo.As.PROPERTY,
+    property = "name"
+)
+@JsonSubTypes({
+    @JsonSubTypes.Type(value = AbandonedShip.class, name = "AbandonedShip"),
+    @JsonSubTypes.Type(value = AbandonedStation.class, name = "AbandonedStation"),
+    @JsonSubTypes.Type(value = CombatZone.class, name = "CombatZone"),
+    @JsonSubTypes.Type(value = Epidemic.class, name = "Epidemic"),
+    @JsonSubTypes.Type(value = MeteorSwarm.class, name = "MeteorSwarm"),
+    @JsonSubTypes.Type(value = OpenSpace.class, name = "OpenSpace"),
+    @JsonSubTypes.Type(value = Pirates.class, name = "Pirates"),
+    @JsonSubTypes.Type(value = Planets.class, name = "Planets"),
+    @JsonSubTypes.Type(value = Sabotage.class, name = "Sabotage"),
+    @JsonSubTypes.Type(value = Slavers.class, name = "Slavers"),
+    @JsonSubTypes.Type(value = Smugglers.class, name = "Smugglers"),
+    @JsonSubTypes.Type(value = Stardust.class, name = "Stardust"),
+})
 
+public abstract class Card {
     final protected String name;
     final protected Game game;
     final protected Context context;

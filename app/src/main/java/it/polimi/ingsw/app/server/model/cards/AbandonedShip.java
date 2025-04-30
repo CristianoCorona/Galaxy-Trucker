@@ -10,15 +10,28 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.fasterxml.jackson.annotation.JacksonInject;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class AbandonedShip extends Card{
     private int count=0;
     private boolean anybodyLanded = false;
     private int currPlayerLostCrew=0;
     private Player currPlayer=null;
 
-    public AbandonedShip(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+    @JsonCreator
+    public AbandonedShip(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
-    }
+            }
 
     @Override
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {

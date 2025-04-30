@@ -10,6 +10,9 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class Pirates extends Card {
     private final List<Hit> hitPenalties;
@@ -23,8 +26,18 @@ public class Pirates extends Card {
     private final HashMap<Player,Component> targets = new HashMap<>();
     private boolean choiceForHit=false;
 
-
-    public Pirates(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, List<Hit> hitPenalties, int strength) {
+    @JsonCreator
+    public Pirates(
+           @JsonProperty("name") String name, 
+           @JacksonInject Game game, 
+           @JacksonInject Context context, 
+           @JsonProperty("level") int level, 
+           @JsonProperty("lostDays") int lostDays, 
+           @JsonProperty("rewardCredits") int rewardCredits, 
+           @JsonProperty("lostThings") int lostThings, 
+           @JsonProperty("hitPenalties") List<Hit> hitPenalties, 
+           @JsonProperty("strength") int strength
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
         this.hitPenalties = hitPenalties;
         this.strength = strength;

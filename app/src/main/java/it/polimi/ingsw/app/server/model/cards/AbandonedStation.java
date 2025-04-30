@@ -7,6 +7,10 @@ import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
+
 
 public class AbandonedStation extends Card {
     //note that crewRequired is just another day for lostThings; it's always an int, but there's no loss in this card
@@ -15,8 +19,17 @@ public class AbandonedStation extends Card {
     private boolean anybodyLanded = false;
     private Player currPlayer=null;
 
-
-    public AbandonedStation(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int crewRequired,List <GoodsType> goods) {
+    @JsonCreator
+    public AbandonedStation(
+            @JsonProperty("name") String name, 
+            @JacksonInject Game game, 
+            @JacksonInject Context context, 
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int crewRequired,
+            @JsonProperty("goods") List <GoodsType> goods
+            ){
         super(name, game, context, level, lostDays, rewardCredits, crewRequired);
         this.goods = goods;
     }

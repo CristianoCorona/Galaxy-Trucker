@@ -1,4 +1,8 @@
 package it.polimi.ingsw.app.server.model.cards;
+
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
@@ -6,7 +10,11 @@ public class Hit {
     private final Orientation orientation;
     private final HitType type;
 
-    public Hit(Orientation orientation, HitType type) {
+    @JsonCreator
+    public Hit(
+            @JsonProperty("orientation") Orientation orientation, 
+            @JsonProperty("type") HitType type
+            ){
         this.orientation = orientation;
         this.type = type;
     }

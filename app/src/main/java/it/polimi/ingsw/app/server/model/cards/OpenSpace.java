@@ -9,13 +9,26 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 
+import com.fasterxml.jackson.annotation.JacksonInject;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class OpenSpace extends Card {
 
     private int count;
     private Player currentPlayer;
     private final HashSet<Component> usedDoubleEngines;
 
-    public OpenSpace(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+    @JsonCreator
+    public OpenSpace(
+           @JsonProperty("name") String name, 
+           @JacksonInject Game game, 
+           @JacksonInject Context context, 
+           @JsonProperty("level") int level, 
+           @JsonProperty("lostDays") int lostDays, 
+           @JsonProperty("rewardCredits") int rewardCredits, 
+           @JsonProperty("lostThings") int lostThings
+            ){
         super(name, game,context, level, lostDays, rewardCredits, lostThings);
         count=0; //I start from the first player; active players needs to be ordered when we start card resolution
         currentPlayer = null;

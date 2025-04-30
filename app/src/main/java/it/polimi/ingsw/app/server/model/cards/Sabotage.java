@@ -3,18 +3,29 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.model.Game;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.*;
+import it.polimi.ingsw.app.server.model.cards.*;
 
 import java.util.ArrayList;
 import java.util.Optional;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JacksonInject;
 
-import it.polimi.ingsw.app.server.model.cards.*;
 
 public class Sabotage extends Card{
-
     private int rolls = 0;
     private Player looser=null;
 
-    public Sabotage(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+    @JsonCreator
+    public Sabotage(
+           @JsonProperty("name") String name, 
+           @JacksonInject Game game, 
+           @JacksonInject Context context, 
+           @JsonProperty("level") int level, 
+           @JsonProperty("lostDays") int lostDays, 
+           @JsonProperty("rewardCredits") int rewardCredits, 
+           @JsonProperty("lostThings") int lostThings
+            ){
         super(name, game, context, level, lostDays, rewardCredits, lostThings);
     }
 
