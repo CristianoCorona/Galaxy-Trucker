@@ -429,6 +429,8 @@ public abstract class Game{
 
         // draw a card
         Card curr_card = flightboard.getPlayDeck().pop();
+        this.prev_state = State.FLIGHT;
+        this.curr_state = State.RESOLVING_CARD;
         context.setCurrentCard(curr_card);
     }
 
