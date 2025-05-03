@@ -1,5 +1,7 @@
+
 package it.polimi.ingsw.app.server.model.player;
 
+import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.*;
 
@@ -11,30 +13,36 @@ import java.util.Optional;
 public class Player {
 
     private final Rocket myRocket;
-    private final Color color;
+    private final PlayerColor playerColor;
     private final Ship ship;
     private int position;
-    public String nickname;
+    private String nickname;
     private Component currPick;
     private int destroyedComponents;
     private int credits;
     private boolean shipReadyOrSafe;
     private boolean validShip;
-    public Optional<PrepDeck> scryDeck;
-    public boolean fullHand;
-    public boolean choiceNeeded;
+    private Optional<PreparationDeck> scryDeck;
+    private boolean fullHand;
+    private boolean choiceNeeded;
     private int basicCannonPower;
     private int basicEnginePower;
+    private static int numOfPlayers=0;
+
+    private int improvedCannonPower;
+    private int improvedEnginePower;
 
 
-    public Player(Rocket myRocket, Color color, Ship ship, int position, String nickname) {
+    public Player(Rocket myRocket, PlayerColor color, Ship ship, int position, String nickname) {
+
+        numOfPlayers++;
+
         this.myRocket = myRocket;
-        this.color = color;
+        this.playerColor = color;
         this.ship = ship;
         this.position = position;
         this.nickname = nickname;
 
-        // Initial values
         this.destroyedComponents = 0;
         this.credits = 0;
         this.validShip = false;
@@ -44,19 +52,35 @@ public class Player {
         this.choiceNeeded = false;
     }
 
+    public boolean isHandFull(){
+        return fullHand;
+    }
+
+    public boolean isChoiceNeeded(){
+        return choiceNeeded;
+    }
+
+    public int getNumOfPlayers() {
+        return numOfPlayers;
+    }
+
+    public int getCredits(){
+        return credits;
+    }
+
     public void setCurrPick(Component currPick) throws FullHandsExc{
         if(this.fullHand){
-            throw new FullHandsExc("Hands are already full, you can't pick more components");
+            throw new FullHandsExc();
         }
         this.currPick = currPick;
         fullHand = true;
     }
 
-    public void setScryDeck(PrepDeck scryDeck){
+    public void setScryDeck(PreparationDeck scryDeck){
         this.scryDeck = Optional.ofNullable(scryDeck);
     }
 
-    public Optional<PrepDeck> getScryDeck(){
+    public Optional<PreparationDeck> getScryDeck(){
         return scryDeck;
     }
 
@@ -79,7 +103,8 @@ public class Player {
         return validShip;
     }
 
-    public void addToComponent(int type, int row, int col) throws InvalidComponentExc, EmptyExc, OutOfBoundsExc {
+
+    public void addToComponent(int type, int row, int col) throws EmptyExc, OutOfBoundsExc, InvalidComponentExc, ArrayIndexOutOfBoundsException, NoMoreSpaceExc {
         Optional<Component> componentOptional = ship.getFromGrid(row, col);
         if (componentOptional.isEmpty()) {
             throw new EmptyExc();
@@ -95,14 +120,7 @@ public class Player {
             throw new InvalidComponentExc("This component can't hold goods (" + row + ", " + col + ")");
         }
 
-        try {
-            component.setPrimaryInfo(type);
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.out.println("Invalid type index");
-        }
-        catch (NoMoreSpaceExc e) {
-            System.out.println(e.getMessage());
-        }
+        component.setPrimaryInfo(type);
 
     }
 
@@ -122,10 +140,10 @@ public class Player {
         }
 
         switch (criterion) {
-            case CANNON_STRENGTH:
+            case CANNON_POWER:
                 this.basicCannonPower = total;
                 break;
-            case ENGINE_STRENGTH:
+            case ENGINE_POWER:
                 this.basicEnginePower = total;
                 break;
         }
@@ -141,7 +159,7 @@ public class Player {
                     this.basicEnginePower += 2;
                 }
                 else if (type == Type.PURPLE_ALIEN) {
-                    this.basicCannonPower += 2;
+                    this.basicCannonPower += 20;
                 }
             }
         }
@@ -150,42 +168,28 @@ public class Player {
         return total;
     }
 
-    public void weldComponent(int row, int col){
-        try {
+    public void weldComponent(int row, int col) throws InvalidSpaceExc, EmptyHandsExc{
             if (currPick == null) {
-                throw new IllegalStateException("No component selected");
+                throw new EmptyHandsExc();
             }
             ship.weldComponent(currPick, row, col);
+            currPick = null;
             fullHand = false;
-        }
-        catch (InvalidSpaceExc e) {
-            System.out.println(e.getMessage());
-        }
 
     }
 
-    public void destroyComponent(int row, int col){
-        try{
+    public void destroyComponent(int row, int col) throws OutOfBoundsExc, EmptyExc{
             ship.destroyComponent(row, col);
             destroyedComponents++;
-        }
-        catch(OutOfBoundsExc | EmptyExc e) {
-            System.out.println(e.getMessage());
-        }
     }
 
-    public Optional<Component> getComponent(int row, int col){
-        try {
+    public Optional<Component> getComponent(int row, int col) throws OutOfBoundsExc{
             return ship.getFromGrid(row, col);
-        }
-        catch(OutOfBoundsExc e) {
-            System.out.println(e.getMessage());
-            return Optional.empty();
-        }
     }
 
     public void sellGoods(){
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
+        credits = 0;
 
         ArrayList<Component> cargoHolds = componentsMap.get("CargoHold");
         for(Component c : cargoHolds){
@@ -222,11 +226,43 @@ public class Player {
         return ship;
     }
 
-    public void improveCriterion(int row_battery, int col_battery){
-    } //TODO
+    public void improveCriterion(int row_improve, int col_improve, int row_battery, int col_battery) throws NoMoreToRemoveExc {
 
-    public boolean isLapped(){} //TODO
+        Optional<Component> batteryComponent = ship.getFromGrid(row_battery, col_battery);
+        int numBatteries = batteryComponent.get().getPrimaryInfo();
+        Optional<Component> activatedComponent = ship.getFromGrid(row_improve, col_improve);
 
+        if (numBatteries != 0){
+            batteryComponent.get().removeUnit(1);
+            if(activatedComponent.get().getComponentCode() == "DoubleCannon"){
+                improvedCannonPower = basicCannonPower + activatedComponent.get().getPrimaryInfo();
+            }
+            else if (activatedComponent.get().getComponentCode() == "DoubleEngine") {
+                improvedEnginePower = basicEnginePower + activatedComponent.get().getPrimaryInfo();
+            }
+
+        }
+
+
+    }
+
+    public int getImprovedCannonPower() {
+        return improvedCannonPower;
+    }
+
+    public int getImprovedEnginePower() {
+        return improvedEnginePower;
+    }
+
+    public boolean isLapped(){
+        return position > numOfPlayers;
+    }
+
+    public int getDestroyedComponents() {
+        return destroyedComponents;
+    }
 }
+
+
 
 
