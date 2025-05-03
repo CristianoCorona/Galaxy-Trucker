@@ -2,12 +2,17 @@ package it.polimi.ingsw.app.server.model.player;
 
 public class Rocket {
     private int position;
+    private Player player;
     private PlayerColor color;
 
-    public Rocket(PlayerColor color){
+    public Rocket(Player player, PlayerColor color){
         this.color = color;
+        this.player = player;
     }
 
+    public Player getPlayer(){
+        return this.player;
+    }
     public void setPosition(int position){
         this.position = position;
     }

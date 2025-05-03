@@ -12,7 +12,7 @@ import it.polimi.ingsw.app.server.model.cards.Card;
 public class FlightBoard{
     private final ArrayList<Rocket> board_track;
     private final int[] starting_positions;
-    private final Deque<Card> playdeck;
+    private Deque<Card> playdeck;
     private final ArrayList<ArrayList<Card>> scrydecks;
 
     public FlightBoard(int tracksize, int[] starting_positions){
@@ -53,6 +53,8 @@ public class FlightBoard{
             throw new InvalidSpaceExc();
 
         this.board_track.set(this.starting_positions[Math.abs(start_position-4)], rocket);
+        rocket.setPosition(this.starting_positions[Math.abs(start_position-4)]);
+        rocket.getPlayer().setPosition(start_position);
     }
 
     public void removeFromBoard(int position) throws EmptyExc{
@@ -61,4 +63,6 @@ public class FlightBoard{
 
         this.board_track.set(position, null);
     }
+
+    //move rocket view TODO list
 }
