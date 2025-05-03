@@ -64,5 +64,34 @@ public class FlightBoard{
         this.board_track.set(position, null);
     }
 
-    //move rocket view TODO list
+    private void stepForward(Rocket rocket) throws IllegalArgumentException{
+        int new_position = rocket.getPosition()+1;
+        for (; board_track.get(new_position)!= null; new_position++) { // inside a rocket overtakes another
+            if(rocket.getPosition() >= this.board_track.size())
+                new_position = 0;
+            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
+            board_track.get(new_position).setPosition(rocket.getPlayer().getPosition()+1);
+        }
+        rocket.setPosition(new_position);
+    }
+    private void stepBackward(Rocket rocket){
+        int new_position = rocket.getPosition()-1;
+        for (; board_track.get(new_position)!= null; new_position--) { // inside a rocket overtakes another
+            if(rocket.getPosition() <= 0) 
+                new_position = board_track.size();
+            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
+            board_track.get(new_position).setPosition(rocket.getPlayer().getPosition()-1);
+        }
+        rocket.setPosition(new_position);
+    }
+
+    public void moveForward(int steps, Rocket rocket){
+        for (int i = 0; i < steps; i++)
+            this.stepForward(rocket);
+    }
+
+    public void moveBackward(int steps, Rocket rocket){
+        for (int i = 0; i < steps; i++)
+            this.stepBackward(rocket);
+    }
 }
