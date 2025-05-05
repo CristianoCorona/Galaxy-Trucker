@@ -11,7 +11,7 @@ import it.polimi.ingsw.app.server.model.cards.Card;
 //AUXILIAR CLASS TO AVOID ERRORDS
 public class FlightBoard{
     private final ArrayList<Rocket> board_track;
-    private final int[] starting_positions;
+    private final int[] starting_positions; //[4th 3rd 2nd 1st] indexes of the relative square, 4th=0 by convention
     private Deque<Card> playdeck;
     private final ArrayList<ArrayList<Card>> scrydecks;
 
@@ -24,8 +24,7 @@ public class FlightBoard{
         scrydecks.add(null);
         scrydecks.add(null);
         scrydecks.add(null);
-        playdeck = new ArrayDeque<>(3);
-        playdeck.add(null);
+        playdeck = new ArrayDeque<>();
     }
 
     public ArrayList<Card> getScryDeck(int index) throws DeckAlreadyTakenExc, IllegalArgumentException{
@@ -54,7 +53,7 @@ public class FlightBoard{
 
         this.board_track.set(this.starting_positions[Math.abs(start_position-4)], rocket);
         rocket.setPosition(this.starting_positions[Math.abs(start_position-4)]);
-        rocket.getPlayer().setPosition(start_position);
+        rocket.getPlayer().setPosition(start_position); //todo: if there is just 1 player, he should be 1st even if he starts on the 4th square!
     }
 
     public void removeFromBoard(int position) throws EmptyExc{
@@ -97,5 +96,9 @@ public class FlightBoard{
     public void moveBackward(int steps, Rocket rocket){
         for (int i = 0; i < steps; i++)
             this.stepBackward(rocket);
+    }
+
+    public ArrayList<Rocket> getBoard_track() { //todo: testing purpose?
+        return new ArrayList<>(board_track);
     }
 }
