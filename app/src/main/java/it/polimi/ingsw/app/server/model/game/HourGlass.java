@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.server.model;
+package it.polimi.ingsw.app.server.model.game;
 
 import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
 

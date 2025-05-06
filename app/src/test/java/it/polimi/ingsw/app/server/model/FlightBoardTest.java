@@ -4,9 +4,10 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
-import it.polimi.ingsw.app.server.model.cards.Card;
+//import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.player.Player;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.player.Rocket;
 import it.polimi.ingsw.app.server.model.player.Ship;
 import org.junit.jupiter.api.BeforeAll;
@@ -25,13 +26,18 @@ public class FlightBoardTest {
     private final static int tracksize=24; //18 for FirstFlight
     private final static int[] startingPosition={0,1,3,6};//{0,1,2,4} for FirstFlight
     private static FlightBoard flightboard = new FlightBoard(tracksize, startingPosition);
+    private final boolean[][] constraints = {{false,false,false,true,false,false,false}, //First flight board
+            {false,false,true,true,true,false,false},
+            {false,true,true,true,true,true,false},
+            {false,true,true,true,true,true,false},
+            {false,true,true,false,true,true,false}};
 
     @BeforeEach
     public void setUp() {
         flightboard = new FlightBoard(tracksize, startingPosition);
     }
 
-    @BeforeAll
+    /*@BeforeAll
     public static void setUpDecks(){
         File jsonfile = new File("src/it/polimi/ingsw/app/resources/it-polimi.ingsw.app.json.Card.json");
         ObjectMapper mapper = new ObjectMapper();
@@ -83,39 +89,39 @@ public class FlightBoardTest {
         lvl2.remove(0);
 
         flightboard.setPlayDeck(playdeck);
-    }
+    }*/
 
     @Test
     public void testShouldPlaceRocket(){
-        Player player1 = new Player(...);
-        flightboard.placeRocket(1,player.getRocket());
+        Player player1 = new Player(PlayerColor.BLUE,"Hamasss",constraints);
+        flightboard.placeRocket(1,player1.getRocket());
         //State: player1
         assertEquals(player1.getRocket(), flightboard.getBoard_track().get(startingPosition[3]));
         assertEquals(1,player1.getPosition()); //player1 should consider himself first
 
-        Player player4 = new Player(...);
+        Player player4 = new Player(PlayerColor.GREEN,"Chris",constraints);
         flightboard.placeRocket(4,player4.getRocket());
         //State: player4 - - player1
         assertEquals(player4.getRocket(), flightboard.getBoard_track().get(startingPosition[0]));
-        assertEquals(1,player.getPosition()); //player1 should consider himself first
+        assertEquals(1,player1.getPosition()); //player1 should consider himself first
         assertEquals(2,player4.getPosition()); //player4 should consider himself second, even if he is in the 4th slot!
 
-        Player player3 = new Player(...);
+        Player player3 = new Player(PlayerColor.RED, "Lori",constraints);
         flightboard.placeRocket(3,player3.getRocket());
         //State: player4 player3 - player1
         assertEquals(player3.getRocket(), flightboard.getBoard_track().get(startingPosition[1]));
-        assertEquals(1,player.getPosition()); //player1 should consider himself first
-        assertEquals(2,player4.getPosition()); //player4 should consider himself third now
-        assertEquals(2,player3.getPosition()); //player3 should consider himself second, even if he is in the 3rd slot...
+        assertEquals(1,player1.getPosition()); //player1 should consider himself first
+        assertEquals(3,player4.getPosition()); //player4 should consider himself third now
+        assertEquals(2,player3.getPosition()); //player3 should consider himself second, even if he is in the 3rd slotPlayerColor.,"",constraints
 
-        Player player2 = new Player(...);
+        Player player2 = new Player(PlayerColor.YELLOW,"Tia",constraints);
         flightboard.placeRocket(2,player2.getRocket());
         //State: player4 player3 player2 player1
-        assertEquals(player2.getRocket(), flightboard.getBoard_track().get(startingPosition[0]));
+        assertEquals(player4.getRocket(), flightboard.getBoard_track().get(startingPosition[0]));
         //recheck previously placed rockets
-        assertEquals(player.getRocket(), flightboard.getBoard_track().get(startingPosition[3]));
-        assertEquals(player2.getRocket(), flightboard.getBoard_track().get(startingPosition[0]));
-        assertEquals(player3.getRocket(), flightboard.getBoard_track().get(startingPosition[2]));
+        assertEquals(player1.getRocket(), flightboard.getBoard_track().get(startingPosition[3]));
+        assertEquals(player2.getRocket(), flightboard.getBoard_track().get(startingPosition[2]));
+        assertEquals(player3.getRocket(), flightboard.getBoard_track().get(startingPosition[1]));
         //Position should now be intuitive
         assertEquals(1,player1.getPosition());
         assertEquals(2,player2.getPosition());
@@ -126,7 +132,7 @@ public class FlightBoardTest {
     @Test
     public void testShouldNotPlaceRocket(){
         //Invalid indexes
-        Player player = new Player(...);
+        Player player = new Player(PlayerColor.RED,"Fede",constraints);
         flightboard.placeRocket(0,player.getRocket());
         assertThrows(IllegalArgumentException.class, () -> {});
 
@@ -135,7 +141,7 @@ public class FlightBoardTest {
 
         //Occupied position
         flightboard.placeRocket(1,player.getRocket());
-        Player dummyPlayer = new Player(...);
+        Player dummyPlayer = new Player(PlayerColor.BLUE,"Chris",constraints);
         flightboard.placeRocket(1,dummyPlayer.getRocket());
         assertThrows(InvalidSpaceExc.class, () -> {});
     }
@@ -143,7 +149,7 @@ public class FlightBoardTest {
     @Test
     public void testShouldRemoveRocket(){
         //placing rocket
-        Player player = new Player(...);
+        Player player = new Player(PlayerColor.BLUE,"Chris",constraints);
         flightboard.placeRocket(1,player.getRocket());
         //removing rocket
         flightboard.removeFromBoard(startingPosition[3]);
@@ -151,21 +157,25 @@ public class FlightBoardTest {
         //It should be possible to place back anything
         flightboard.placeRocket(1,player.getRocket());
         assertEquals(player.getRocket(), flightboard.getBoard_track().get(startingPosition[3]));
+        //Position after remove should update
+        Player player2 = new Player(PlayerColor.RED,"Hamas",constraints);
+        flightboard.placeRocket(2,player2.getRocket());
+        flightboard.removeFromBoard(player.getRocket().getPosition());
+        assertEquals(1,player2.getPosition()); //Player2 should now be 1st
     }
 
     @Test
     public void testShouldNotRemoveRocket(){
-        flightboard.removeFromBoard(startingPosition[0]);
-        assertThrows(EmptyExc.class, ()->{});
+        assertThrows(EmptyExc.class, ()->{flightboard.removeFromBoard(startingPosition[0]);});
     }
     @Test
     public void testShouldStepForwardAndOvertake(){
         //Setup: Player3 X Player2 X X Player1
-        Player player1 = new Player(...);
+        Player player1 = new Player(PlayerColor.BLUE,"Hamasss",constraints);
         flightboard.placeRocket(1,player1.getRocket());
-        Player player2 = new Player(...);
+        Player player2 = new Player(PlayerColor.RED,"Chris",constraints);
         flightboard.placeRocket(2,player2.getRocket());
-        Player player3 = new Player(...);
+        Player player3 = new Player(PlayerColor.YELLOW,"Lori",constraints);
         flightboard.placeRocket(3,player3.getRocket());
 
         //1st step
@@ -194,11 +204,11 @@ public class FlightBoardTest {
     @Test
     public void testShouldLongOvertake(){
         //Setup: Player4 Player3 X Player2 X
-        Player player2 = new Player(...);
+        Player player2 = new Player(PlayerColor.BLUE,"Hamass",constraints);
         flightboard.placeRocket(2,player2.getRocket());
-        Player player3 = new Player(...);
+        Player player3 = new Player(PlayerColor.RED,"Chris",constraints);
         flightboard.placeRocket(3,player3.getRocket());
-        Player player4 = new Player(...);
+        Player player4 = new Player(PlayerColor.YELLOW,"Tia",constraints);
         flightboard.placeRocket(4,player4.getRocket());
 
         //Player4 advances 2 steps
@@ -216,11 +226,11 @@ public class FlightBoardTest {
     @Test
     public void testShouldStepBackwardAndUndertake(){
         //Setup: Player3 X Player2 X X Player1
-        Player player1 = new Player(...);
+        Player player1 = new Player(PlayerColor.RED,"Hamas",constraints);
         flightboard.placeRocket(1,player1.getRocket());
-        Player player2 = new Player(...);
+        Player player2 = new Player(PlayerColor.BLUE,"Chris",constraints);
         flightboard.placeRocket(2,player2.getRocket());
-        Player player3 = new Player(...);
+        Player player3 = new Player(PlayerColor.GREEN,"Lori",constraints);
         flightboard.placeRocket(3,player3.getRocket());
 
         //1st step backward
@@ -242,11 +252,11 @@ public class FlightBoardTest {
     @Test
     public void testShouldLongUndertakeAndBackToTail(){
         //Setup: Player4 Player3 X Player2 X
-        Player player2 = new Player(...);
+        Player player2 = new Player(PlayerColor.RED,"Hamas",constraints);
         flightboard.placeRocket(2,player2.getRocket());
-        Player player3 = new Player(...);
+        Player player3 = new Player(PlayerColor.BLUE,"Chris",constraints);
         flightboard.placeRocket(3,player3.getRocket());
-        Player player4 = new Player(...);
+        Player player4 = new Player(PlayerColor.YELLOW,"Tia",constraints);
         flightboard.placeRocket(4,player4.getRocket());
 
         //Player2 takes 2 steps back
@@ -263,7 +273,7 @@ public class FlightBoardTest {
 
     @Test
     public void testShouldRestartLap(){
-        Player player = new Player(...);
+        Player player = new Player(PlayerColor.RED,"Chris",constraints);
         flightboard.placeRocket(1,player.getRocket());
 
         //Takes len step->he should stay basically still
