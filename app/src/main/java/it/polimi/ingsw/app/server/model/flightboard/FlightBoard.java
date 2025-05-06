@@ -77,11 +77,10 @@ public class FlightBoard{
                 rocket.getPlayer().setPosition(rocket.getPlayer().getPosition() - 1); //he gains a position
             }
         }
-        this.board_track.set(index, null);
     }
 
     private void stepForward(Rocket rocket) throws IllegalArgumentException{
-        this.removeFromBoard(rocket.getPosition());
+        board_track.set(rocket.getPosition(),null);
         int new_position = rocket.getPosition()+1;
         for (; board_track.get(new_position)!= null; new_position++) { // inside a rocket overtakes another
             if(rocket.getPosition() >= this.board_track.size())
@@ -93,13 +92,13 @@ public class FlightBoard{
         board_track.set(new_position, rocket);
     }
     private void stepBackward(Rocket rocket){
-        this.removeFromBoard(rocket.getPosition());
+        board_track.set(rocket.getPosition(),null);
         int new_position = rocket.getPosition()-1;
         for (; board_track.get(new_position)!= null; new_position--) { // inside a rocket overtakes another
             if(rocket.getPosition() <= 0) 
                 new_position = board_track.size();
-            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
-            board_track.get(new_position).setPosition(rocket.getPlayer().getPosition()-1);
+            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
+            board_track.get(new_position).getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
         }
         rocket.setPosition(new_position);
         board_track.set(new_position, rocket);
