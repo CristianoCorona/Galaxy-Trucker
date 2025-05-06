@@ -1,4 +1,3 @@
-
 package it.polimi.ingsw.app.server.model.player;
 
 import it.polimi.ingsw.app.server.model.cards.*;
@@ -12,35 +11,30 @@ import java.util.Optional;
 
 public class Player {
 
-    private final Rocket myRocket;
+    private final Rocket rocket;
     private final PlayerColor playerColor;
-    private final Ship ship;
+    private Ship ship;
     private int position;
     private String nickname;
-    private Component currPick;
+    private Component currentPick;
     private int destroyedComponents;
     private int credits;
     private boolean shipReadyOrSafe;
     private boolean validShip;
     private Optional<PreparationDeck> scryDeck;
-    private boolean fullHand;
+    private boolean handFull;
     private boolean choiceNeeded;
     private int basicCannonPower;
     private int basicEnginePower;
-    private static int numOfPlayers=0;
+    private int crewmatesNumber;
 
     private int improvedCannonPower;
     private int improvedEnginePower;
 
 
-    public Player(Rocket myRocket, PlayerColor color, Ship ship, int position, String nickname) {
+    public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
-        numOfPlayers++;
-
-        this.myRocket = myRocket;
         this.playerColor = color;
-        this.ship = ship;
-        this.position = position;
         this.nickname = nickname;
 
         this.destroyedComponents = 0;
@@ -48,32 +42,36 @@ public class Player {
         this.validShip = false;
         this.shipReadyOrSafe = false;
         this.scryDeck = Optional.empty();
-        this.fullHand = false;
+        this.handFull = false;
         this.choiceNeeded = false;
+
+        this.ship = new Ship(constraints);
+        this.rocket = new Rocket(this, color);
     }
 
-    public boolean isHandFull(){
-        return fullHand;
+
+    public boolean getFullHand(){
+        return handFull;
     }
 
-    public boolean isChoiceNeeded(){
-        return choiceNeeded;
-    }
-
-    public int getNumOfPlayers() {
-        return numOfPlayers;
+    public void setFullHand(boolean full){
+        this.handFull = full;
     }
 
     public int getCredits(){
         return credits;
     }
 
-    public void setCurrPick(Component currPick) throws FullHandsExc{
-        if(this.fullHand){
-            throw new FullHandsExc();
+    public void setCurrentPick(Component currentPick) throws HandFullExc{
+        if(this.handFull){
+            throw new HandFullExc();
         }
-        this.currPick = currPick;
-        fullHand = true;
+        this.currentPick = currentPick;
+        handFull = true;
+    }
+
+    public Component getCurrentPick() {
+        return currentPick;
     }
 
     public void setScryDeck(PreparationDeck scryDeck){
@@ -103,6 +101,10 @@ public class Player {
         return validShip;
     }
 
+    public void setChoiceNeeded(boolean choiceNeeded) {
+        this.choiceNeeded = choiceNeeded;
+    }
+
 
     public void addToComponent(int type, int row, int col) throws EmptyExc, OutOfBoundsExc, InvalidComponentExc, ArrayIndexOutOfBoundsException, NoMoreSpaceExc {
         Optional<Component> componentOptional = ship.getFromGrid(row, col);
@@ -129,14 +131,19 @@ public class Player {
         return (random.nextInt(6) + 1) + (random.nextInt(6) + 1);
     }
 
+
     public int computeCriterion(CriterionType criterion) {
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
-
         ArrayList<Component> components = componentsMap.getOrDefault(criterion.getComponentKey(), new ArrayList<>());
 
         int total = 0;
         for (Component component : components) {
-            total += component.getPrimaryInfo();
+            if(criterion == CriterionType.CREW_NUMBER && component.getType() == Type.HUMAN) { //Counts only (human) crewmates
+                total += component.getPrimaryInfo();
+            } else {
+                //For the other criterions (cannonPower, enginePower)
+                total += component.getPrimaryInfo();
+            }
         }
 
         switch (criterion) {
@@ -145,6 +152,9 @@ public class Player {
                 break;
             case ENGINE_POWER:
                 this.basicEnginePower = total;
+                break;
+            case CREW_NUMBER:
+                this.crewmatesNumber = total;
                 break;
         }
 
@@ -165,16 +175,18 @@ public class Player {
         }
 
 
+
         return total;
     }
 
+
     public void weldComponent(int row, int col) throws InvalidSpaceExc, EmptyHandsExc{
-            if (currPick == null) {
+            if (currentPick == null) {
                 throw new EmptyHandsExc();
             }
-            ship.weldComponent(currPick, row, col);
-            currPick = null;
-            fullHand = false;
+            ship.weldComponent(currentPick, row, col);
+            currentPick = null;
+            handFull = false;
 
     }
 
@@ -202,10 +214,6 @@ public class Player {
         }
     }
 
-    public void setChoiceNeeded(boolean choiceNeeded) {
-        this.choiceNeeded = choiceNeeded;
-    }
-
     public boolean getChoiceNeeded() {
         return choiceNeeded;
     }
@@ -220,6 +228,10 @@ public class Player {
 
     public int getBasicEnginePower() {
         return basicEnginePower;
+    }
+
+    public int getCrewmatesNumber() {
+        return crewmatesNumber;
     }
 
     public Ship getShip() {
@@ -254,6 +266,7 @@ public class Player {
         return improvedEnginePower;
     }
 
+    //TODO: dato che ho tolto l'attributo statico numOfPlayers, dovrò sfruttare qualcos'altro (forse posso aggiungere un attributo Game da cui sfrutto il size degli active_players?)
     public boolean isLapped(){
         return position > numOfPlayers;
     }
@@ -261,6 +274,51 @@ public class Player {
     public int getDestroyedComponents() {
         return destroyedComponents;
     }
+
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public Rocket getRocket() {
+        return rocket;
+    }
+
+    public void addCredits(int value){
+        this.credits += value;
+    }
+
+    public void payPenalty() {
+        for(int i = 0; i < destroyedComponents && credits > 0; i++) {
+            credits--;
+        }
+    }
+
+    public int countExposedConnectors() {
+        return ship.countExposedConnectors();
+    }
+
+    public void setPosition(int position) {
+        this.position = position;
+    }
+
+    public void addCrewmate(int row, int col, int type) throws NoMoreSpaceExc {
+        Optional<Component> emptyCabin = ship.getFromGrid(row, col);
+        emptyCabin.get().setPrimaryInfo(type);
+
+    }
+
+
+    /*
+    //TODO CRITICO! da rivedere perchè potrei mettere il riferimento della Ship a null e sfruttare il garbage collector
+       solo se non ci fosse nient'altro che fa riferimento alla ship, probabilmente dovrò implementare un metodo di cleanUp() che
+       svuota tutto manualmente.
+    public void emptyShip() {
+        this.ship = null;
+    }
+     */
+
+
 }
 
 
