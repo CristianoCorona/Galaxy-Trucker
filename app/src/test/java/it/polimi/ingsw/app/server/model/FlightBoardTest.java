@@ -133,17 +133,14 @@ public class FlightBoardTest {
     public void testShouldNotPlaceRocket(){
         //Invalid indexes
         Player player = new Player(PlayerColor.RED,"Fede",constraints);
-        flightboard.placeRocket(0,player.getRocket());
-        assertThrows(IllegalArgumentException.class, () -> {});
+        assertThrows(IllegalArgumentException.class, () -> {flightboard.placeRocket(0,player.getRocket());});
 
-        flightboard.placeRocket(5,player.getRocket());
-        assertThrows(IllegalArgumentException.class, () -> {});
+        assertThrows(IllegalArgumentException.class, () -> {flightboard.placeRocket(5,player.getRocket());});
 
         //Occupied position
         flightboard.placeRocket(1,player.getRocket());
         Player dummyPlayer = new Player(PlayerColor.BLUE,"Chris",constraints);
-        flightboard.placeRocket(1,dummyPlayer.getRocket());
-        assertThrows(InvalidSpaceExc.class, () -> {});
+        assertThrows(InvalidSpaceExc.class, () -> {flightboard.placeRocket(1,dummyPlayer.getRocket());});
     }
 
     @Test
@@ -239,14 +236,13 @@ public class FlightBoardTest {
         assertEquals(1,player1.getPosition());
         assertEquals(player1.getRocket(),flightboard.getBoard_track().get(startingPosition[3]-1)); //Player1 should be 1 square behind
 
-        //2 mini steps to overtake Player2
-        flightboard.moveBackward(1,player1.getRocket());
-        flightboard.moveBackward(1,player1.getRocket());
+        //2 mini steps to undertake Player2
+        flightboard.moveBackward(2,player1.getRocket());
         //State: Player3 Player1 Player2 X X X
         assertEquals(1,player2.getPosition()); //"Undertake :)" (reverse overtake)
         assertEquals(2,player1.getPosition());
-        assertEquals(player1.getRocket(),flightboard.getBoard_track().get(startingPosition[1]-1)); //Player1 is behind Player2
-        assertEquals(player2.getRocket(),flightboard.getBoard_track().get(startingPosition[1])); //Player2 doesn't move
+        assertEquals(player1.getRocket(),flightboard.getBoard_track().get(player2.getRocket().getPosition()-1)); //Player1 is behind Player2
+        assertEquals(player2.getRocket(),flightboard.getBoard_track().get(startingPosition[2])); //Player2 doesn't move
     }
 
     @Test

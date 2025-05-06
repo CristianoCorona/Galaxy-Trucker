@@ -81,24 +81,22 @@ public class FlightBoard{
 
     private void stepForward(Rocket rocket) throws IllegalArgumentException{
         board_track.set(rocket.getPosition(),null);
-        int new_position = rocket.getPosition()+1;
-        for (; board_track.get(new_position)!= null; new_position++) { // inside a rocket overtakes another
-            if(rocket.getPosition() >= this.board_track.size())
-                new_position = 0;
+        int new_position = (rocket.getPosition()+1)%(board_track.size());
+        while (board_track.get(new_position)!= null) { // inside a rocket overtakes another
             rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
             board_track.get(new_position).getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
+            new_position=(new_position+1)%(board_track.size());
         }
         rocket.setPosition(new_position);
         board_track.set(new_position, rocket);
     }
     private void stepBackward(Rocket rocket){
         board_track.set(rocket.getPosition(),null);
-        int new_position = rocket.getPosition()-1;
-        for (; board_track.get(new_position)!= null; new_position--) { // inside a rocket overtakes another
-            if(rocket.getPosition() <= 0) 
-                new_position = board_track.size();
+        int new_position = Math.floorMod(rocket.getPosition()-1,board_track.size()); //this method implements the mathematical "mod", always positive->-1mod25=24
+        while (board_track.get(new_position)!= null) { // inside a rocket overtakes another
             rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
             board_track.get(new_position).getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
+            new_position=Math.floorMod(new_position-1,board_track.size());
         }
         rocket.setPosition(new_position);
         board_track.set(new_position, rocket);
