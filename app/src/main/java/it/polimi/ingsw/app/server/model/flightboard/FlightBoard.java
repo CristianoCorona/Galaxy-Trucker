@@ -8,28 +8,28 @@ import java.util.Collections;
 
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.player.*;
-//import it.polimi.ingsw.app.server.model.cards.Card;
+import it.polimi.ingsw.app.server.model.cards.Card;
 
 //AUXILIAR CLASS TO AVOID ERRORDS
 public class FlightBoard{
     private final ArrayList<Rocket> board_track;
     private final int[] starting_positions; //[4th 3rd 2nd 1st] indexes of the relative square, 4th=0 by convention
-   // private Deque<Card> playdeck;
-   // private final ArrayList<ArrayList<Card>> scrydecks;
+    private Deque<Card> playdeck;
+    private final ArrayList<ArrayList<Card>> scrydecks;
 
     public FlightBoard(int tracksize, int[] starting_positions){
         // initialize board_track with correct size 
         this.board_track = new ArrayList<>(Collections.nCopies(tracksize,null));
         this.starting_positions = starting_positions;
         // playdeck and scrydecks initialized empty (all null)
-       /* scrydecks = new ArrayList<>(3);
+        scrydecks = new ArrayList<>(3);
         scrydecks.add(null);
         scrydecks.add(null);
         scrydecks.add(null);
-        playdeck = new ArrayDeque<>();*/
+        playdeck = new ArrayDeque<>();
     }
 
-    /*public ArrayList<Card> getScryDeck(int index) throws DeckAlreadyTakenExc, IllegalArgumentException{
+    public ArrayList<Card> getScryDeck(int index) throws DeckAlreadyTakenExc, IllegalArgumentException{
         if(scrydecks.get(index) == null)
             throw new DeckAlreadyTakenExc();
         return scrydecks.get(index);
@@ -45,7 +45,7 @@ public class FlightBoard{
 
     public void setPlayDeck(Deque<Card> playdeck){
         this.playdeck = playdeck;
-    }*/
+    }
 
     public void placeRocket(int start_position, Rocket rocket) throws InvalidSpaceExc, IllegalArgumentException{
         if (start_position < 1 || start_position > 4 )
