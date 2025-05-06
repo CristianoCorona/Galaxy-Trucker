@@ -86,8 +86,8 @@ public class FlightBoard{
         for (; board_track.get(new_position)!= null; new_position++) { // inside a rocket overtakes another
             if(rocket.getPosition() >= this.board_track.size())
                 new_position = 0;
-            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
-            board_track.get(new_position).setPosition(rocket.getPlayer().getPosition()+1);
+            rocket.getPlayer().setPosition(rocket.getPlayer().getPosition()-1);
+            board_track.get(new_position).getPlayer().setPosition(rocket.getPlayer().getPosition()+1);
         }
         rocket.setPosition(new_position);
         board_track.set(new_position, rocket);
