@@ -82,7 +82,7 @@ public abstract class Game{
         }
     }
     
-    public void orderActivePlayers(){
+    public void orderActivePlayer(){
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
 
@@ -94,13 +94,10 @@ public abstract class Game{
         int board_position = target.getRocket().getPosition();
         flightboard.removeFromBoard(board_position);
         // 2. Set player position to -1 (so that i know not to consider this player in other cases)
-        // remember to fix other players positions too!
-        orderActivePlayers();
-        for (; board_position < active_players.size(); board_position++)
-            active_players.get(board_position+1).setPosition(board_position-1);
-        target.setPosition(-1);
+        // remember to fix other players positions too!->handled by removeFromBoard
+        orderActivePlayer(); //todo: shall we remove target from the active players?
         // 3. Sell goods at half price
-        int value = target.sellGoods() / 2;
+        int value = target.sellGoods() / 2; //todo: change sellGoods (returns the int of credits obtained by selling (therefore removing) goods from it's cargos
         target.addCredits(value);
         // 4. Pay penalty for lost pieces + set penalty to zero
         target.payPenalty();        
@@ -114,16 +111,11 @@ public abstract class Game{
         Player target = starting_player.get(color);
 
         // 1. Destroy component if possible
-        if(!(curr_state == State.VALIDATION && target.isValidShip() == true)){
-            try{
+        if(!target.isValidShip()){
                 target.destroyComponent(row, col);
-            } 
-            catch(EmptyExc e){
-                throw e;
-            }
-            catch(InvalidSpaceExc e){
-                throw e;
-            }
+        }
+        else {
+            throw new InvalidStateExc(getPlayerFromColor(color).getNickname()+"'s ship is valid; component cannot be destroyed");
         }
 
         // 2. Check legality 
@@ -165,15 +157,8 @@ public abstract class Game{
         Player target = starting_player.get(color);
 
         Component picked = secret_components.pop();
-        try {
-            target.setCurrentPick(picked);
-        } 
-        catch (HandFullExc e) {
-            throw e;
-        }
-        catch (AlreadyFinishedExc e){
-            throw e;
-        }
+        target.setCurrentPick(picked);
+
     }
 
     public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, AlreadyFinishedExc{
@@ -183,33 +168,16 @@ public abstract class Game{
         Player target = starting_player.get(color);
 
         Component picked = seen_components.get(index);
-        try {
-            target.setCurrentPick(picked);
-        } 
-        catch (HandFullExc e) {
-            throw e;
-        }
-        catch (AlreadyFinishedExc e){
-            throw e;
-        }
+        target.setCurrentPick(picked);
+
     }
 
     public void weldComponent(PlayerColor color, int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
-        
-        try{
-            target.weldComponent(row, col);
-        }
-        catch(InvalidSpaceExc e){
-            throw e;
-        }
-        catch(HandEmptyExc e){
-            throw e;
-        }
-        catch(WrongItemExc e){
-            throw e;
-        }
+
+        target.weldComponent(row, col);
+
     }
     public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
@@ -220,7 +188,7 @@ public abstract class Game{
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
-        if(!target.getScryDeck().isEmpty())
+        if(target.getScryDeck().isPresent())
             throw new WrongItemExc();
 
         target.setFullHand(false);
@@ -234,7 +202,7 @@ public abstract class Game{
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
-        if(!target.getScryDeck().isEmpty())
+        if(target.getScryDeck().isPresent())
             throw new WrongItemExc();
         target.getCurrentPick().rightRotate();
     }
@@ -244,7 +212,7 @@ public abstract class Game{
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
-        if(!target.getScryDeck().isEmpty())
+        if(target.getScryDeck().isPresent())
             throw new WrongItemExc();
         target.getCurrentPick().leftRotate();
     }
@@ -260,11 +228,8 @@ public abstract class Game{
         int remaining_flip = hourglass.getRemainingFlips();
         if(remaining_flip == 1 && !target.isShipReady())
             throw new CannotFlipHourglassExc();
-        try {
-            hourglass.flipHourglass();
-        } catch (CannotFlipHourglassExc e) {
-            throw e;
-        }
+        hourglass.flipHourglass();
+
     }
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
@@ -276,15 +241,9 @@ public abstract class Game{
         if(target.isShipReady())
             throw new AlreadyFinishedExc();
 
-        try {
-            flightboard.placeRocket(position, target.getRocket());
-        } 
-        catch (InvalidSpaceExc e) {
-            throw e;
-        }
-        catch (IllegalArgumentException e) {
-            throw e;
-        }
+
+        flightboard.placeRocket(position, target.getRocket());
+
         
         target.setShipReady(true);
 
@@ -308,27 +267,15 @@ public abstract class Game{
     /**PREPARING_FLIGHT**/
     public abstract void shufflePlayDeck() throws InvalidStateExc;
 
-    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, OutOfBoundsExc, AlreadyFinishedExc{
+    //todo:differenziare nei due game; non ci sono alieni nel volo di prova!
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
         if (curr_state != State.PREPARING_FLIGHT)
             throw new InvalidStateExc();
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
-        try{
-            target.addCrewmate(row, col, type);
-        } 
-        catch(AlreadyFinishedExc e){
-            throw e;
-        }
-        catch(InvalidComponentExc e){
-            throw e;
-        }
-        catch(OutOfBoundsExc e){
-            throw e;
-        }
-        catch(IllegalArgumentException e){ //invalid type
-            throw e;
-        }
+        target.addCrewmate(row, col, type);
+
     }
 
     public void finishPreparing(PlayerColor color) throws InvalidStateExc, AlreadyFinishedExc, CannotAdvanceExc{
@@ -341,7 +288,7 @@ public abstract class Game{
         if(target.isShipReady())
             throw new AlreadyFinishedExc();
         // check if ship is valid (has placed all the token required)
-        if(!target.isValidShip())
+        if(!target.isValidShip()) //todo->Player method has to check the condition above and set isValidShip!
             throw new CannotAdvanceExc();
 
         target.setShipReady(true);
@@ -359,7 +306,7 @@ public abstract class Game{
         if(curr_state != State.FLIGHT)
             throw new InvalidStateExc();
 
-        if(!target.equals(active_players.get(0)))
+        if(!target.equals(active_players.getFirst()))
             throw new IllegalArgumentException("This player is not first, so he cannot draw a new card");
 
         if(curr_state.canAdvance(this)){
@@ -371,7 +318,8 @@ public abstract class Game{
         Card curr_card = flightboard.getPlayDeck().pop();
         this.prev_state = State.FLIGHT;
         this.curr_state = State.RESOLVING_CARD;
-        context.setCurrentCard(curr_card);
+        context.setCurrentCard(curr_card); //todo:maybe it can be removed here (done by cards) or removed in cards
+        curr_card.effect();
     }
 
 
@@ -391,6 +339,7 @@ public abstract class Game{
         }
     }
 
+    //todo:probably not needed; it's handled in card package
     public void applyPenalty(){
         if(curr_state != State.ENDGAME)
             throw new InvalidStateExc();
@@ -401,7 +350,7 @@ public abstract class Game{
     public void orderByCredits(){
         if(curr_state != State.ENDGAME)
             throw new InvalidStateExc();
-        active_players.sort(Comparator.comparingInt(Player::countExposedConnectors));
+        active_players.sort(Comparator.comparingInt(Player::countExposedConnectors)); //todo:??? Player::credits
     }
 
     //getter
