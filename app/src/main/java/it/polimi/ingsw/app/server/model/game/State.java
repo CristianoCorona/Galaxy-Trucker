@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.server.model;
+package it.polimi.ingsw.app.server.model.game;
 
 import java.io.File;
 import java.io.IOException;

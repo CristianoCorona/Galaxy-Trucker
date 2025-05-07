@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.server.model;
+package it.polimi.ingsw.app.server.model.game;
 
 import java.util.Collections;
 import java.io.File;
@@ -18,7 +18,7 @@ import it.polimi.ingsw.app.server.model.components.connectors.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 import java.io.IOException;
 
-public class IntermediateFlight extends Game{
+public class IntermediateFlight extends Game {
     private final int hourglass_flips = 2;
     private final int tracksize = 18;
     private final int[] starting_positions = {0, 1, 2, 4};

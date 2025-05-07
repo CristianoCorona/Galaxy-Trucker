@@ -21,7 +21,7 @@ public class Player {
     private int credits;
     private boolean shipReadyOrSafe;
     private boolean validShip;
-    private Optional<PreparationDeck> scryDeck;
+    private Optional<ArrayList<Card>> scryDeck;
     private boolean handFull;
     private boolean choiceNeeded;
     private int basicCannonPower;
@@ -74,11 +74,11 @@ public class Player {
         return currentPick;
     }
 
-    public void setScryDeck(PreparationDeck scryDeck){
+    public void setScryDeck(ArrayList<Card> scryDeck){
         this.scryDeck = Optional.ofNullable(scryDeck);
     }
 
-    public Optional<PreparationDeck> getScryDeck(){
+    public Optional<ArrayList<Card>> getScryDeck(){
         return scryDeck;
     }
 
@@ -182,7 +182,7 @@ public class Player {
 
     public void weldComponent(int row, int col) throws InvalidSpaceExc, EmptyHandsExc{
             if (currentPick == null) {
-                throw new EmptyHandsExc();
+                throw new EmptyHandsExc("EmptyHands");
             }
             ship.weldComponent(currentPick, row, col);
             currentPick = null;
@@ -267,7 +267,7 @@ public class Player {
     }
 
     //TODO: dato che ho tolto l'attributo statico numOfPlayers, dovrò sfruttare qualcos'altro (forse posso aggiungere un attributo Game da cui sfrutto il size degli active_players?)
-    public boolean isLapped(){
+    public boolean isLapped(int numOfPlayers){
         return position > numOfPlayers;
     }
 
