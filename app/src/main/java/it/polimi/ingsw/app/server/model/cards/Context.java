@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.components.*;
+import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.model.game.*;
 
