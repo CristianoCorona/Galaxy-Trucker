@@ -36,61 +36,6 @@ public class FlightBoardTest {
     public void setUp() {
         flightboard = new FlightBoard(tracksize, startingPosition);
     }
-
-    /*@BeforeAll
-    public static void setUpDecks(){
-        File jsonfile = new File("src/it/polimi/ingsw/app/resources/it-polimi.ingsw.app.json.Card.json");
-        ObjectMapper mapper = new ObjectMapper();
-        ArrayList<Card> lvl1 = new ArrayList<>();
-        ArrayList<Card> lvl2 = new ArrayList<>();
-
-        try {
-            JsonNode aux = mapper.readTree(jsonfile);
-
-            if (aux.isArray()){
-                for (JsonNode node : aux){
-                    JsonNode levelNode = node.get("level");
-                    int level = levelNode.asInt();
-                    Card card = mapper.treeToValue(node, Card.class);
-                    if (level == 1)
-                        lvl1.add(card);
-                    else if (level == 2)
-                        lvl2.add(card);
-                }
-            }
-        }
-        catch (IOException e) {
-            throw new RuntimeException("Error deserializing json file", e);
-        }
-
-        Collections.shuffle(lvl1);
-        Collections.shuffle(lvl2);
-
-        ArrayList<Card> scrydeck = new ArrayList<>();
-        for (int index = 0; index < 3; index++) {
-            scrydeck.add(lvl1.get(0));
-            lvl1.remove(0);
-
-            scrydeck.add(lvl2.get(0));
-            lvl2.remove(0);
-            scrydeck.add(lvl2.get(0));
-            lvl2.remove(0);
-
-            flightboard.setScryDeck(scrydeck, index);
-        }
-
-        ArrayDeque<Card> playdeck = new ArrayDeque<>();
-        playdeck.add(lvl1.get(0));
-        lvl1.remove(0);
-
-        playdeck.add(lvl2.get(0));
-        lvl2.remove(0);
-        playdeck.add(lvl2.get(0));
-        lvl2.remove(0);
-
-        flightboard.setPlayDeck(playdeck);
-    }*/
-
     @Test
     public void testShouldPlaceRocket(){
         Player player1 = new Player(PlayerColor.BLUE,"Hamasss",constraints);
