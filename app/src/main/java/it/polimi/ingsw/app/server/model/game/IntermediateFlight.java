@@ -139,13 +139,8 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void componentToSideBoard(PlayerColor color) throws HandEmptyExc ,NoMoreSpaceExc, WrongItemExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
-        Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
+       checkInputPlayer(color);
+       Player target = starting_player.get(color);
 
         try {
             target.toSideBoard(target.getCurrentPick());
@@ -163,13 +158,8 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
-        Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
+       checkInputPlayer(color);
+       Player target = starting_player.get(color);
 
         try {
             target.fromSideboard(index);
@@ -187,13 +177,8 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
-       if (!starting_player.containsKey(color))
-           throw new IllegalArgumentException("This color is not in the game");
-
+       checkInputPlayer(color);
        Player target = starting_player.get(color);
-
-       if(!active_players.contains(target))
-           throw new IllegalArgumentException("This player is not active");
 
        if(target.getFullHand())
            throw new HandFullExc();
@@ -217,13 +202,8 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc {
-       if (!starting_player.containsKey(color))
-           throw new IllegalArgumentException("This color is not in the game");
-
+       checkInputPlayer(color);
        Player target = starting_player.get(color);
-
-       if(!active_players.contains(target))
-           throw new IllegalArgumentException("This player is not active");
 
        if(!target.getFullHand())
            throw new HandEmptyExc();

@@ -19,7 +19,7 @@ public abstract class Game{
     protected String type;
     protected State curr_state;
     private State prev_state;
-    private Context context;
+    private final Context context;
     protected HourGlass hourglass;
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
@@ -37,18 +37,28 @@ public abstract class Game{
     }
 
     /***COMMON***/
+    protected void checkInputPlayer(PlayerColor color){ //auxiliary method for useful check in a lot of methods
+        if (!starting_player.containsKey(color))
+            throw new IllegalArgumentException("This color is not in the game");
+
+        Player target = starting_player.get(color);
+
+        if(!active_players.contains(target))
+            throw new IllegalArgumentException("This player is not active");
+    }
+
     public void setState(State next_state){
         this.curr_state = next_state;
     }
 
     public void updatePreviousState(){
         if(curr_state != prev_state)
-        prev_state = curr_state;
+            prev_state = curr_state;
     }
 
     public void removeActivePlayer(String nickname){
         for(Player player : active_players){
-            if(player.getNickname() == nickname)
+            if(player.getNickname().equals(nickname))
                 active_players.remove(player);
             else
                 throw new IllegalArgumentException("This player is already inactive or is not present");
@@ -58,14 +68,14 @@ public abstract class Game{
     public void restoreActivePlayer(String nickname){
         boolean ispresent = false;
         for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
-            if(entry.getValue().getNickname() == nickname)
+            if(entry.getValue().getNickname().equals(nickname))
                 ispresent = true;
         }
-        if (ispresent == false)
+        if (!ispresent)
             throw new IllegalArgumentException("This player is not in the Game");
 
         for(Player player : active_players){
-            if(player.getNickname() == nickname)
+            if(player.getNickname().equals(nickname))
                 throw new IllegalArgumentException("This player is already active");
             else
                 active_players.add(player);
@@ -77,13 +87,8 @@ public abstract class Game{
     }
 
     public void handleLoss(PlayerColor color){
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         // 1. Remove rocket from flightboard
         int board_position = target.getRocket().getPosition();
@@ -105,13 +110,8 @@ public abstract class Game{
     }
 
     public void destroyComponent(PlayerColor color, int row, int col) throws EmptyExc, InvalidSpaceExc, AlreadyFinishedExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         // 1. Destroy component if possible
         if(!(curr_state == State.VALIDATION && target.isValidShip() == true)){
@@ -161,13 +161,8 @@ public abstract class Game{
     public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc{
         if (secret_components.isEmpty())
             throw new EmptyExc();
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         Component picked = secret_components.pop();
         try {
@@ -184,13 +179,8 @@ public abstract class Game{
     public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, AlreadyFinishedExc{
         if (seen_components.isEmpty())
             throw new EmptyExc();
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         Component picked = seen_components.get(index);
         try {
@@ -205,13 +195,8 @@ public abstract class Game{
     }
 
     public void weldComponent(PlayerColor color, int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
         
         try{
             target.weldComponent(row, col);
@@ -230,13 +215,8 @@ public abstract class Game{
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discartComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
-         if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
@@ -249,13 +229,8 @@ public abstract class Game{
     }
 
     public void rightRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
-         if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
@@ -264,13 +239,8 @@ public abstract class Game{
         target.getCurrentPick().rightRotate();
     }
     public void leftRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
-         if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         if(!target.getFullHand())
             throw new HandEmptyExc();
@@ -284,13 +254,8 @@ public abstract class Game{
     public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
     public void flipHourGlass(PlayerColor color){
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
         
         int remaining_flip = hourglass.getRemainingFlips();
         if(remaining_flip == 1 && !target.isShipReady())
@@ -303,13 +268,8 @@ public abstract class Game{
     }
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         if(target.getFullHand())
             throw new HandFullExc();
@@ -335,13 +295,8 @@ public abstract class Game{
         
     /**VALIDATION**/
     public void checkLegal(PlayerColor color){
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         target.checkShip();
 
@@ -356,13 +311,8 @@ public abstract class Game{
     public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, OutOfBoundsExc, AlreadyFinishedExc{
         if (curr_state != State.PREPARING_FLIGHT)
             throw new InvalidStateExc();
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         try{
             target.addCrewmate(row, col, type);
@@ -384,13 +334,8 @@ public abstract class Game{
     public void finishPreparing(PlayerColor color) throws InvalidStateExc, AlreadyFinishedExc, CannotAdvanceExc{
         if (curr_state != State.PREPARING_FLIGHT)
             throw new InvalidStateExc();
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         // check if already ready
         if(target.isShipReady())
@@ -407,14 +352,9 @@ public abstract class Game{
 
 
     /**FLIGHT**/
-    public void drawCard(PlayerColor color) throws InvalidStateExc{ 
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
-
+    public void drawCard(PlayerColor color) throws InvalidStateExc{
+        checkInputPlayer(color);
         Player target = starting_player.get(color);
-
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
 
         if(curr_state != State.FLIGHT)
             throw new InvalidStateExc();
