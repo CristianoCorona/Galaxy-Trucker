@@ -189,14 +189,11 @@ public class Player {
     public void weldComponent(int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
         if (!handFull)
             throw new HandEmptyExc();
-        if (currentPick == null) {
-        }
-        try {
-            ship.weldComponent(currentPick, row, col);
-        } 
-        catch (InvalidSpaceExc e) {
-            throw e;
-        }
+        if (currentPick == null)
+            throw new WrongItemExc(); //player is looking at a scryDeck
+
+        ship.weldComponent(currentPick, row, col);
+
         currentPick = null;
         handFull = false;
     }
@@ -206,12 +203,9 @@ public class Player {
             throw new HandEmptyExc();
         if (currentPick == null)
             throw new WrongItemExc();
-        try {
-            ship.componentToSideboard(currentPick);
-        } 
-        catch (NoMoreSpaceExc e) {
-            throw e;
-        }
+
+        ship.componentToSideboard(currentPick);
+
         currentPick = null;
     }
 
@@ -220,21 +214,14 @@ public class Player {
             throw new HandFullExc();
         if (isShipReady())
             throw new AlreadyFinishedExc();
-        try {
-            currentPick = ship.componentFromSideboard(index);
-        } 
-        catch (EmptyExc e) {
-            throw e;
-        }
+
+        currentPick = ship.componentFromSideboard(index);
+
     }
 
     public void destroyComponent(int row, int col) throws InvalidSpaceExc{
-        try {
-            ship.destroyComponent(row, col);
-        } catch (InvalidSpaceExc e) {
-            throw e;
-        }
-            destroyedComponents++;
+        ship.destroyComponent(row, col);
+        destroyedComponents++;
     }
 
     public Optional<Component> getComponent(int row, int col) throws OutOfBoundsExc{
@@ -242,20 +229,32 @@ public class Player {
     }
 
     public int sellGoods(){
-        HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         int credits = 0;
 
-        ArrayList<Component> cargoHolds = componentsMap.get("CargoHold");
-        for(Component c : cargoHolds){
-            credits += c.getPrimaryInfo();
-        }
-
-        ArrayList<Component> specialCargoHolds = componentsMap.get("SpecialCargoHold");
-        for(Component c : specialCargoHolds){
-            credits += c.getPrimaryInfo();
-        }
-
+        credits+=sellGoods("CargoHold");
+        credits+=sellGoods("SpecialCargoHold");
         return credits;
+    }
+    //Auxiliar method
+    private int sellGoods(String cargoHoldType){
+        int credits = 0;
+        HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
+        ArrayList<Component> cargoHolds = componentsMap.get(cargoHoldType);
+        for(Component c : cargoHolds) {
+            credits += c.getPrimaryInfo();
+            //actual cleaning of cargoHold
+            ArrayList<Optional<GoodsType>> cargoArray = c.getCargoArray();
+            for (int i = 0; i < cargoArray.size(); i++) {
+                if (cargoArray.get(i).isPresent()) {
+                    try {
+                        c.removeUnit(i);
+                    } catch (NoMoreToRemoveExc e) {
+                        //trying to remove something not present; not a fatal error
+                    }
+                }
+            }
+        }
+            return credits;
     }
 
     public boolean getChoiceNeeded() {
