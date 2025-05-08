@@ -142,18 +142,8 @@ public class IntermediateFlight extends Game {
        checkInputPlayer(color);
        Player target = starting_player.get(color);
 
-        try {
-            target.toSideBoard(target.getCurrentPick());
-        } 
-        catch(HandEmptyExc e){
-            throw e;
-        }
-        catch(NoMoreSpaceExc e){
-            throw e;
-        }
-        catch (WrongItemExc e) {
-            throw e;
-        }
+       target.toSideBoard(target.getCurrentPick());
+
    }
 
    @Override
@@ -161,18 +151,8 @@ public class IntermediateFlight extends Game {
        checkInputPlayer(color);
        Player target = starting_player.get(color);
 
-        try {
-            target.fromSideboard(index);
-        } 
-        catch(HandFullExc e){
-            throw e;
-        }
-        catch(InvalidSpaceExc e){
-            throw e;
-        }
-        catch(AlreadyFinishedExc e){
-            throw e;
-        }
+        target.fromSideboard(index);
+
    }
 
    @Override
@@ -185,25 +165,19 @@ public class IntermediateFlight extends Game {
        if(target.isShipReady())
            throw new AlreadyFinishedExc();
 
-       try {
-           ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
-           flightboard.setScryDeck(null, index);
-           target.setScryDeck(scry_deck);
-           target.setDeckIndex(index);
-       } 
-       catch (DeckAlreadyTakenExc e) {
-           throw e;
-       }
-       catch (IllegalArgumentException e){
-           throw e;
-       }
+       ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
+       flightboard.setScryDeck(null, index);
+       target.setScryDeck(scry_deck);
+       target.setDeckIndex(index);
 
    }
 
    @Override
-   public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc {
+   public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc, IllegalStateException {
        checkInputPlayer(color);
        Player target = starting_player.get(color);
+       if(!active_players.contains(target))
+           throw new IllegalStateException("This player is not active");
 
        if(!target.getFullHand())
            throw new HandEmptyExc();
@@ -229,8 +203,8 @@ public class IntermediateFlight extends Game {
        flightboard.setScryDeck(null, 2);
 
        Collections.shuffle(aux);
-       Deque<Card> playdeck = new ArrayDeque<>(aux);
-       flightboard.setPlayDeck(playdeck);
+       Deque<Card> playDeck = new ArrayDeque<>(aux);
+       flightboard.setPlayDeck(playDeck);
    }
 
    @Override

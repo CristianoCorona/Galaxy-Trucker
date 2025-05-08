@@ -95,9 +95,10 @@ public abstract class Game{
         flightboard.removeFromBoard(board_position);
         // 2. Set player position to -1 (so that i know not to consider this player in other cases)
         // remember to fix other players positions too!->handled by removeFromBoard
-        orderActivePlayer(); //todo: shall we remove target from the active players?
+        active_players.remove(target); //todo: we chose to remove target from the active players
+        orderActivePlayer();
         // 3. Sell goods at half price
-        int value = target.sellGoods() / 2; //todo: change sellGoods (returns the int of credits obtained by selling (therefore removing) goods from it's cargos
+        int value = target.sellGoods() / 2;
         target.addCredits(value);
         // 4. Pay penalty for lost pieces + set penalty to zero
         target.payPenalty();        
@@ -182,7 +183,7 @@ public abstract class Game{
     public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
-    public void discartComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+    public void discardComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -350,7 +351,7 @@ public abstract class Game{
     public void orderByCredits(){
         if(curr_state != State.ENDGAME)
             throw new InvalidStateExc();
-        active_players.sort(Comparator.comparingInt(Player::countExposedConnectors)); //todo:??? Player::credits
+        active_players.sort(Comparator.comparingInt(Player::getCredits));
     }
 
     //getter

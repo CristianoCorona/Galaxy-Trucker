@@ -27,6 +27,7 @@ public class FirstFlight extends Game {
     private final int hourglass_flips = 1;
     private final int tracksize = 24;
     private final int[] starting_positions = {0, 1, 3, 6};
+
     public FirstFlight(){
         super();
         this.type = "FirstFlight";
@@ -48,7 +49,7 @@ public class FirstFlight extends Game {
            {false, true, true, true, true, true, false},
            {false, true, true, false, true, true, false}
        };
-       Player player = new Player(color,nickname, constraints);
+       Player player = new Player(color, nickname, constraints);
        active_players.add(player);
        starting_player.put(color, player);
    }
@@ -175,4 +176,14 @@ public class FirstFlight extends Game {
        if(winner != null)
            winner.addCredits(2);
    }
+
+   //alien cannot be placed in this game
+   @Override
+   public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc {
+        if(type!=0){ //assuming 0 is human
+            throw new InvalidStateExc("You cannot add an alien in a FirstFlight");
+        }
+        else
+            super.addCrewmate(color,row,col,type);
+    }
 }
