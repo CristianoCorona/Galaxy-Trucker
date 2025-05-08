@@ -227,7 +227,7 @@ public abstract class Game{
         }
     }
     public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
-    public abstract void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc;
+    public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discartComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
          if (!starting_player.containsKey(color))
@@ -353,7 +353,7 @@ public abstract class Game{
     /**PREPARING_FLIGHT**/
     public abstract void shufflePlayDeck() throws InvalidStateExc;
 
-    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc{
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, OutOfBoundsExc, AlreadyFinishedExc{
         if (curr_state != State.PREPARING_FLIGHT)
             throw new InvalidStateExc();
         if (!starting_player.containsKey(color))
@@ -373,7 +373,7 @@ public abstract class Game{
         catch(InvalidComponentExc e){
             throw e;
         }
-        catch(InvalidSpaceExc e){
+        catch(OutOfBoundsExc e){
             throw e;
         }
         catch(IllegalArgumentException e){ //invalid type

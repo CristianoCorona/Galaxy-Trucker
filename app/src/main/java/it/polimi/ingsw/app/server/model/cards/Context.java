@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
+import it.polimi.ingsw.app.server.model.game.Game;
 
 import java.util.ArrayList;
 import java.util.Arrays;
