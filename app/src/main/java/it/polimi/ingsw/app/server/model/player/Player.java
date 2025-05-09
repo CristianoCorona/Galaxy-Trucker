@@ -353,13 +353,9 @@ public class Player {
             throw new AlreadyFinishedExc();
 
         Optional<Component> emptyCabin;
-        try {
-            emptyCabin = ship.getFromGrid(row, col);
-        } 
-        catch (OutOfBoundsExc e) {
-            throw e;
-        }
-        if (emptyCabin.isEmpty() || emptyCabin.get().getComponentCode() != "Cabin") 
+        emptyCabin = ship.getFromGrid(row, col);
+
+        if (emptyCabin.isEmpty() || !emptyCabin.get().getComponentCode().equals("Cabin"))
             throw new InvalidComponentExc("Component is empty or not a cabin");
         emptyCabin.get().setPrimaryInfo(type);
     }
@@ -376,5 +372,16 @@ public class Player {
 
     public void emptyShip(){ // deallocate the ship, leave to GC the trash eater, destroyer of worlds <^___^>
         ship = null;
+    }
+
+    public void useBattery(int rowBatteryComponent, int colBatteryComponent) throws OutOfBoundsExc,InvalidComponentExc,NoMoreToRemoveExc{
+        Optional<Component> batteryComponent;
+        batteryComponent = ship.getFromGrid(rowBatteryComponent, colBatteryComponent);
+        if (batteryComponent.isEmpty() || !batteryComponent.get().getComponentCode().equals("BatteryComponent"))
+            throw new InvalidComponentExc("Component is empty or not a BatteryComponent");
+        if(batteryComponent.get().getPrimaryInfo()==0)
+            throw new NoMoreToRemoveExc();
+        else
+            batteryComponent.get().removeUnit(1);
     }
 }
