@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.Random;
 import java.util.Optional;
 
+//TODO: metodi addCrewmate(), isValidShip(), isShipReady(), improveCriterion(), private hasAlien(), removeFromComponent()
+//TODO: ho rimosso attributi superflui (improvedCannonPower)
+
 public class Player {
 
     private final Rocket rocket;
@@ -25,12 +28,9 @@ public class Player {
     private int deck_index;
     private boolean handFull;
     private boolean choiceNeeded;
-    private int basicCannonPower;
-    private int basicEnginePower;
+    private int cannonPower;
+    private int enginePower;
     private int crewmatesNumber;
-
-    private int improvedCannonPower;
-    private int improvedEnginePower;
 
     public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
@@ -96,6 +96,15 @@ public class Player {
     }
 
     public boolean isShipReady() {
+        ArrayList<Component> cabins = ship.getComponents_map().getOrDefault("Cabin", new ArrayList<>());
+        boolean shipReadyOrSafe = true;
+
+        for (Component c : cabins) {
+            if (c.getPrimaryInfo() == 0) {
+                shipReadyOrSafe = false;
+                break;
+            }
+        }
         return shipReadyOrSafe;
     }
 
@@ -106,7 +115,9 @@ public class Player {
         validShip = hasValidConnections && hasNoIslands;
     }
 
+
     public boolean isValidShip(){
+        checkShip();
         return validShip;
     }
 
@@ -140,7 +151,6 @@ public class Player {
         return (random.nextInt(6) + 1) + (random.nextInt(6) + 1);
     }
 
-
     public int computeCriterion(CriterionType criterion) {
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         ArrayList<Component> components = componentsMap.getOrDefault(criterion.getComponentKey(), new ArrayList<>());
@@ -157,10 +167,10 @@ public class Player {
 
         switch (criterion) {
             case CANNON_POWER:
-                this.basicCannonPower = total;
+                this.cannonPower = total;
                 break;
             case ENGINE_POWER:
-                this.basicEnginePower = total;
+                this.enginePower = total;
                 break;
             case CREW_NUMBER:
                 this.crewmatesNumber = total;
@@ -168,17 +178,17 @@ public class Player {
         }
 
         // Power added by aliens
-        if (this.basicCannonPower > 0 || this.basicEnginePower > 0) {
+        if (this.cannonPower > 0 || this.enginePower > 0) {
             ArrayList<Component> cabins = componentsMap.getOrDefault("Cabin", new ArrayList<>());
             for (Component c : cabins) {
                 Cabin cabin = (Cabin) c;
                 Type type = cabin.getType();
 
                 if (type == Type.ORANGE_ALIEN) {
-                    this.basicEnginePower += 2;
+                    this.enginePower += 2;
                 }
                 else if (type == Type.PURPLE_ALIEN) {
-                    this.basicCannonPower += 20;
+                    this.cannonPower += 20;
                 }
             }
         }
@@ -265,12 +275,12 @@ public class Player {
         return position;
     }
 
-    public int getBasicCannonPower() {
-        return basicCannonPower;
+    public int getCannonPower() {
+        return cannonPower;
     }
 
-    public int getBasicEnginePower() {
-        return basicEnginePower;
+    public int getEnginePower() {
+        return enginePower;
     }
 
     public int getCrewmatesNumber() {
@@ -288,24 +298,15 @@ public class Player {
 
         if (numBatteries != 0){
             batteryComponent.get().removeUnit(1);
-            if(activatedComponent.get().getComponentCode() == "DoubleCannon"){
-                improvedCannonPower = basicCannonPower + activatedComponent.get().getPrimaryInfo();
+            if(activatedComponent.get().getComponentCode().equals("DoubleCannon")){
+                cannonPower += activatedComponent.get().getPrimaryInfo();
             }
-            else if (activatedComponent.get().getComponentCode() == "DoubleEngine") {
-                improvedEnginePower = basicEnginePower + activatedComponent.get().getPrimaryInfo();
+            else if (activatedComponent.get().getComponentCode().equals("DoubleEngine")){
+                enginePower += activatedComponent.get().getPrimaryInfo();
             }
         }
     }
 
-    public int getImprovedCannonPower() {
-        return improvedCannonPower;
-    }
-
-    public int getImprovedEnginePower() {
-        return improvedEnginePower;
-    }
-
-    //TODO: dato che ho tolto l'attributo statico numOfPlayers, dovrò sfruttare qualcos'altro (forse posso aggiungere un attributo Game da cui sfrutto il size degli active_players?)
     public boolean isLapped(int numOfPlayers){
         return position > numOfPlayers;
     }
@@ -346,9 +347,17 @@ public class Player {
         this.position = position;
     }
 
-    public void addCrewmate(int row, int col, int type) throws OutOfBoundsExc, InvalidComponentExc, AlreadyFinishedExc, IllegalArgumentException{
+    public void addCrewmate(int row, int col, int type) throws NoMoreSpaceExc, OutOfBoundsExc, InvalidComponentExc, AlreadyFinishedExc, IllegalArgumentException{
+
         if (type > 2 || type < 0)
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Invalid crewmate type");
+
+        if (row == 2 && col == 3) {
+            if (Type.values()[type] != Type.HUMAN) {
+                throw new InvalidComponentExc("Starting cabin (2,3) can only contain humans!");
+            }
+        }
+
         if (isShipReady())
             throw new AlreadyFinishedExc();
 
@@ -357,7 +366,50 @@ public class Player {
 
         if (emptyCabin.isEmpty() || !emptyCabin.get().getComponentCode().equals("Cabin"))
             throw new InvalidComponentExc("Component is empty or not a cabin");
-        emptyCabin.get().setPrimaryInfo(type);
+        if(emptyCabin.get().getPrimaryInfo() > 0)
+            throw new NoMoreSpaceExc();
+
+        Type crewmateType = Type.values()[type];
+        if(crewmateType == Type.HUMAN){
+            emptyCabin.get().setPrimaryInfo(type);
+        } else {
+            if((crewmateType == Type.PURPLE_ALIEN && hasAlien(Type.PURPLE_ALIEN)) ||
+                    (crewmateType == Type.ORANGE_ALIEN && hasAlien(Type.ORANGE_ALIEN))) {
+                throw new AlienLimitReachedExc();  //each ship can contain max 1 alien per color
+            }
+
+            //if crewmate type is alien, this searches for adjacent compatible LifeSupportSystem
+            boolean foundSupport = false;
+
+            for (Orientation orientation : Orientation.values()) {
+                Optional<Component> neighbour = emptyCabin.get().getNeighbor(ship, orientation);
+
+                if (neighbour.isPresent() && neighbour.get().getComponentCode().equals("LifeSupportSystem")) {
+                    LifeSupportSystem support = (LifeSupportSystem) neighbour.get();
+
+                    if(support.getType() == crewmateType){
+                        foundSupport = true;
+                        break;
+                    }
+                }
+            }
+            if(!foundSupport) {
+                throw new InvalidComponentExc("You dont have a compatible adjacent life support system to keep aliens");
+            }
+            emptyCabin.get().setPrimaryInfo(type);
+        }
+    }
+
+    //Auxiliar method: searches if there is already a specific color alien (each ship can only contain 1 type of alien)
+    private boolean hasAlien(Type targetType) {
+        ArrayList<Component> cabins = ship.getComponents_map().getOrDefault("Cabin", new ArrayList<>());
+
+        for(Component c : cabins) {
+            if(c.getType() == targetType) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void emptySideBoard(){
@@ -374,14 +426,17 @@ public class Player {
         ship = null;
     }
 
-    public void useBattery(int rowBatteryComponent, int colBatteryComponent) throws OutOfBoundsExc,InvalidComponentExc,NoMoreToRemoveExc{
-        Optional<Component> batteryComponent;
-        batteryComponent = ship.getFromGrid(rowBatteryComponent, colBatteryComponent);
-        if (batteryComponent.isEmpty() || !batteryComponent.get().getComponentCode().equals("BatteryComponent"))
-            throw new InvalidComponentExc("Component is empty or not a BatteryComponent");
-        if(batteryComponent.get().getPrimaryInfo()==0)
+    public void removeFromComponent(int row, int col, int toRemove) throws NoMoreToRemoveExc {
+        Optional<Component> component = ship.getFromGrid(row, col);
+        if(component.isEmpty())
+            throw new EmptyExc();
+        if(component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove)
             throw new NoMoreToRemoveExc();
-        else
-            batteryComponent.get().removeUnit(1);
+
+        component.get().removeUnit(toRemove);
+
+        if(component.get().getComponentCode().equals("Cabin"))
+            computeCriterion(CriterionType.CREW_NUMBER); //updates crewmatesNumber
     }
+
 }
