@@ -29,6 +29,7 @@ public class Player {
     private int enginePower;
     private int crewmatesNumber;
 
+
     public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
         this.playerColor = color;
@@ -285,6 +286,7 @@ public class Player {
     }
 
     public int getCrewmatesNumber() {
+        computeCriterion(CriterionType.CREW_NUMBER);
         return crewmatesNumber;
     }
 
