@@ -9,9 +9,6 @@ import java.util.HashMap;
 import java.util.Random;
 import java.util.Optional;
 
-//TODO: metodi addCrewmate(), isValidShip(), isShipReady(), improveCriterion(), private hasAlien(), removeFromComponent()
-//TODO: ho rimosso attributi superflui (improvedCannonPower)
-
 public class Player {
 
     private final Rocket rocket;
@@ -125,7 +122,6 @@ public class Player {
         this.choiceNeeded = choiceNeeded;
     }
 
-
     public void addToComponent(int type, int row, int col) throws EmptyExc, OutOfBoundsExc, InvalidComponentExc, ArrayIndexOutOfBoundsException, NoMoreSpaceExc {
         Optional<Component> componentOptional = ship.getFromGrid(row, col);
         if (componentOptional.isEmpty()) {
@@ -141,6 +137,11 @@ public class Player {
         if (!componentCode.equals("CargoHold") && !componentCode.equals("SpecialCargoHold")) {
             throw new InvalidComponentExc("This component can't hold goods (" + row + ", " + col + ")");
         }
+        if(GoodsType.values()[type] == GoodsType.RED && !componentCode.equals("SpecialCargoHold"))
+            throw new InvalidComponentExc("This cargo hold can't hold red goods");
+        if(component.getCargoArray().stream().allMatch(Optional::isPresent)) //if every optional contains a value, then the cargo is already full
+            throw new NoMoreSpaceExc();
+
 
         component.setPrimaryInfo(type);
 
@@ -314,7 +315,6 @@ public class Player {
     public int getDestroyedComponents() {
         return destroyedComponents;
     }
-
 
     public String getNickname() {
         return nickname;
