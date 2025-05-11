@@ -1,7 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
-import it.polimi.ingsw.app.server.model.*;
+
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.*;

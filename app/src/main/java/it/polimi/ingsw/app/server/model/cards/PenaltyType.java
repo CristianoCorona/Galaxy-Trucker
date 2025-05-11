@@ -1,13 +1,11 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Optional;
 
 public enum PenaltyType {
     FLIGHT_DAYS{

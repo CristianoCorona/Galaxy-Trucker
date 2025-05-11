@@ -66,7 +66,7 @@ public class ComponentTest{
                     ship.weldComponent(comp, 4, 6);
                     break;
             }
-            assertThrows(OutOfBoundsExc.class, ()-> comp.getNeighbor(ship, toget));
+            assertEquals(Optional.empty(),comp.getNeighbor(ship, toget));
         }
 
         @ParameterizedTest
@@ -169,21 +169,21 @@ public class ComponentTest{
         void setUp(){
             comp = new StructuralModule(smooth, smooth, one, one);
             comp.rightRotate();
-            ship.weldComponent(comp, 0, 0);
+            ship.weldComponent(comp, 3, 4);
         }
 
         @ParameterizedTest
         @EnumSource(value = it.polimi.ingsw.app.server.model.components.Orientation.class, names = {"NORTH", "EAST"})
-        void testShouldReturnFalseWithSmoothSides(Orientation orientation){
+        void testShouldReturnTrueWithSmoothSides(Orientation orientation){
             boolean result = comp.isSmoothSide(orientation);
-            assertEquals(false, result);
+            assertEquals(true, result);
         }
         
         @ParameterizedTest
         @EnumSource(value = it.polimi.ingsw.app.server.model.components.Orientation.class, names = {"SOUTH", "WEST"})
-        void testShouldReturnTrueWithoutSmoothSide(Orientation orientation){
+        void testShouldReturnFalseWithoutSmoothSide(Orientation orientation){
             boolean result = comp.isSmoothSide(orientation);
-            assertEquals(true, result);
+            assertEquals(false, result);
         }
     }
 }

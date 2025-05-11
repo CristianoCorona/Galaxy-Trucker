@@ -43,7 +43,7 @@ public class IntermediateFlight extends Game {
            {true, true, true, true, true, true, true},
            {true, true, true, false, true, true, true}
        };
-       Player player = new Player(nickname, color, constraints);
+       Player player = new Player(color, nickname, constraints);
        active_players.add(player);
        starting_player.put(color, player);
    }

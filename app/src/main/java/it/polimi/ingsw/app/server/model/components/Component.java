@@ -57,29 +57,30 @@ public abstract class Component{
         this.col = col;
     }
 
-    public Optional<Component> getNeighbor(Ship ship, Orientation orientation) throws OutOfBoundsExc{
+    public Optional<Component> getNeighbor(Ship ship, Orientation orientation){
         switch (orientation){
             case Orientation.NORTH:
                 if (row > 0)
                     return ship.getFromGrid(row-1, col);
                 else
-                    throw new OutOfBoundsExc();
+                    break;
             case Orientation.WEST:
                 if (col > 0)
                     return ship.getFromGrid(row, col-1);
                 else
-                    throw new OutOfBoundsExc();
+                    break;
             case Orientation.SOUTH:
                 if (row < ship.getGridColLength()-1)
                     return ship.getFromGrid(row+1, col);
                 else
-                    throw new OutOfBoundsExc();
-            default:
+                    break;
+            default: //case EAST
                 if (col < ship.getGridRowLength()-1)
                     return ship.getFromGrid(row, col+1);
                 else
-                    throw new OutOfBoundsExc();
+                    break;
         }
+        return Optional.empty(); //if you are asking for an out of the grid neighbor you get an empty optional
     }
                                                             
     public boolean checkLegal(Ship ship) {

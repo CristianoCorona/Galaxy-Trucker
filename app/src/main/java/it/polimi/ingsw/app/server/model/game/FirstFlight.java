@@ -18,6 +18,7 @@ import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
 import java.io.IOException;
+import java.util.Deque;
 
 public class FirstFlight extends Game{
     private final int hourglass_flips = 1;
@@ -44,7 +45,7 @@ public class FirstFlight extends Game{
            {false, true, true, true, true, true, false},
            {false, true, true, false, true, true, false}
        };
-       Player player = new Player(nickname, color, constraints);
+       Player player = new Player(color,nickname, constraints);
        active_players.add(player);
        starting_player.put(color, player);
    }

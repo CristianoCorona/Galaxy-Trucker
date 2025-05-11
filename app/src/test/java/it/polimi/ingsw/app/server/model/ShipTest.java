@@ -203,7 +203,7 @@ public class ShipTest {
 
     @Test
     public void testShipShouldNotDestroyComponent(){
-        assertThrows(EmptyExc.class,()->ship.destroyComponent(starting_row+1,starting_col));
+        assertThrows(InvalidSpaceExc.class,()->ship.destroyComponent(starting_row+1,starting_col));
         assertThrows(OutOfBoundsExc.class,()->ship.destroyComponent(-1,1));
     }
 
