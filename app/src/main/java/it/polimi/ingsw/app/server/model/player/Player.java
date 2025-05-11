@@ -29,7 +29,6 @@ public class Player {
     private int enginePower=0;
     private int crewmatesNumber=0;
 
-
     public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
         this.playerColor = color;
@@ -167,32 +166,36 @@ public class Player {
             }
         }
 
+        ArrayList<Component> cabins = componentsMap.getOrDefault("Cabin", new ArrayList<>());
+        int alienBonus = 0;
+
+        // Power added by aliens
+        if (total > 0) {
+            for (Component c : cabins) {
+                Type type = c.getType();
+
+                if (type == Type.ORANGE_ALIEN && criterion == CriterionType.ENGINE_POWER) {
+                    alienBonus += 2;
+                }
+                else if (type == Type.PURPLE_ALIEN && criterion == CriterionType.CANNON_POWER) {
+                    alienBonus += 20;
+                }
+            }
+        }
+
         switch (criterion) {
             case CANNON_POWER:
-                this.cannonPower = total;
+                this.cannonPower = total + alienBonus;
+                total = this.cannonPower; //the updated return value for computeCriterion()
                 break;
             case ENGINE_POWER:
-                this.enginePower = total;
+                this.enginePower = total + alienBonus;
+                total = this.enginePower;
                 break;
             case CREW_NUMBER:
                 this.crewmatesNumber = total;
                 break;
-        }
 
-        // Power added by aliens
-        if (this.cannonPower > 0 || this.enginePower > 0) {
-            ArrayList<Component> cabins = componentsMap.getOrDefault("Cabin", new ArrayList<>());
-            for (Component c : cabins) {
-                Cabin cabin = (Cabin) c;
-                Type type = cabin.getType();
-
-                if (type == Type.ORANGE_ALIEN) {
-                    this.enginePower += 2;
-                }
-                else if (type == Type.PURPLE_ALIEN) {
-                    this.cannonPower += 20;
-                }
-            }
         }
 
         return total;
@@ -286,7 +289,6 @@ public class Player {
     }
 
     public int getCrewmatesNumber() {
-        computeCriterion(CriterionType.CREW_NUMBER);
         return crewmatesNumber;
     }
 
@@ -435,7 +437,7 @@ public class Player {
         if(component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove)
             throw new NoMoreToRemoveExc();
 
-        component.get().removeUnit(toRemove);
+        component.get().removeUnit(toRemove); //int toRemove is the index of the removed cargo in case the component is a CargoHold
 
         if(component.get().getComponentCode().equals("Cabin"))
             computeCriterion(CriterionType.CREW_NUMBER); //updates crewmatesNumber
