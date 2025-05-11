@@ -13,6 +13,8 @@ public class Ship {
     private final boolean[][] constraints; //this grid filters the valid boxes and depends on the game concrete instance
     private final HashMap<String,ArrayList<Component>> components_map;
     private final ArrayList<Optional<Component>> sideboard;
+    private final int firstRowIndex=5; //cardboard coordinates don't start from 0
+    private final int firstColIndex=4;
 
     public Ship(boolean[][] constraints) {
         //initializing empty grid; size is as big as the biggest grid in the game
@@ -44,6 +46,9 @@ public class Ship {
             System.out.println(e.getMessage());
         }
     }
+
+    public int getFirstRowIndex() {return  firstRowIndex;}
+    public int getFirstColIndex() {return  firstColIndex;}
 
     public boolean outOfBounds(int row, int col) {
         return(row<0||row>=grid.size()||col<0||col>=grid.getFirst().size());
@@ -175,7 +180,6 @@ public class Ship {
         }
         return count;
     }
-
     public HashMap<String, ArrayList<Component>> getComponents_map() {
         return new HashMap<>(components_map);
     }
