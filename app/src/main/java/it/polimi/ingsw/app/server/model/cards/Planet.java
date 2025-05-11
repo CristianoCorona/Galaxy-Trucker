@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.model.components.GoodsType;
+import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Planet {
-    private PlayerColor player; //todo
+    private Player player; //todo
     final private List<GoodsType> goods; //todo
 
     @JsonCreator
@@ -20,11 +21,11 @@ public class Planet {
         this.goods = goods;
     }
 
-    public Optional<PlayerColor> getPlayer() {
+    public Optional<Player> getPlayer() {
         return Optional.of(player);
     }
 
-    public void setPlayer(PlayerColor player) throws InvalidSpaceExc {
+    public void setPlayer(Player player) throws InvalidSpaceExc {
         if(this.player != null){
             throw new InvalidSpaceExc();
         }

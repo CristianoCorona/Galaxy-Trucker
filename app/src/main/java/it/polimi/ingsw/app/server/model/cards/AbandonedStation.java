@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.Player;
 
@@ -50,14 +50,14 @@ public class AbandonedStation extends Card {
 
     @Override //todo: you should remove goods from the rewards when you take them on your Ship
     public void handleGoodsChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
     }
 
     @Override
     public void setUp() {
         try {
             List<Player> involvedPlayers = new ArrayList<>();
-            currPlayer = game.getActivePlayers().get(count);
+            currPlayer = game.getActive_players().get(count);
             involvedPlayers.add(currPlayer);
             context.setPlayersInvolved(involvedPlayers); //players have to choose if they want to land
             context.setCurrentReward(goods);
@@ -73,7 +73,7 @@ public class AbandonedStation extends Card {
 
     @Override
     public void criterion() {
-        int numCrewmates = currPlayer.evaluateCriterion(CriterionType.CREW_NUMBER);
+        int numCrewmates = currPlayer.computeCriterion(CriterionType.CREW_NUMBER);
         if(numCrewmates>=lostThings){ //player might land
             currPlayer.setChoiceNeeded(true);
             context.setChoice(Choice.YESORNO_CHOICE);
@@ -89,7 +89,7 @@ public class AbandonedStation extends Card {
     @Override
     public void choice() {
         //player is satisfied: penalize and ending
-        game.getFlightboard().moveBackward(currPlayer.getRocket(),lostDays);
+        game.getFlightboard().moveBackward(lostDays,currPlayer.getRocket());
         currPlayer.setChoiceNeeded(false);
         context.setCurrentContextType(ContextType.END);
     }
@@ -97,7 +97,7 @@ public class AbandonedStation extends Card {
     @Override
     public void end() {
         if(anybodyLanded){
-            if(currPlayer.isDubbed()) game.endFlight(currPlayer); //the player who landed is the active one
+            if(currPlayer.isLapped(game.getActive_players().size())) game.handleLoss(currPlayer.getRocket().getColor()); //the player who landed is the active one
         }
         context.reset();
         //todo: game-state logic

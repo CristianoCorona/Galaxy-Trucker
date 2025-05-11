@@ -2,7 +2,7 @@ package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.Player;
 
@@ -37,8 +37,8 @@ public class AbandonedShip extends Card{
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(choice){ //player wants to land
             anybodyLanded = true;
-            game.getFlightboard().moveBackward(player.getRocket(),lostDays);
-            context.setCurrentPenalty(new Penalty(game,lostThings,null,PenaltyType.CREW_LOSS));
+            game.getFlightboard().moveBackward(lostDays,player.getRocket());
+            context.setCurrentPenalty(new Penalty(game,lostThings,null,PenaltyType.CREW_LOSS,null));
             context.applyPenalty();
         }
         else{ //next player
@@ -58,7 +58,7 @@ public class AbandonedShip extends Card{
         //Exceptions
         if(cabin.isEmpty()) throw new EmptyExc();
 
-        if(!cabin.getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
+        if(!cabin.get().getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a Cabin");
         }
 
@@ -66,7 +66,7 @@ public class AbandonedShip extends Card{
             throw new InvalidComponentExc("Not enough Crewmates!");
         }
 
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
         currPlayerLostCrew+=num;
         if(currPlayerLostCrew>=lostThings){ //player has paid is debt; time to reward
             player.addCredits(rewardCredits);
@@ -80,7 +80,7 @@ public class AbandonedShip extends Card{
     public void setUp() {
         try {
             List<Player> involvedPlayers = new ArrayList<>();
-            currPlayer = game.getActivePlayers().get(count);
+            currPlayer = game.getActive_players().get(count);
             involvedPlayers.add(currPlayer);
             context.setPlayersInvolved(involvedPlayers); //players have to choose if they want to land
             context.setCurrentContextType(ContextType.CRITERION);
@@ -107,7 +107,7 @@ public class AbandonedShip extends Card{
     @Override
     public void end() {
         if(anybodyLanded){
-            if(currPlayer.isDubbed()) game.endFlight(currPlayer); //the player who landed is the active one
+            if(currPlayer.isLapped(game.getActive_players().size())) game.handleLoss(currPlayer.getRocket().getColor()); //the player who landed is the active one
         }
         context.reset();
         //todo: game-state logic

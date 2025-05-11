@@ -2,7 +2,7 @@ package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.Player;
 
@@ -72,7 +72,7 @@ public class Slavers extends Card{
         //Exceptions
         if(cabin.isEmpty()) throw new EmptyExc();
 
-        if(!cabin.getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
+        if(!cabin.get().getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a Cabin");
         }
 
@@ -80,7 +80,7 @@ public class Slavers extends Card{
             throw new InvalidComponentExc("Not enough Crewmates!");
         }
 
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
         currPlayerLostCrew+=num;
         if(!context.getChoice().canStillDecide(player,null) || currPlayerLostCrew>=lostThings){ //if the player has no crewmates or he has paid his debt
             player.setChoiceNeeded(false);
@@ -94,7 +94,7 @@ public class Slavers extends Card{
     @Override
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(choice){ //player wants the prize
-            game.getFlightboard().moveBackward(player.getRocket(), lostDays);
+            game.getFlightboard().moveBackward(lostDays,player.getRocket());
             player.addCredits(rewardCredits);
             return;
         }
@@ -109,7 +109,7 @@ public class Slavers extends Card{
     @Override
     public void setUp() {
         try{
-            currentPlayer = game.getActivePlayers().get(count); //starting from the first player
+            currentPlayer = game.getActive_players().get(count); //starting from the first player
         }
         catch (IndexOutOfBoundsException e){ //every player has faced the card: time to attack losers
             context.setCurrentContextType(ContextType.END);
@@ -173,15 +173,15 @@ public class Slavers extends Card{
 
     @Override
     public void penalty() {
-        context.setCurrentPenalty(new Penalty(game,lostThings,null, PenaltyType.CREW_LOSS));
+        context.setCurrentPenalty(new Penalty(game,lostThings,null, PenaltyType.CREW_LOSS,null));
         context.applyPenalty();
     }
 
     @Override
     public void end() {
-        for (Player player : game.getActivePlayers()){
-            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0 || player.isLapped()){
-                game.endFlight(player);
+        for (Player player : game.getActive_players()){
+            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0 || player.isLapped(game.getActive_players().size())){
+                game.handleLoss(player.getRocket().getColor());
             }
         }
         context.reset();

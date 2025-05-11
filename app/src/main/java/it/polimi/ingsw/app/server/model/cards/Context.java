@@ -3,7 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
-import it.polimi.ingsw.app.server.model.game.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -127,10 +127,10 @@ public class Context {
     }
 
     public void applyPenalty(){
-        currentPenalty.apply(game,playersInvolved);
+        currentPenalty.apply(playersInvolved);
     }
 
-    public void solveChoice(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num){
+    public void solveChoice(Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num){
         currChoice.handle(game,player,choice,row_battery,col_battery,row_target,col_target,num);
     }
 

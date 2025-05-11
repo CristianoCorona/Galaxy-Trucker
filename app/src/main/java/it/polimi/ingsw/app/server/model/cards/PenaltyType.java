@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.HashMap;
@@ -11,9 +12,9 @@ import java.util.Optional;
 public enum PenaltyType {
     FLIGHT_DAYS{
         @Override
-        public void apply(Game game,List<Player> penalized, int penalty) {
+        public void apply(Game game, List<Player> penalized, int penalty) {
             for (Player player : penalized) {
-                game.getFlightboard().moveBackward(player.getRocket(), penalty);
+                game.getFlightboard().moveBackward(penalty,player.getRocket());
             }
         }
     },
@@ -54,7 +55,7 @@ public enum PenaltyType {
         @Override
         public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
             for (Player player : penalized) {
-                if (!player.getShipSafe()) {
+                if (!player.isShipReady()) {
                     Component target = targets.get(player);
                     player.getShip().destroyComponent(target.getRow(), target.getCol());
                 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.ArrayList;
@@ -22,7 +23,7 @@ public class MeteorSwarm extends Card {
     @JsonCreator
     public MeteorSwarm(
             @JsonProperty("name") String name, 
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
@@ -39,14 +40,14 @@ public class MeteorSwarm extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        context.solveChoice(game, player, choice, row_battery, col_battery,row_target,col_target, num);
+        context.solveChoice(player, choice, row_battery, col_battery,row_target,col_target, num);
         if(!choice){
-            player.setShipSafe(false);
+            player.setShipReady(false);
             player.setChoiceNeeded(false);
             return;
         }
         else{
-            player.setShipSafe(true);
+            player.setShipReady(true);
             player.setChoiceNeeded(false);
         }
         player.setChoiceNeeded(false);
@@ -73,7 +74,7 @@ public class MeteorSwarm extends Card {
         targets.clear();
         //the first player can roll the dice
         ArrayList<Player> playersInvolved = new ArrayList<>();
-        playersInvolved.add(game.getActivePlayers().getFirst());
+        playersInvolved.add(game.getActive_players().getFirst());
         context.setPlayersInvolved(playersInvolved);
         //move on
         context.setCurrentContextType(ContextType.SHOW);
@@ -92,10 +93,10 @@ public class MeteorSwarm extends Card {
         int dices_result = context.getPlayersInvolved().getFirst().rollDices();
         //all the active players are getting hit
         ArrayList<Player> playersInvolved = new ArrayList<>();
-        playersInvolved.addAll(game.getActivePlayers());
+        playersInvolved.addAll(game.getActive_players());
         for (Player player : playersInvolved) { //todo: might be synchronized
-            Optional<Component> target = player.getShip().getHitComponent(currentMeteor.getOrientation(),dices_result); //todo: implement in player/ship
-            if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
+            Optional<Component> target = currentMeteor.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
+            if(target.isEmpty()) player.setShipReady(true); //if the hit missed, the player is safe
             else{
                 targets.put(player,target.get());
                 if(currentMeteor.requiresChoice(player,target.get())) {
@@ -123,16 +124,16 @@ public class MeteorSwarm extends Card {
 
     @Override
     public void penalty() {
-        context.setPlayersInvolved(game.getActivePlayers());
-        context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT));
+        context.setPlayersInvolved(game.getActive_players());
+        context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT,null));
         context.applyPenalty();
     }
 
     @Override
     public void end() {
-        for (Player player : game.getActivePlayers()){
+        for (Player player : game.getActive_players()){
             if(player.computeCriterion(CriterionType.CREW_NUMBER)==0){
-                game.endFlight(player);
+                game.handleLoss(player.getRocket().getColor());
             }
         }
         context.reset();

@@ -2,7 +2,7 @@ package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -50,7 +50,7 @@ public class CombatZone extends Card{
         if(criterionChoice) {
             Optional<Component> target = player.getShip().getFromGrid(row_target, col_target);
             if (target.isPresent() && !usedComponent.contains(target.get())) {
-                context.solveChoice(game, player, choice, row_battery, col_battery, row_target, col_target, num);
+                context.solveChoice(player, choice, row_battery, col_battery, row_target, col_target, num);
                 usedComponent.add(target.get());
                 currPlayerResult += target.get().getPrimaryInfo();
                 if (context.getChoice().canStillDecide(player, usedComponent)) {
@@ -66,9 +66,9 @@ public class CombatZone extends Card{
         else{ //choice is to avoid getting hit
             if(context.getChoice().equals(Choice.BATTERY_CHOICE)) { //hit penalty context
                 if (choice) {
-                    player.setShipSafe(true);
+                    player.setShipReady(true); //ShipReady used as "ShipSafe"
                 } else {
-                    player.setShipSafe(false);
+                    player.setShipReady(false);
                 }
                 player.setChoiceNeeded(false);
                 context.setCurrentContextType(ContextType.PENALTY);
@@ -86,7 +86,7 @@ public class CombatZone extends Card{
         //Exceptions
         if(cabin.isEmpty()) throw new EmptyExc();
 
-        if(!cabin.getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
+        if(!cabin.get().getComponentCode().equals("Cabin")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a Cabin");
         }
 
@@ -94,7 +94,7 @@ public class CombatZone extends Card{
             throw new InvalidComponentExc("Not enough Crewmates!");
         }
 
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
 
         toLoose -= num;
         if (toLoose <= 0 || !(context.getChoice().canStillDecide(player,new ArrayList<>()))) { //if he paid his debt or he cannot pay anymore, we can move on to the next criterion
@@ -110,7 +110,7 @@ public class CombatZone extends Card{
         try {
             CriterionType currentCriterion = criterion.get(count);
             Penalty currentPenalty = penalties.get(count);
-            List<Player> players = new ArrayList<Player>(game.getActivePlayers());
+            List<Player> players = new ArrayList<Player>(game.getActive_players());
             context.setPlayersInvolved(players); //everyone is involved in the criterion evaluation
             context.setCurrentCriterion(currentCriterion);
             context.setCurrentPenalty(currentPenalty);
@@ -129,7 +129,7 @@ public class CombatZone extends Card{
     @Override
     public void show() {
         try {
-            currPlayer = game.getPlayerFromPosition(positionalCount);
+            currPlayer = game.getActive_players().get(positionalCount); //Not sure this works...should I use the position field?
             ArrayList<Player> playerInvolved = new ArrayList<>();
             playerInvolved.add(currPlayer);
             context.setPlayersInvolved(playerInvolved);
@@ -197,8 +197,8 @@ public class CombatZone extends Card{
     @Override
     public void attack() {
         int dices_result = looser.rollDices();
-        Optional<Component> target = looser.getShip().getHitComponent(currentMeteor.getOrientation(),dices_result); //todo: implement in player/ship
-        if(target.isEmpty()) looser.setShipSafe(true); //if the hit missed, the player is safe
+        Optional<Component> target = context.getIncomingHit().getOrientation().getHitComponent(looser.getShip(),dices_result);
+        if(target.isEmpty()) looser.setShipReady(true); //if the hit missed, the player is safe
         else{
             if(context.getIncomingHit().requiresChoice(looser,target.get())) {
                 context.setCurrentContextType(ContextType.CHOICE);
@@ -215,9 +215,9 @@ public class CombatZone extends Card{
 
     @Override
     public void end() {
-        for (Player player : game.getActivePlayers()){
-            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0||player.isDubbed()){
-                game.endFlight(player);
+        for (Player player : game.getActive_players()){
+            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0||player.isLapped(game.getActive_players().size())){
+                game.handleLoss(player.getRocket().getColor());
             }
         }
         context.reset();

@@ -25,9 +25,9 @@ public class Player {
     private int deck_index;
     private boolean handFull;
     private boolean choiceNeeded;
-    private int cannonPower;
-    private int enginePower;
-    private int crewmatesNumber;
+    private int cannonPower=0;
+    private int enginePower=0;
+    private int crewmatesNumber=0;
 
 
     public Player(PlayerColor color, String nickname, boolean[][] constraints) {
@@ -439,6 +439,15 @@ public class Player {
 
         if(component.get().getComponentCode().equals("Cabin"))
             computeCriterion(CriterionType.CREW_NUMBER); //updates crewmatesNumber
+    }
+
+    public boolean hasBatteries(){
+        if(!ship.getComponents_map().containsKey("BatteryComponent")) //if there's no BatteryComponent return false
+            return false;
+        for(Component c : ship.getComponents_map().get("BatteryComponent"))
+            if(c.getPrimaryInfo()!=0) //if at least one cabin contains a battery, return true
+                return true;
+        return false;
     }
 
 }

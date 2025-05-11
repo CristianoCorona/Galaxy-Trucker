@@ -223,4 +223,12 @@ public abstract class Component{
     public ArrayList<Optional<GoodsType>> getCargoArray() throws MethodNotFoundExc{
         throw new MethodNotFoundExc();
     }
+
+    public int getRow() {
+        return row;
+    }
+
+    public int getCol() {
+        return col;
+    }
 }

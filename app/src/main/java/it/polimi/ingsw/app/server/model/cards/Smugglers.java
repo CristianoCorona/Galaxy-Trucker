@@ -3,7 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.exceptions.OutOfBoundsExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.Player;
@@ -50,7 +50,7 @@ public class Smugglers extends Card {
         //Exceptions
         if (currentDoubleCannon.isEmpty()) throw new EmptyExc();
 
-        if(!currentDoubleCannon.getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
+        if(!currentDoubleCannon.get().getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
             throw new InvalidComponentExc("Not a DoubleCannon");
         }
 
@@ -70,7 +70,7 @@ public class Smugglers extends Card {
     @Override
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(choice){ //player wants the prize
-            game.getFlightboard().moveBackward(player.getRocket(), lostDays);
+            game.getFlightboard().moveBackward(lostDays,player.getRocket());
             context.setChoice(Choice.GOODS_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);
             return;
@@ -84,13 +84,13 @@ public class Smugglers extends Card {
 
     @Override
     public void handleGoodsChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
     }
 
     @Override
     public void setUp() {
         try {
-            currentPlayer = game.getActivePlayers().get(count); //starting from the first player
+            currentPlayer = game.getActive_players().get(count); //starting from the first player
         }
         catch (IndexOutOfBoundsException e){ //every player has been defeated
             context.setCurrentContextType(ContextType.END);
@@ -156,10 +156,10 @@ public class Smugglers extends Card {
 
     @Override
     public void end() {
-        for(Player p: game.getActivePlayers()){
-            for (Player player : game.getActivePlayers()){
-                if(player.isDubbed()){
-                    game.endFlight(player);
+        for(Player p: game.getActive_players()){
+            for (Player player : game.getActive_players()){
+                if(player.isLapped(game.getActive_players().size())){
+                    game.handleLoss(player.getRocket().getColor());
                 }
             }
             context.reset();

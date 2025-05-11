@@ -3,7 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
 @JsonTypeInfo(

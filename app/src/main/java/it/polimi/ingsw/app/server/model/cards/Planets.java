@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 
 import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -26,9 +26,6 @@ public class Planets extends Card{
     }
 
     @Override
-    public void effect(Game game) {
-        game.getFlightboard().setCurrCard(this); //todo
-        game.getFlightboard().setAvailablePlanets(planets); //todo
-        return;
+    public void effect() {
     }
 }

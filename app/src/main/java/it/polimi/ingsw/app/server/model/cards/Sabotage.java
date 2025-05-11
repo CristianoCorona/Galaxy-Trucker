@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.model.cards.*;
@@ -33,7 +33,7 @@ public class Sabotage extends Card{
     public void setUp() {
         context.setCurrentCriterion(CriterionType.CREW_NUMBER);
         ArrayList<Player> playersInvolved = new ArrayList<>();
-        looser = game.getActivePlayers().stream()
+        looser = game.getActive_players().stream()
                                         .min((p1,p2)->{ //sort by number of crewmates
                                             int crew1=p1.computeCriterion(CriterionType.CREW_NUMBER);
                                             int crew2=p2.computeCriterion(CriterionType.CREW_NUMBER);
@@ -64,7 +64,7 @@ public class Sabotage extends Card{
             int row_result = looser.rollDices();
             int col_result = looser.rollDices();
             Optional<Component> target = looser.getShip().getFromGrid(row_result,col_result);
-            if(target.isEmpty) { //hit missed
+            if(target.isEmpty()) { //hit missed
                 context.setCurrentContextType(ContextType.SHOW);
                 rolls++;
                 return;
@@ -81,7 +81,9 @@ public class Sabotage extends Card{
 
     @Override
     public void end() {
-        if(context.getPlayersInvolved().getFirst().computeCriterion(CriterionType.CREW_NUMBER)==0){game.endFlight(looser);}
+        if(context.getPlayersInvolved().getFirst().computeCriterion(CriterionType.CREW_NUMBER)==0){
+            game.handleLoss(looser.getRocket().getColor());
+        }
         context.reset();
     }
     @Override

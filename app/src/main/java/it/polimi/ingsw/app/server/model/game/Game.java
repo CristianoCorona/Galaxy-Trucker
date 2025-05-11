@@ -72,7 +72,7 @@ public abstract class Game{
         }
     }
     
-    public void orderActivePlayer(){
+    public void orderActivePlayers(){
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
 
@@ -90,7 +90,7 @@ public abstract class Game{
         flightboard.removeFromBoard(board_position);
         // 2. Set player position to -1 (so that i know not to consider this player in other cases)
         // remember to fix other players positions too!
-        orderActivePlayer();
+        orderActivePlayers();
         for (; board_position < active_players.size(); board_position++)
             active_players.get(board_position+1).setPosition(board_position-1);
         target.setPosition(-1);

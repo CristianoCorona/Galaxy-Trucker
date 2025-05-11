@@ -1,7 +1,7 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
@@ -39,10 +39,10 @@ public class OpenSpace extends Card {
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(player.getShip().getFromGrid(row_target,col_target).isEmpty() || !player.getShip().getFromGrid(row_target,col_target).get().getComponentCode().equals("DoubleEngine")) throw new InvalidComponentExc("Not a DoubleEngine");
 
-        context.solveChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
-        player.improveCriterion(row_battery,col_battery);
-        usedDoubleEngines.add(player.getShip().getFromGrid(row_target,col_target));
-        if(usedDoubleEngines.equals(currentPlayer.getShip().getComponentsMap().get("DoubleEngine"))||currentPlayer.getBatteries()==0){
+        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
+        player.improveCriterion(row_target,col_target,row_battery,col_battery);
+        usedDoubleEngines.add(player.getShip().getFromGrid(row_target,col_target).get());
+        if(usedDoubleEngines.equals(currentPlayer.getShip().getComponents_map().get("DoubleEngine"))||!currentPlayer.hasBatteries()){
             effect(); //forced to move to the next phase
         }
     }
@@ -51,7 +51,7 @@ public class OpenSpace extends Card {
     public void setUp() {
         //setting players
         try{
-            currentPlayer = game.getActivePlayers().get(count); //starting from the first player
+            currentPlayer = game.getActive_players().get(count); //starting from the first player
         }
         catch (IndexOutOfBoundsException e){ //active players are finished
             context.setCurrentContextType(ContextType.END);
@@ -97,7 +97,7 @@ public class OpenSpace extends Card {
     @Override
     public void reward() {
         //moves rocket of the current player forward and skip to the next player
-        game.getFlightboard().moveForward(currentPlayer.getRocket(),currentPlayer.getEnginePower());
+        game.getFlightboard().moveForward(currentPlayer.getEnginePower(),currentPlayer.getRocket());
         count++; //time to process the next player (if necessary)
         context.setCurrentContextType(ContextType.SETUP);
         effect();
@@ -107,8 +107,8 @@ public class OpenSpace extends Card {
     public void end() {
         //1) check loss
         // no engine power OR he has been dubbed
-        for(Player player : game.getActivePlayers()){
-            if(player.getEnginePower()==0 || player.isDubbed()){ game.endFlight(player);}
+        for(Player player : game.getActive_players()){
+            if(player.getEnginePower()==0 || player.isLapped(game.getActive_players().size())){ game.handleLoss(player.getRocket().getColor());}
         }
         //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
         game.orderActivePlayers();

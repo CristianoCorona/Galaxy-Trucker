@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -36,10 +36,10 @@ public class Stardust extends Card{
 
     @Override
     public void setUp() {
-        ArrayList<Player> players = new ArrayList<>(game.getActivePlayers());
+        ArrayList<Player> players = new ArrayList<>(game.getActive_players());
         Collections.reverse(players);
         try{
-            currentPlayer=game.getActivePlayers(count);
+            currentPlayer=game.getActive_players().get(count);
         }
         catch (IndexOutOfBoundsException e){ //active players are finished
             context.setCurrentContextType(ContextType.END);
@@ -67,7 +67,7 @@ public class Stardust extends Card{
 
     @Override
     public void penalty() {
-        context.setCurrentPenalty(new Penalty(game,currentPenalty,null,PenaltyType.FLIGHT_DAYS));
+        context.setCurrentPenalty(new Penalty(game,currentPenalty,null,PenaltyType.FLIGHT_DAYS,null));
         context.applyPenalty();
         count++;
         context.setCurrentContextType(ContextType.SETUP);
@@ -75,8 +75,8 @@ public class Stardust extends Card{
 
     @Override
     public void end() {
-        for (Player player: game.getActivePlayers()){
-            if(player.isDubbed()){ game.endFlight(player);}
+        for (Player player: game.getActive_players()){
+            if(player.isLapped(game.getActive_players().size())){ game.handleLoss(player.getRocket().getColor()); }
         }
         game.orderActivePlayers();
         context.reset();

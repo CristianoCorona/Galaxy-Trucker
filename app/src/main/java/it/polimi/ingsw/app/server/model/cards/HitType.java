@@ -14,21 +14,21 @@ public enum HitType {
     SMALL_METEOR{
         @Override
         public boolean requiresChoice(Player player, Component target, Orientation orientation) {
-            if(target.isSmoothSide(player.getShip(),orientation)){
-                player.setShipSafe(true);
+            if(target.isSmoothSide(orientation)){
+                player.setShipReady(true);
                 player.setChoiceNeeded(false);
                 return false;
             }
             boolean shielded = false;
             ArrayList<Component> shields = player.getShip().getComponents_map().get("ShieldGenerator");
             for (Component shield : shields) {
-                if(shield.getOrientation()==orientation||((shield.getOrientation()-1))%4==orientation){ //is there a shield well oriented?
+                if(shield.getOrientation().equals(orientation)){ //is there a shield well oriented?
                     shielded = true;
                     break;
                 }
             }
             if(!shielded||(!player.hasBatteries())) {
-                player.setShipSafe(false);
+                player.setShipReady(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -41,7 +41,7 @@ public enum HitType {
             ArrayList<Component> cannons = player.getShip().getComponents_map().get("Cannon");
             for(Component cannon : cannons){
                 if(cannon.getOrientation().equals(orientation)) {
-                    player.setShipSafe(true);
+                    player.setShipReady(true);
                     player.setChoiceNeeded(false);
                     return false;
                 }
@@ -55,7 +55,7 @@ public enum HitType {
                 }
             }
             if(!shootable||(!player.hasBatteries())){
-                player.setShipSafe(false);
+                player.setShipReady(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -69,13 +69,13 @@ public enum HitType {
             boolean shielded = false;
             ArrayList<Component> shields = player.getShip().getComponents_map().get("ShieldGenerator");
             for (Component shield : shields) {
-                if(shield.getOrientation()==orientation||((shield.getOrientation()-1))%4==orientation){ //is there a shield well oriented?
+                if(shield.getOrientation().equals(orientation)){ //is there a shield well oriented?
                     shielded = true;
                     break;
                 }
             }
             if(!shielded||(!player.hasBatteries())) {
-                player.setShipSafe(false);
+                player.setShipReady(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -85,7 +85,7 @@ public enum HitType {
     }, LARGE_CANNON{
         @Override
         public boolean requiresChoice(Player player, Component target, Orientation orientation) {
-            player.setShipSafe(false);
+            player.setShipReady(false);
             player.setChoiceNeeded(false);
             return false;//the player is cooked
         }

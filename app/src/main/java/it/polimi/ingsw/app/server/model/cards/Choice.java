@@ -3,7 +3,7 @@ package it.polimi.ingsw.app.server.model.cards;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreToRemoveExc;
-import it.polimi.ingsw.app.server.model.Game;
+import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -26,7 +26,7 @@ public enum Choice {
             if(choice){
                 Optional<Component> batteryComponent = player.getShip().getFromGrid(row_battery,col_battery);
                 if(batteryComponent.isPresent() && batteryComponent.get().getComponentCode().equals("BatteryComponent")){
-                    player.useBattery(row_battery,col_battery);
+                    player.removeFromComponent(row_battery,col_battery,1);
                 }
                 else{
                     throw(new InvalidComponentExc("Not a BatteryComponent"));
@@ -61,7 +61,7 @@ public enum Choice {
             if(choice){
                 Optional<Component> cabin = player.getShip().getFromGrid(row_target,col_target);
                 if(cabin.isPresent() && cabin.get().getComponentCode().equals("Cabin")){
-                        player.killCrewmates(row_target,col_target,num); //todo: this method should handle the NoMoreToRemove exception
+                        player.removeFromComponent(row_target,col_target,num); //todo: removeFromComponent?
                 }
                 else{
                     throw(new InvalidComponentExc("Not a Cabin"));
@@ -90,9 +90,9 @@ public enum Choice {
             Optional<Component> cargoHold = player.getShip().getFromGrid(row_target,col_target);
             if(cargoHold.isPresent() && (cargoHold.get().getComponentCode().equals("CargoHold")||cargoHold.get().getComponentCode().equals("SpecialCargoHold"))){
                 if(choice)
-                    player.addGood(row_target,col_target,num);
+                    player.addToComponent(row_target,col_target,num);
                 else
-                    player.removeGood(row_target,col_target,num);
+                    player.removeFromComponent(row_target,col_target,num);
             }
         }
 
@@ -114,7 +114,7 @@ public enum Choice {
           if(choice){
             try{
                 Planet targetPlanet = game.getContext().getAvailablePlanets().get(num);
-                targetPlanet.setPlayer(player.getPlayerColor());
+                targetPlanet.setPlayer(player);
             }
             catch(IndexOutOfBoundsException e){throw e;}
             catch(InvalidSpaceExc e){throw e;}

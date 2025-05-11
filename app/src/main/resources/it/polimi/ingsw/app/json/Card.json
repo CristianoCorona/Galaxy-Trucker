@@ -263,9 +263,31 @@
       {
         "toLoose" : 3,
         "targets" : null,
-        "toComplete...": null
-      }
-    ],
+        "penaltyType" : "FLIGHT_DAYS",
+        "hit" : null
+      },
+      {
+        "toLoose" : 2,
+        "targets" : null,
+        "penaltyType" : "CREW_LOSS",
+        "hit" : null
+      },
+      {
+        "toLoose" : 0,
+        "targets" : null,
+        "penaltyType" : "HIT",
+        "hit" : [
+          {
+            "orientation": "SOUTH",
+            "type": "SMALL_CANNON"
+          },
+          {
+            "orientation" : "SOUTH",
+            "type" : "LARGE_CANNON"
+          }
+          ]
+        }
+      ],
     "image": "GT-cards-I-IT_0116.jpg"
   },
   {
@@ -563,12 +585,42 @@
     "lostDays": 3,
     "rewardCredits": 0,
     "lostThings": 2,
-    "criterion": ["CREW_NUMBER","ENGINE_POWER","CANNON_POWER"],
+    "criterion": ["CANNON_POWER","ENGINE_POWER","CREW_NUMBER"],
     "penalties": [
+      {
+        "toLoose" : 4,
+        "targets" : null,
+        "penaltyType" : "FLIGHT_DAYS",
+        "hit" : null
+      },
       {
         "toLoose" : 3,
         "targets" : null,
-        "toComplete...": null
+        "penaltyType" : "GOOD_LOSS",
+        "hit" : null
+      },
+      {
+        "toLoose" : 0,
+        "targets" : null,
+        "penaltyType" : "HIT",
+        "hit" : [
+          {
+            "orientation": "NORTH",
+            "type": "SMALL_CANNON"
+          },
+          {
+            "orientation": "WEST",
+            "type": "SMALL_CANNON"
+          },
+          {
+            "orientation": "EAST",
+            "type": "SMALL_CANNON"
+          },
+          {
+            "orientation" : "SOUTH",
+            "type" : "LARGE_CANNON"
+          }
+        ]
       }
     ],
     "image": "GT-cards-II-IT_0116.jpg"
