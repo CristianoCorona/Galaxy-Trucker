@@ -82,7 +82,7 @@ public abstract class Game{
         }
     }
     
-    public void orderActivePlayer(){
+    public void orderActivePlayers(){
         active_players.sort(Comparator.comparingInt(Player::getPosition));
     }
 
@@ -96,7 +96,7 @@ public abstract class Game{
         // 2. Set player position to -1 (so that i know not to consider this player in other cases)
         // remember to fix other players positions too!->handled by removeFromBoard
         active_players.remove(target); //todo: we chose to remove target from the active players
-        orderActivePlayer();
+        orderActivePlayers();
         // 3. Sell goods at half price
         int value = target.sellGoods() / 2;
         target.addCredits(value);
