@@ -32,5 +32,8 @@ public class Controller {
         }
     }
 
-    
+    // Can be modified to implement multi-lobby. Adding the game code as parameter will make sure the correct game reference is used.
+    public Game getGame() {
+       return this.game; 
+    }
 }
