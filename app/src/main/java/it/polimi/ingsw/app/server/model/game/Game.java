@@ -371,6 +371,11 @@ public abstract class Game{
     public ArrayList<Player> getActive_players() {
         return active_players;
     }
+
+    //testing purposes
+    public ArrayDeque<Component> getSecret_components() {
+        return new ArrayDeque<>(secret_components);
+    }
 }
 
 

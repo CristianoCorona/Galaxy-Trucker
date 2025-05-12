@@ -32,18 +32,21 @@ public class FirstFlightTest {
             try {
                 File singleComponentJson = createTempFile("""
                         [
-                        "type": "StructuralModule",
+                            {
+                                "type": "StructuralModule",
                                 "connection":[
                                     {"type": "OnePipe"},
                                     {"type": "UniversalPipe"},
                                     {"type": "OnePipe"},
                                     {"type": "UniversalPipe"}
                                 ]
+                            }
                         ]
                         """);
                 tested_game.setSecretPile(singleComponentJson);
-                assert(tested_game.getSecret_components().isEmpty());
-                assertEquals(new StructuralModule(new OnePipe(),new UniversalPipe(), new OnePipe(), new UniversalPipe()), tested_game.getSecret_components().pop());
+                assert(!tested_game.getSecret_components().isEmpty());
+                Component ref = new StructuralModule(new OnePipe(),new UniversalPipe(), new OnePipe(), new UniversalPipe());
+                assertEquals(ref, tested_game.getSecret_components().pop());
             }
             catch (IOException e) {
                 e.printStackTrace();

@@ -3,8 +3,15 @@ module it.polimi.ingsw.app {
     requires javafx.fxml;
     requires java.desktop;
 
+
     requires com.fasterxml.jackson.databind;
 
     opens it.polimi.ingsw.app to javafx.fxml;
+    opens it.polimi.ingsw.app.server.model.components
+            to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.app.server.model.components.connectors
+            to com.fasterxml.jackson.databind;
+
+
     exports it.polimi.ingsw.app;
 }
