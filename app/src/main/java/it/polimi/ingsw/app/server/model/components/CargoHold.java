@@ -13,20 +13,26 @@ public class CargoHold extends Component {
     private final int maxCompartments; // 2 or 3 compartments
     protected ArrayList<Optional<GoodsType>> cargoArray;
 
-    @JsonCreator
-    public CargoHold(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east, 
-            @JsonProperty("maxCompartments") int maxCompartments
-           ){
+    public CargoHold (Connector north, Connector west, Connector south,Connector east,int maxCompartments){
         super(north, west, south, east);
+        component_code = "CargoHold";
         this.maxCompartments = maxCompartments;
         this.cargoArray = new ArrayList<>(maxCompartments);
         for(int i = 0; i < maxCompartments; i++)
             cargoArray.add(Optional.empty());
+    }
+
+    @JsonCreator
+    public CargoHold(
+            @JsonProperty("connection") Connector[] conn,
+            @JsonProperty("maxCompartments") int maxCompartments
+    ){
+        super(conn[0],conn[1],conn[2],conn[3]);
         this.component_code = "CargoHold";
+        this.maxCompartments = maxCompartments;
+        this.cargoArray = new ArrayList<>(maxCompartments);
+        for(int i = 0; i < maxCompartments; i++)
+            cargoArray.add(Optional.empty());
     }
 
     // Adds one item in first available compartment 

@@ -10,14 +10,17 @@ import it.polimi.ingsw.app.server.exceptions.*;
 public class Cannon extends Component{
     protected float strength;
 
+    public Cannon (Connector north, Connector west, Connector south,Connector east){
+        super(north, west, south, east);
+        component_code = "Cannon";
+        strength = 1;
+    }
+
     @JsonCreator
     public Cannon(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east
-            ){
-        super(north, west, south, east);
+            @JsonProperty("connection") Connector[] conn
+    ){
+        super(conn[0],conn[1],conn[2],conn[3]);
         component_code = "Cannon";
         strength = 1;
     }

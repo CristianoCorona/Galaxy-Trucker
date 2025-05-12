@@ -204,7 +204,7 @@ public class ShipTest {
     @Test
     public void testShipShouldNotDestroyComponent(){
         assertThrows(InvalidSpaceExc.class,()->ship.destroyComponent(starting_row+1,starting_col));
-        assertThrows(OutOfBoundsExc.class,()->ship.destroyComponent(-1,1));
+        assertThrows(InvalidSpaceExc.class,()->ship.destroyComponent(-1,1));
     }
 
     //checkConnections()

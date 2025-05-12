@@ -8,15 +8,17 @@ import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 
 public class SpecialCargoHold extends CargoHold {
+    public SpecialCargoHold (Connector north, Connector west, Connector south,Connector east,int maxCompartments) {
+        super(north, west, south, east,maxCompartments);
+        component_code = "SpecialCargoHold";
+    }
+
     @JsonCreator
     public SpecialCargoHold(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east, 
+            @JsonProperty("connection") Connector[] conn,
             @JsonProperty("maxCompartments") int maxCompartments
-            ){
-        super(north, west, south, east, maxCompartments);
+    ) {
+        super(conn[0], conn[1], conn[2], conn[3],maxCompartments);
         this.component_code = "SpecialCargoHold";
     }
 
