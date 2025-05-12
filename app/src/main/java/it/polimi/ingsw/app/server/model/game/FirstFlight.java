@@ -78,7 +78,7 @@ public class FirstFlight extends Game {
 
                if (type.equals("LifeSupportSystem")) {
                    // Override: forza il tipo a StructuralModule
-                   ((ObjectNode) node).put("type", "StructuralModule");
+                   //((ObjectNode) node).put("type", "StructuralModule");
                }
                Component component = mapper.treeToValue(node, Component.class);
                components.add(component);
@@ -90,7 +90,7 @@ public class FirstFlight extends Game {
        Collections.shuffle(components);
        ArrayDeque<Component> secret_pile = new ArrayDeque<>();
        for (Component component : components){
-           int iter = (int) Math.random() * 4;
+           int iter = (int) (Math.random() * 4);
            for ( ; iter > 0; iter--)
                component.rightRotate();
            secret_pile.add(component);
