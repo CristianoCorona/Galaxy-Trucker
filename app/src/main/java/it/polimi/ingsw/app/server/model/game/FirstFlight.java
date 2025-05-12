@@ -175,4 +175,13 @@ public class FirstFlight extends Game {
        if(winner != null)
            winner.addCredits(2);
    }
+    //alien cannot be placed in this game
+    @Override
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc {
+        if(type!=0){ //assuming 0 is human
+            throw new InvalidStateExc("You cannot add an alien in a FirstFlight");
+        }
+        else
+            super.addCrewmate(color,row,col,type);
+    }
 }

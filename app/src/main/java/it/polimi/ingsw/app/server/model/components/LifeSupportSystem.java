@@ -34,5 +34,4 @@ public class LifeSupportSystem extends Component{
     public Type getType(){
         return type;
     }
-
 }
