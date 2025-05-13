@@ -117,10 +117,10 @@ public class Context {
         currentCard = null;
     }
 
-    public HashMap<Player,Integer> evaluateCriterion(){
-        HashMap<Player,Integer> results = new HashMap<>();
+    public HashMap<String,Integer> evaluateCriterion(){
+        HashMap<String,Integer> results = new HashMap<>();
         for(Player player : playersInvolved){
-            results.put(player,player.computeCriterion(currentCriterion));
+            results.put(player.getNickname(),player.computeCriterion(currentCriterion));
         }
         return results;
     }

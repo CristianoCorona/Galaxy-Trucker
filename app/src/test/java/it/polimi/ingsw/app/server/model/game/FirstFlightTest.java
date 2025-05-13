@@ -2,10 +2,9 @@ package it.polimi.ingsw.app.server.model.game;
 
 //Specific FirstFlight methods tested
 
-import it.polimi.ingsw.app.server.model.components.Component;
-import it.polimi.ingsw.app.server.model.components.StructuralModule;
-import it.polimi.ingsw.app.server.model.components.connectors.OnePipe;
-import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
+import it.polimi.ingsw.app.server.model.cards.*;
+import it.polimi.ingsw.app.server.model.components.*;
+import it.polimi.ingsw.app.server.model.components.connectors.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -65,6 +64,55 @@ public class FirstFlightTest {
             try{
                 File componentsJson = new File("C:\\Users\\crist\\Desktop\\IS25-AM37\\app\\src\\main\\resources\\it\\polimi\\ingsw\\app\\json\\Components.json");
                 tested_game.setSecretPile(componentsJson);
+                return;
+            }
+            catch (IOException e){
+                e.printStackTrace();
+            }
+        }
+    }
+    @Nested
+    class SetDecksTest {
+        @Test
+        void testShouldInitializeSingleCard(){
+            try {
+                File singleCardJson = createTempFile("""
+                        [
+                               {
+                                 "name": "Slavers",
+                                 "firstFlight": true,
+                                 "level": 1,
+                                 "lostDays" : 0,
+                                 "rewardCredits": 5,
+                                 "lostThings": 3,
+                                 "strength": 6,
+                                 "image": "GT-cards_I_IT_01.jpg"
+                               }
+                        ]
+                        """);
+                tested_game.setDecks(singleCardJson);
+                assert(!tested_game.getFlightboard().getPlayDeck().isEmpty());
+                Card ref = new Slavers(tested_game,tested_game.getContext(),1,0,5,3,6);
+                //assertEquals(ref, tested_game.getFlightboard().getPlayDeck().pop()); todo: if we want to test equality between cards, we need to override equals methods; this example works!
+            }
+            catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        //Auxiliar method
+        private File createTempFile(String jsonCards) throws IOException {
+            Path path = Files.createTempFile("test-cards", ".json");
+            Files.writeString(path, jsonCards);
+            return path.toFile();
+        }
+
+        @Test
+        void testShouldCreateEveryComponent(){
+            try{
+                File cardsJson = new File("C:\\Users\\crist\\Desktop\\IS25-AM37\\app\\src\\main\\resources\\it\\polimi\\ingsw\\app\\json\\Cards.json");
+                tested_game.setDecks(cardsJson);
+                //inserire breakpoint per guaredare le carte; todo: testing effettivo sulle carte create
                 return;
             }
             catch (IOException e){

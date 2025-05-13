@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 
@@ -25,6 +26,8 @@ import it.polimi.ingsw.app.server.model.player.*;
     @JsonSubTypes.Type(value = Smugglers.class, name = "Smugglers"),
     @JsonSubTypes.Type(value = Stardust.class, name = "Stardust"),
 })
+
+@JsonIgnoreProperties(ignoreUnknown = true) //we will use boolean FirstFlight just to filter the cards, but is not an actual field
 
 public abstract class Card {
     final protected String name;

@@ -75,7 +75,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void criterion() {
-        HashMap<Player,Integer> results = context.evaluateCriterion();
+        HashMap<String,Integer> results = context.evaluateCriterion();
         if (currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);

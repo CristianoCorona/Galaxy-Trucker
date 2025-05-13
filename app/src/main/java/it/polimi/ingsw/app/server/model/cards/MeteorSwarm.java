@@ -17,7 +17,7 @@ public class MeteorSwarm extends Card {
     private final List<Hit> incomingMeteors;
     private Hit currentMeteor;
     private int count;
-    private final HashMap<Player,Component> targets;
+    private final HashMap<String,Component> targets;
 
     @JsonCreator
     public MeteorSwarm(
@@ -97,7 +97,7 @@ public class MeteorSwarm extends Card {
             Optional<Component> target = currentMeteor.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
             if(target.isEmpty()) player.setShipReady(true); //if the hit missed, the player is safe
             else{
-                targets.put(player,target.get());
+                targets.put(player.getNickname(),target.get());
                 if(currentMeteor.requiresChoice(player,target.get())) {
                     sent = true;
                 }

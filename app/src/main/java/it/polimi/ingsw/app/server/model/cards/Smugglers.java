@@ -108,9 +108,9 @@ public class Smugglers extends Card {
 
     @Override
     public void show() {
-        HashMap<Player,Integer> results;
+        HashMap<String,Integer> results;
         results=context.evaluateCriterion();
-        currPlayerPower=results.get(currentPlayer);
+        currPlayerPower=results.get(currentPlayer.getNickname());
         if(currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);

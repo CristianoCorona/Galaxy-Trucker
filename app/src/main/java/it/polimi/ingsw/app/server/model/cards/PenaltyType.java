@@ -51,10 +51,10 @@ public enum PenaltyType {
     },
     HIT {
         @Override
-        public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
+        public void apply(Game game, List<Player> penalized, HashMap<String, Component> targets) {
             for (Player player : penalized) {
                 if (!player.isShipReady()) {
-                    Component target = targets.get(player);
+                    Component target = targets.get(player.getNickname());
                     player.getShip().destroyComponent(target.getRow(), target.getCol());
                 }
             }
@@ -66,7 +66,7 @@ public enum PenaltyType {
         public void apply(Game game, List<Player> penalized, int penalty) {
             return;
         }
-        public void apply(Game game, List<Player> penalized, HashMap<Player, Component> targets) {
+        public void apply(Game game, List<Player> penalized, HashMap<String, Component> targets) {
             return;
         }
         public void setCorrectChoice(Context context){return;}

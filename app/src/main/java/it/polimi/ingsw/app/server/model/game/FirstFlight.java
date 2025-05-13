@@ -4,16 +4,17 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ArrayDeque;
 
+import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 
+import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
-import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.game.HourGlass;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -102,6 +103,27 @@ public class FirstFlight extends Game {
    @Override
    public void setDecks(File jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
+
+       mapper.registerSubtypes(
+               AbandonedShip.class,
+               AbandonedStation.class,
+               CombatZone.class,
+               Epidemic.class,
+               MeteorSwarm.class,
+               OpenSpace.class,
+               Pirates.class,
+               Planet.class,
+               Sabotage.class,
+               Slavers.class,
+               Smugglers.class,
+               Stardust.class
+       );
+
+       mapper.setInjectableValues(new InjectableValues.Std()
+               .addValue(Game.class, this)
+               .addValue(Context.class, context) // Assicurati che sia disponibile
+       );
+
        ArrayList<Card> firstFlightCards = new ArrayList<>();
 
        try {
@@ -111,8 +133,14 @@ public class FirstFlight extends Game {
                    JsonNode firstFlightNode = node.get("firstFlight");
 
                    if (firstFlightNode.asBoolean()){
-                       Card card = mapper.treeToValue(node, Card.class);
-                       firstFlightCards.add(card);
+                       try {
+                           Card card = mapper.treeToValue(node, Card.class);
+                           firstFlightCards.add(card);
+                       }
+                       catch (Exception e) {
+                           System.err.println("Errore deserializzando nodo: " + node.toPrettyString());
+                           throw e;
+                       }
                    }
                }
            }

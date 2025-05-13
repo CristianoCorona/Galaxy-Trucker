@@ -19,7 +19,7 @@ public abstract class Game{
     protected String type;
     protected State curr_state;
     private State prev_state;
-    private final Context context;
+    protected final Context context;
     protected HourGlass hourglass;
     protected final HashMap<PlayerColor, Player> starting_player;
     protected final ArrayList<Player> active_players;
