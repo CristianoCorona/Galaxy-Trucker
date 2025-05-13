@@ -40,12 +40,18 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
             System.out.print("> ");
             switch (scanner.next()) {
                 // TODO Different cases for different client actions
-                case "":
+                
+                case "create_game": // create_game gametype
+                    server.createGame(scanner.nextLine());
                     break;
             }
         }
     }
 
     // here client methods (from VirtualClient interface)
+    @Override
+    public void reportError(String error) throws RemoteException {
+        System.out.println("Error: " + error);
+    }
     
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.networking.rmi.server;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -42,4 +43,25 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
 
     // here server methods (from VirtualServerRmi interface)
+    @Override
+    public void createGame(String gametype) throws IllegalArgumentException, GameAlreadyStartedExc {
+       try {
+           controller.createGame(gametype);
+           // some method to show the creation of the new game.
+           System.out.println("Game successflully created. If you want to play enter the game with ....");
+       } 
+       catch (Exception e) {
+            // TODO notify only target client, but for testing all:
+
+           for (VirtualClientRmi virtualClientRmi : clients) {
+               try {
+                   virtualClientRmi.reportError(e.getMessage());
+               } 
+               catch (RemoteException i) {
+                   // idk, if unreachable maybe disconnect so remove player?
+               }
+           }
+           
+       } 
+    }
 }
