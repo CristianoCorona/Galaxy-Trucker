@@ -1,11 +1,16 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface VirtualClientRmi extends Remote, VirtualClient{
+    @Override
+    void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws RemoteException;
+    @Override
+    void reportJoinedLobby(String nickname, PlayerColor color)throws RemoteException;
     @Override
     void reportError(String error_message) throws RemoteException;
 }

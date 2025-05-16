@@ -4,8 +4,12 @@ import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 import java.rmi.RemoteException;
@@ -14,7 +18,7 @@ import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
-    final List<VirtualClientRmi> clients = new ArrayList<>();
+    final HashMap<String,VirtualClientRmi> clients = new HashMap<>();
     final Controller controller;
 
     public RmiServer() throws RemoteException {
@@ -35,33 +39,62 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
 
     @Override
-    public void connect(VirtualClientRmi client) throws RemoteException {
+    public void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception{
         synchronized (this.clients) {
-            this.clients.add(client);
-            System.out.println("Client connected");
+            if(this.clients.containsKey(nickname)){
+                throw new Exception("This username is already taken :(");
+            }
+            else {
+                this.clients.put(nickname, client);
+                System.out.println("Client " + nickname + " connected");
+            }
+            //TODO routine che comunica lo stato della lobby al nuovo giocatore
         }
     }
 
     // here server methods (from VirtualServerRmi interface)
     @Override
-    public void createGame(String gametype) throws IllegalArgumentException, GameAlreadyStartedExc {
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IllegalArgumentException, GameAlreadyStartedExc {
        try {
-           controller.createGame(gametype);
+           controller.createGame(gameType);
+           controller.getGame().addPlayer(nickname, color);
            // some method to show the creation of the new game.
-           System.out.println("Game successflully created. If you want to play enter the game with ....");
+           System.out.println("Game successfully created by "+nickname);
+           //update success
+            for(VirtualClientRmi client : clients.values()){
+                client.reportGameCreationSuccessfull(gameType,nickname,color);
+            }
+
        } 
        catch (Exception e) {
-            // TODO notify only target client, but for testing all:
-
-           for (VirtualClientRmi virtualClientRmi : clients) {
                try {
-                   virtualClientRmi.reportError(e.getMessage());
-               } 
-               catch (RemoteException i) {
-                   // idk, if unreachable maybe disconnect so remove player?
+                   clients.get(nickname).reportError(e.getMessage());
                }
-           }
-           
+               catch (RemoteException i) {
+                   //TODO: idk, if unreachable maybe disconnect so remove player?
+               }
        } 
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc {
+        try {
+            controller.getGame().addPlayer(nickname, color);
+            // some method to show the creation of the new game.
+            System.out.println(nickname+" joined the game");
+            //update success
+            for(VirtualClientRmi client : clients.values()){
+                client.reportJoinedLobby(nickname,color);
+            }
+
+        }
+        catch (Exception e) {
+            try {
+                clients.get(nickname).reportError(e.getMessage());
+            }
+            catch (RemoteException i) {
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
     }
 }

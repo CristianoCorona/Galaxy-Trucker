@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
@@ -8,10 +9,16 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 import java.util.Scanner;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     final VirtualServerRmi server;
+    String nickname; //TODO: dobbiamo capire quando e come chiederlo al giocatore
     // TODO need a class to connect to the mini model in the view...
+
+    ExecutorService threadPool = Executors.newCachedThreadPool();
 
     public RmiClient(VirtualServerRmi server) throws RemoteException {
         super();
@@ -30,20 +37,61 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     }
 
     private void run() throws RemoteException {
-        this.server.connect(this);
+        System.out.println("What's your nickname?");
+        Scanner sc = new Scanner(System.in);
+        nickname = sc.nextLine();
+        try {
+            this.server.connect(this, nickname);
+        }
+        catch(Exception e) {
+            System.err.println(e.getMessage());
+            run();
+        }
         this.runCli();
     }
 
     private void runCli() throws RemoteException {
         while (true) {
             Scanner scanner = new Scanner(System.in);
+            String gameType;
+            int colorIndex;
+            PlayerColor color;
+
             System.out.print("> ");
             switch (scanner.next()) {
                 // TODO Different cases for different client actions
-                
                 case "create_game": // create_game gametype
-                    server.createGame(scanner.nextLine());
+                    gameType = scanner.next();
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    threadPool.submit(()->{
+                    try {
+                        server.createGame(gameType,nickname,color);
+                    }
+                     catch (RemoteException e) {
+                        System.err.println("Errore RMI: " + e.getMessage());
+                }});
                     break;
+                case "join_game":
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    threadPool.submit(()->{
+                        try {
+                            server.joinGame(nickname,color);
+                        }
+                        catch (RemoteException e) {
+                            System.err.println("Errore RMI: " + e.getMessage());
+                        }});
+                    break;
+                default: System.out.println("Comando invalido");
             }
         }
     }
@@ -53,5 +101,14 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     public void reportError(String error) throws RemoteException {
         System.out.println("Error: " + error);
     }
-    
+
+    @Override
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
+        System.out.println("Game created successfully from "+ nickname);
+    }
+
+    @Override
+    public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
+        System.out.println("New friend! His name is "+ nickname);
+    }
 }

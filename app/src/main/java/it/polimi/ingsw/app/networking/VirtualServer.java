@@ -1,6 +1,11 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
 public interface VirtualServer {
     // Common Model functions RMI and Socket
-    void createGame(String game_type) throws Exception;
+    void connect(VirtualClientRmi client, String nickname) throws Exception;
+    void createGame(String gameType, String nickname, PlayerColor color) throws Exception;
+    void joinGame(String nickname, PlayerColor color) throws Exception;
 }

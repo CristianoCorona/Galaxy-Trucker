@@ -3,7 +3,6 @@ module it.polimi.ingsw.app {
     requires javafx.fxml;
     requires java.desktop;
 
-
     requires com.fasterxml.jackson.databind;
     requires java.rmi;
 
@@ -19,4 +18,6 @@ module it.polimi.ingsw.app {
 
 
     exports it.polimi.ingsw.app;
+    exports it.polimi.ingsw.app.networking.rmi.client to java.rmi;
+    exports it.polimi.ingsw.app.networking.rmi.server to java.rmi;
 }
