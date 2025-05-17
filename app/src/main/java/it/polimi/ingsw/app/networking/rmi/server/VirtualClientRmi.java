@@ -1,8 +1,10 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.File;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
@@ -16,6 +18,9 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     @Override
     void reportError(String error_message) throws RemoteException;
 
+
+    @Override
+    void updateState(State newState) throws RemoteException;
     //Assembling
     @Override
     void reportPickedComponent(int component_id) throws RemoteException;

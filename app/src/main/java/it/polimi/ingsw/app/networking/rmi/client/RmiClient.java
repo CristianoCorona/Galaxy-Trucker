@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.rmi.NotBoundException;
@@ -17,6 +18,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     final VirtualServerRmi server;
     String nickname; //TODO: dobbiamo capire quando e come chiederlo al giocatore
     // TODO need a class to connect to the mini model in the view...
+    PlayerColor myColor; //TODO AUX field; will be in the mini model
 
     ExecutorService threadPool = Executors.newCachedThreadPool();
 
@@ -71,9 +73,10 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                     threadPool.submit(()->{
                     try {
                         server.createGame(gameType,nickname,color);
+                        myColor = color;
                     }
-                     catch (RemoteException e) {
-                        System.err.println("Errore RMI: " + e.getMessage());
+                     catch (Exception e) {
+                        System.err.println(e.getMessage());
                 }});
                     break;
                 case "join_game":
@@ -86,9 +89,10 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                     threadPool.submit(()->{
                         try {
                             server.joinGame(nickname,color);
+                            myColor = color;
                         }
-                        catch (RemoteException e) {
-                            System.err.println("Errore RMI: " + e.getMessage());
+                        catch (Exception e) {
+                            System.err.println(e.getMessage());
                         }});
                     break;
                 case "rejoin_game":
@@ -96,11 +100,28 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                         try {
                             server.rejoinGame(nickname);
                         }
-                        catch (RemoteException e) {
-                            System.err.println("Errore RMI: " + e.getMessage());
+                        catch (Exception e) {
+                            System.err.println(e.getMessage());
                         }});
                     break;
-
+                case "start_game":
+                    threadPool.submit(()->{
+                        try {
+                            server.startGame();
+                        }
+                        catch (Exception e) {
+                            System.err.println(e.getMessage());
+                        }});
+                    break;
+                case "pick_component":
+                    threadPool.submit(()->{
+                        try {
+                            server.pickSecretComponent(myColor);
+                        }
+                        catch (Exception e) {
+                            System.err.println( e.getMessage());
+                        }});
+                        break;
                 default: System.out.println("Comando invalido");
             }
         }
@@ -131,5 +152,10 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     @Override
     public void reportPickedComponent(int component_id) throws RemoteException {
         System.out.println("Picked component: "+ component_id);
+    }
+
+    @Override
+    public void updateState(State newState) throws RemoteException {
+        System.out.println("Updating state to "+newState);
     }
 }

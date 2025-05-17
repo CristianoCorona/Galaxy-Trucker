@@ -1,6 +1,9 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.File;
 
 public interface VirtualClient {
     // Common View functions RMI and Socket
@@ -9,6 +12,8 @@ public interface VirtualClient {
     void reportError(String error_message) throws Exception;
     void reportRejoinedLobby(String nickname) throws Exception;
 
+
+    void updateState(State newState) throws Exception;
     //assembling
     void reportPickedComponent(int component_id) throws Exception;
 }

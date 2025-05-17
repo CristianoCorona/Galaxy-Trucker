@@ -356,6 +356,8 @@ public abstract class Game{
 
     //getter
 
+    public State getCurr_state(){return curr_state;}
+
     public Player getPlayerFromColor(PlayerColor color){
         return starting_player.get(color);
     }

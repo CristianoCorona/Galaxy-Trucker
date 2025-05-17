@@ -24,6 +24,9 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     @Override
     void rejoinGame(String nickname) throws RemoteException, IllegalArgumentException;
 
+    @Override
+    void startGame() throws RemoteException, InvalidStateExc;
+
     //Assembling
     @Override
     void pickSecretComponent(PlayerColor color) throws RemoteException;

@@ -5,8 +5,10 @@ import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -132,6 +134,20 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             } catch (RemoteException i) {
                 //TODO: idk, if unreachable maybe disconnect so remove player?
             }
+        }
+    }
+
+    @Override
+    public void startGame() throws RemoteException, InvalidStateExc {
+        if(controller.getGame().getCurr_state()!= State.SET_UP){
+            throw  new InvalidStateExc();
+        }
+        if(State.SET_UP.canAdvance(controller.getGame())){
+            State.SET_UP.advanceAndStart(controller.getGame());
+        }
+
+        for(VirtualClientRmi client : clients.values()){
+            client.updateState(controller.getGame().getCurr_state());
         }
     }
 }
