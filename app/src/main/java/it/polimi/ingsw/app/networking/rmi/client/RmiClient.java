@@ -126,4 +126,10 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     public void reportRejoinedLobby(String nickname) throws RemoteException {
         System.out.println("Welcome back "+ nickname + "!");
     }
+
+    //ASSEMBLING
+    @Override
+    public void reportPickedComponent(int component_id) throws RemoteException {
+        System.out.println("Picked component: "+ component_id);
+    }
 }

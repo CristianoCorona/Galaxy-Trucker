@@ -3,9 +3,8 @@ package it.polimi.ingsw.app.networking.rmi.server;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
-import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.ArrayList;
@@ -19,6 +18,7 @@ import java.rmi.server.UnicastRemoteObject;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     final HashMap<String,VirtualClientRmi> clients = new HashMap<>();
+    final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
     final Controller controller;
 
     public RmiServer() throws RemoteException {
@@ -58,6 +58,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
        try {
            controller.createGame(gameType);
            controller.getGame().addPlayer(nickname, color);
+           colorToNick.put(color,nickname);
            // some method to show the creation of the new game.
            System.out.println("Game successfully created by "+nickname);
            //update success
@@ -80,6 +81,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc {
         try {
             controller.getGame().addPlayer(nickname, color);
+            colorToNick.put(color,nickname);
             // some method to show the creation of the new game.
             System.out.println(nickname+" joined the game");
             //update success
@@ -102,6 +104,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     public void rejoinGame(String nickname) throws IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
         try{
             controller.getGame().restoreActivePlayer(nickname);
+            //TODO if we removed from clients and colorToNick we should add back
             System.out.println("Player "+nickname+"successfully rejoined the game");
             for (VirtualClientRmi client : clients.values()){
                 client.reportRejoinedLobby(nickname);
@@ -111,6 +114,22 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw e;
             }
             catch (RemoteException i) {
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc {
+        try{
+            controller.getGame().pickSecretComponent(color);
+            System.out.println(color + " player picked a component");
+            Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID());
+        }catch (Exception e) {
+            try {
+                throw e;
+            } catch (RemoteException i) {
                 //TODO: idk, if unreachable maybe disconnect so remove player?
             }
         }

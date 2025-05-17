@@ -15,4 +15,9 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportRejoinedLobby(String nickname) throws RemoteException;
     @Override
     void reportError(String error_message) throws RemoteException;
+
+    //Assembling
+    @Override
+    void reportPickedComponent(int component_id) throws RemoteException;
+
 }

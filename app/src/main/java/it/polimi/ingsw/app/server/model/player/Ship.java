@@ -38,7 +38,7 @@ public class Ship {
         sideboard.add(Optional.empty());
         //add the starting cabin
         Connector pipe = new UniversalPipe();
-        Component starting_cabin=new Cabin(pipe,pipe,pipe,pipe);
+        Component starting_cabin=new Cabin(-1,pipe,pipe,pipe,pipe); //TODO use the actual starting cabin code!
         try{
             weldComponent(starting_cabin,starting_row,starting_col);
         }

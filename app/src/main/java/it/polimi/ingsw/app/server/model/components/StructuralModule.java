@@ -13,9 +13,10 @@ public class StructuralModule extends Component{
 
     @JsonCreator
     public StructuralModule(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn
             ){
-        super(conn[0],conn[1],conn[2],conn[3]);
+        super(componentID,conn[0],conn[1],conn[2],conn[3]);
         this.component_code = "StructuralModule";
     }
 }

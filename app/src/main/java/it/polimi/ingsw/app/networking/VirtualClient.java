@@ -8,4 +8,7 @@ public interface VirtualClient {
     void reportJoinedLobby(String nickname, PlayerColor color)throws Exception;
     void reportError(String error_message) throws Exception;
     void reportRejoinedLobby(String nickname) throws Exception;
+
+    //assembling
+    void reportPickedComponent(int component_id) throws Exception;
 }

@@ -9,4 +9,7 @@ public interface VirtualServer {
     void createGame(String gameType, String nickname, PlayerColor color) throws Exception;
     void joinGame(String nickname, PlayerColor color) throws Exception;
     void rejoinGame(String nickname) throws Exception; //to handle disconnections
+
+    //Assembling
+    void pickSecretComponent(PlayerColor color) throws Exception;
 }
