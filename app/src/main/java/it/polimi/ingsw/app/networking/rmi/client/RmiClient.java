@@ -91,6 +91,16 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                             System.err.println("Errore RMI: " + e.getMessage());
                         }});
                     break;
+                case "rejoin_game":
+                    threadPool.submit(()->{
+                        try {
+                            server.rejoinGame(nickname);
+                        }
+                        catch (RemoteException e) {
+                            System.err.println("Errore RMI: " + e.getMessage());
+                        }});
+                    break;
+
                 default: System.out.println("Comando invalido");
             }
         }
@@ -109,6 +119,11 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
 
     @Override
     public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
-        System.out.println("New friend! His name is "+ nickname);
+        System.out.println("New player joined! His name is "+ nickname);
+    }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws RemoteException {
+        System.out.println("Welcome back "+ nickname + "!");
     }
 }

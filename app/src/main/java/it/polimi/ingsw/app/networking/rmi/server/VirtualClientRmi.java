@@ -12,5 +12,7 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     @Override
     void reportJoinedLobby(String nickname, PlayerColor color)throws RemoteException;
     @Override
+    void reportRejoinedLobby(String nickname) throws RemoteException;
+    @Override
     void reportError(String error_message) throws RemoteException;
 }

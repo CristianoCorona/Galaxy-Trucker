@@ -90,7 +90,25 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         }
         catch (Exception e) {
             try {
-                clients.get(nickname).reportError(e.getMessage());
+                throw e;
+            }
+            catch (RemoteException i) {
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
+        try{
+            controller.getGame().restoreActivePlayer(nickname);
+            System.out.println("Player "+nickname+"successfully rejoined the game");
+            for (VirtualClientRmi client : clients.values()){
+                client.reportRejoinedLobby(nickname);
+            }
+        } catch (Exception e) {
+            try {
+                throw e;
             }
             catch (RemoteException i) {
                 //TODO: idk, if unreachable maybe disconnect so remove player?

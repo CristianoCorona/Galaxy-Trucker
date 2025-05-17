@@ -7,4 +7,5 @@ public interface VirtualClient {
     void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws Exception;
     void reportJoinedLobby(String nickname, PlayerColor color)throws Exception;
     void reportError(String error_message) throws Exception;
+    void reportRejoinedLobby(String nickname) throws Exception;
 }

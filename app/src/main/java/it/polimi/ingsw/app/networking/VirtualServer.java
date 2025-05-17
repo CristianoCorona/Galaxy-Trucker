@@ -8,4 +8,5 @@ public interface VirtualServer {
     void connect(VirtualClientRmi client, String nickname) throws Exception;
     void createGame(String gameType, String nickname, PlayerColor color) throws Exception;
     void joinGame(String nickname, PlayerColor color) throws Exception;
+    void rejoinGame(String nickname) throws Exception; //to handle disconnections
 }
