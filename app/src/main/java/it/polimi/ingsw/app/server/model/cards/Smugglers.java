@@ -27,7 +27,7 @@ public class Smugglers extends Card {
 
     @JsonCreator
     public Smugglers(
-            @JsonProperty("name") String name, 
+            //@JsonProperty("name") String name,
             @JacksonInject Game game, 
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
@@ -37,7 +37,7 @@ public class Smugglers extends Card {
             @JsonProperty("goods") List<GoodsType> goods, 
             @JsonProperty("strength") int strength
             ){
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("Smugglers", game, context, level, lostDays, rewardCredits, lostThings);
         this.goods = goods;
         this.strength = strength;
     }

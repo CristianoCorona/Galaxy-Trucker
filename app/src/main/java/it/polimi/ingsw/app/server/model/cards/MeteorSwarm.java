@@ -21,7 +21,7 @@ public class MeteorSwarm extends Card {
 
     @JsonCreator
     public MeteorSwarm(
-            @JsonProperty("name") String name, 
+            //@JsonProperty("name") String name,
             @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
@@ -30,7 +30,7 @@ public class MeteorSwarm extends Card {
             @JsonProperty("lostThings") int lostThings,  
             @JsonProperty("incomingMeteors") List<Hit> incomingMeteors
             ){
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("MeteorSwarm", game, context, level, lostDays, rewardCredits, lostThings);
         this.incomingMeteors = incomingMeteors;
         currentMeteor = null;
         count =0;

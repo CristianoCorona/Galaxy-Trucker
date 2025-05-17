@@ -18,7 +18,7 @@ public class DoubleCannon extends Cannon{
             @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn
     ){
-        super(componentID,conn[0],conn[1],conn[2],conn[3]);
+        super(componentID,conn);
         component_code = "DoubleCannon";
         strength = 2;
     }

@@ -20,17 +20,17 @@ public class Planets extends Card {
 
     @JsonCreator
     public Planets(
-            @JsonProperty("name") String name,
+            //@JsonProperty("name") String name,
             @JacksonInject Game game,
             @JacksonInject Context context,
             @JsonProperty("level") int level,
             @JsonProperty("lostDays") int lostDays,
-            @JsonProperty("lostThings") int lostThings,
             @JsonProperty("rewardCredits") int rewardCredits,
+            @JsonProperty("lostThings") int lostThings,
             @JsonProperty("planets") List<Planet> planets
     ){
 
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("Planets", game, context, level, lostDays, rewardCredits, lostThings);
         this.planets = planets;
     }
 

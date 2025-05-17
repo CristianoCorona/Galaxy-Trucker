@@ -21,7 +21,7 @@ public class OpenSpace extends Card {
 
     @JsonCreator
     public OpenSpace(
-           @JsonProperty("name") String name, 
+           //@JsonProperty("name") String name,
            @JacksonInject Game game, 
            @JacksonInject Context context, 
            @JsonProperty("level") int level, 
@@ -29,7 +29,7 @@ public class OpenSpace extends Card {
            @JsonProperty("rewardCredits") int rewardCredits, 
            @JsonProperty("lostThings") int lostThings
             ){
-        super(name, game,context, level, lostDays, rewardCredits, lostThings);
+        super("OpenSpace", game,context, level, lostDays, rewardCredits, lostThings);
         count=0; //I start from the first player; active players needs to be ordered when we start card resolution
         currentPlayer = null;
         usedDoubleEngines=new HashSet<>();

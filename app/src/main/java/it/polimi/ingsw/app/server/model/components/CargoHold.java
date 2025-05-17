@@ -28,7 +28,7 @@ public class CargoHold extends Component {
             @JsonProperty("connection") Connector[] conn,
             @JsonProperty("maxCompartments") int maxCompartments
     ) {
-        super(componentID, north, west, south, east);
+        super(componentID, conn[0], conn[1], conn[2], conn[3]);
         this.maxCompartments = maxCompartments;
         this.cargoArray = new ArrayList<>(maxCompartments);
         for(int i = 0; i < maxCompartments; i++)

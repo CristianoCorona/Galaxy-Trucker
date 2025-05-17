@@ -135,7 +135,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
 
     @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
-        System.out.println("Game created successfully from "+ nickname);
+        System.out.println("Game created successfully from "+ host);
     }
 
     @Override

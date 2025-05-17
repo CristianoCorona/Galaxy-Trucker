@@ -192,7 +192,7 @@ public class ShipTest {
     @Test
     public void testShipShouldDestroyComponent() throws EmptyExc,OutOfBoundsExc{
         assertTrue(ship.getComponents_map().containsKey("Cabin"));
-        Component test = new Cabin(-1,two,uni,smooth,uni);
+        Component test = new Cabin(two,uni,smooth,uni);
         ship.weldComponent(test,starting_row,starting_col+1);
         assertTrue(ship.getComponents_map().get("Cabin").contains(test));
         ship.destroyComponent(starting_row,starting_col);

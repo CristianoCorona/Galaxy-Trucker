@@ -37,20 +37,20 @@ class PlayerTest {
         player = new Player(PlayerColor.BLUE, "Turing", constraints);
 
         Component LB_Cannon = new Cannon(smooth, smooth, one, smooth);
-        Component LB_Cabin = new Cabin(-1,smooth, smooth, one, one);
+        Component LB_Cabin = new Cabin(smooth, smooth, one, one);
         Component doubleEngine = new DoubleEngine(one, smooth, smooth, two);
         Component LW_Cannon = new Cannon(smooth, smooth, one, smooth);
-        Component TopLeftCabin = new Cabin(-1,smooth, one, two, uni);
+        Component TopLeftCabin = new Cabin(smooth, one, two, uni);
         Component purpleLSS = new LifeSupportSystem(two, one, two, uni, "Purple");
         Component leftEngine = new  Engine(two, two, smooth, smooth);
         Component frontCannon = new Cannon(smooth, one, two, smooth);
         Component middleEngine = new Engine(uni, uni, smooth, uni);
         Component specialCargo1 = new SpecialCargoHold(smooth, smooth, two, smooth, 1);
-        Component battery = new BatteryComponent(-1,two, one, two, uni, 3);
+        Component battery = new BatteryComponent(two, one, two, uni, 3);
         Component orangeLSS = new LifeSupportSystem(two, uni, two, one, "Orange");
         Component rightEngine = new Engine(two, smooth, smooth, smooth);
         Component normalCargo3 = new CargoHold(smooth, one, uni, smooth, 3);
-        Component RB_Cabin = new Cabin(-1,uni, one, uni, smooth);
+        Component RB_Cabin = new Cabin(uni, one, uni, smooth);
         Component doubleCannon = new DoubleCannon(smooth, uni, smooth, smooth);
 
         LB_Cannon.leftRotate();

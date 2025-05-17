@@ -145,7 +145,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         if(State.SET_UP.canAdvance(controller.getGame())){
             State.SET_UP.advanceAndStart(controller.getGame());
         }
-
+        System.out.println("Game started: assembling state");
         for(VirtualClientRmi client : clients.values()){
             client.updateState(controller.getGame().getCurr_state());
         }

@@ -15,7 +15,7 @@ public class CabinTest{
 
     @BeforeEach
     void setUp(){
-        cabin = new Cabin(-1,connector, connector, connector, connector);
+        cabin = new Cabin(connector, connector, connector, connector);
     }
 
     @ParameterizedTest
