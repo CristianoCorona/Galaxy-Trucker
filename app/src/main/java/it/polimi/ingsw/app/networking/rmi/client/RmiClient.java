@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -58,6 +59,8 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
             String gameType;
             int colorIndex;
             PlayerColor color;
+            int x,y,componentID;
+            Orientation orientation;
 
             System.out.print("> ");
             switch (scanner.next()) {
@@ -122,6 +125,19 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                             System.err.println( e.getMessage());
                         }});
                         break;
+                case "weld_component":
+                    x = scanner.nextInt();
+                    y = scanner.nextInt();
+                    orientation = Orientation.NORTH; //TODO con il mini model leggeremo l'orientation della currentpick, aggiornata localmente a seguito di left e rightrotate
+                    threadPool.submit(()->{
+                        try {
+                            server.weldComponent(myColor,x,y,orientation);
+                        }
+                        catch (Exception e) {
+                            System.err.println( e.getMessage());
+                        }
+                    });
+                    break;
                 default: System.out.println("Comando invalido");
             }
         }
@@ -158,4 +174,10 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     public void updateState(State newState) throws RemoteException {
         System.out.println("Updating state to "+newState);
     }
+
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
+        System.out.println("Player "+ color + " placed Component "+ componentID + " in position "+x+", "+y);
+    }
 }
+

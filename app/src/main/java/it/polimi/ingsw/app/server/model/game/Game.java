@@ -10,6 +10,7 @@ import java.util.HashMap;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.flightboard.*;
 import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
@@ -173,10 +174,12 @@ public abstract class Game{
 
     }
 
-    public void weldComponent(PlayerColor color, int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
+    public void weldComponent(PlayerColor color, int row, int col, Orientation orientation) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
-
+        while(!target.getCurrentPick().getOrientation().equals(orientation)){ //TODO might be improved using a setter for orientation
+            target.getCurrentPick().leftRotate();
+        }
         target.weldComponent(row, col);
 
     }

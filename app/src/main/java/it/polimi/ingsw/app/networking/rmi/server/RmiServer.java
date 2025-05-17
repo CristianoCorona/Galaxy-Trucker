@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -148,6 +149,24 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         System.out.println("Game started: assembling state");
         for(VirtualClientRmi client : clients.values()){
             client.updateState(controller.getGame().getCurr_state());
+        }
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws RemoteException,InvalidSpaceExc, HandEmptyExc, WrongItemExc{
+        try{
+            Component welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            controller.getGame().weldComponent(color, x, y,orientation);
+            for(VirtualClientRmi client : clients.values()){
+                client.updateComponent(color,welding.getComponentID(), x, y , orientation);
+            }
+        } catch (Exception e) {
+            try{
+                throw e;
+            }
+            catch(RuntimeException i){
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
         }
     }
 }

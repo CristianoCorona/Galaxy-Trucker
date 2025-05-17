@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public interface VirtualServer {
@@ -13,4 +14,5 @@ public interface VirtualServer {
     void startGame() throws Exception;
     //Assembling
     void pickSecretComponent(PlayerColor color) throws Exception;
+    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws Exception;
 }

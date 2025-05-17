@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -24,5 +25,7 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     //Assembling
     @Override
     void reportPickedComponent(int component_id) throws RemoteException;
+    @Override
+    void updateComponent(PlayerColor color,int componentID, int x, int y, Orientation orientation) throws RemoteException;
 
 }

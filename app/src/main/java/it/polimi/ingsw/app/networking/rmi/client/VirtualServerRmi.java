@@ -2,9 +2,8 @@ package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
-import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.rmi.Remote;
@@ -30,4 +29,6 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     //Assembling
     @Override
     void pickSecretComponent(PlayerColor color) throws RemoteException;
+    @Override
+    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws RemoteException, InvalidSpaceExc, HandEmptyExc, WrongItemExc;
 }

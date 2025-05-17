@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -16,4 +17,5 @@ public interface VirtualClient {
     void updateState(State newState) throws Exception;
     //assembling
     void reportPickedComponent(int component_id) throws Exception;
+    void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws Exception;
 }
