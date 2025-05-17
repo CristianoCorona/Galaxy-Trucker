@@ -9,15 +9,18 @@ import it.polimi.ingsw.app.server.exceptions.NoMoreToRemoveExc;
 public class BatteryComponent extends Component {
     private int currentBatteries;
 
+    public BatteryComponent (Connector north, Connector west, Connector south,Connector east,int maxCapacity){
+        super(north, west, south, east);
+        component_code = "BatteryComponent";
+        this.currentBatteries = maxCapacity;
+    }
+
     @JsonCreator
     public BatteryComponent(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east, 
+            @JsonProperty("connection") Connector[] conn,
             @JsonProperty("maxCapacity") int maxCapacity
             ){
-        super(north, west, south, east);
+        super(conn[0],conn[1],conn[2],conn[3]);
         this.component_code = "BatteryComponent";
         this.currentBatteries = maxCapacity;
     }

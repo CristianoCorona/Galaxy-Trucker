@@ -70,7 +70,10 @@ public class FlightBoard{
             throw new EmptyExc();
         //todo: other players' positions change: this algorithm is unefficient, it has to be replaced with the iteration over the active_players array, obtained via the static getter method (or introduction of game attribute in flightboard)
         int removedPlayerPosition=board_track.get(index).getPlayer().getPosition();
-        this.board_track.set(index, null);
+        //we set the removed player position to -1
+        board_track.get(index).getPlayer().setPosition(-1);
+        //remove player's rocket from board
+        board_track.set(index, null);
 
         for (Rocket rocket : board_track) {
             if (rocket != null && rocket.getPlayer().getPosition() > removedPlayerPosition) { //there's a player and he was behind the removed one

@@ -15,7 +15,7 @@ public class Player {
     private final PlayerColor playerColor;
     private Ship ship;
     private int position;
-    private String nickname;
+    private final String nickname;
     private Component currentPick;
     private int destroyedComponents;
     private int credits;
@@ -242,7 +242,7 @@ public class Player {
     public Optional<Component> getComponent(int row, int col) throws OutOfBoundsExc{
             return ship.getFromGrid(row, col);
     }
-
+    //this method returns the credits earned from selling goods, but it doesn't set add them to the field!
     public int sellGoods(){
         int credits = 0;
 

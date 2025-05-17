@@ -6,14 +6,16 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 
 public class StructuralModule extends Component{
+    public StructuralModule(Connector north,Connector west,Connector south,Connector east){
+        super(north,west,south,east);
+        this.component_code = "StructuralModule";
+    }
+
     @JsonCreator
     public StructuralModule(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east
+            @JsonProperty("connection") Connector[] conn
             ){
-        super(north, west, south, east);
+        super(conn[0],conn[1],conn[2],conn[3]);
         this.component_code = "StructuralModule";
     }
 }

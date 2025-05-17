@@ -10,14 +10,16 @@ public class Cabin extends Component{
     private int num_crewmates;
     private Type type;
 
+    public Cabin (Connector north, Connector west, Connector south,Connector east){
+        super(north, west, south, east);
+        component_code = "Cabin";
+    }
+
     @JsonCreator
     public Cabin(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east
+            @JsonProperty("connection") Connector[] conn
             ){
-        super(north, west, south, east);
+        super(conn[0],conn[1],conn[2],conn[3]);
         component_code = "Cabin";
     }
 

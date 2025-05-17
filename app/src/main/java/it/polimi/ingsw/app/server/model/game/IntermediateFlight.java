@@ -139,91 +139,45 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void componentToSideBoard(PlayerColor color) throws HandEmptyExc ,NoMoreSpaceExc, WrongItemExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
+       checkInputPlayer(color);
+       Player target = starting_player.get(color);
 
-        Player target = starting_player.get(color);
+       target.toSideBoard(target.getCurrentPick());
 
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
-
-        try {
-            target.toSideBoard(target.getCurrentPick());
-        } 
-        catch(HandEmptyExc e){
-            throw e;
-        }
-        catch(NoMoreSpaceExc e){
-            throw e;
-        }
-        catch (WrongItemExc e) {
-            throw e;
-        }
    }
 
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc{
-        if (!starting_player.containsKey(color))
-            throw new IllegalArgumentException("This color is not in the game");
+       checkInputPlayer(color);
+       Player target = starting_player.get(color);
 
-        Player target = starting_player.get(color);
+        target.fromSideboard(index);
 
-        if(!active_players.contains(target))
-            throw new IllegalArgumentException("This player is not active");
-
-        try {
-            target.fromSideboard(index);
-        } 
-        catch(HandFullExc e){
-            throw e;
-        }
-        catch(InvalidSpaceExc e){
-            throw e;
-        }
-        catch(AlreadyFinishedExc e){
-            throw e;
-        }
    }
 
    @Override
    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
-       if (!starting_player.containsKey(color))
-           throw new IllegalArgumentException("This color is not in the game");
-
+       checkInputPlayer(color);
        Player target = starting_player.get(color);
-
-       if(!active_players.contains(target))
-           throw new IllegalArgumentException("This player is not active");
 
        if(target.getFullHand())
            throw new HandFullExc();
        if(target.isShipReady())
            throw new AlreadyFinishedExc();
 
-       try {
-           ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
-           flightboard.setScryDeck(null, index);
-           target.setScryDeck(scry_deck);
-           target.setDeckIndex(index);
-       } 
-       catch (DeckAlreadyTakenExc e) {
-           throw e;
-       }
-       catch (IllegalArgumentException e){
-           throw e;
-       }
+       ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
+       flightboard.setScryDeck(null, index);
+       target.setScryDeck(scry_deck);
+       target.setDeckIndex(index);
 
    }
 
    @Override
-   public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc {
-       if (!starting_player.containsKey(color))
-           throw new IllegalArgumentException("This color is not in the game");
-
+   public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc, IllegalStateException {
+       checkInputPlayer(color);
        Player target = starting_player.get(color);
-
        if(!active_players.contains(target))
-           throw new IllegalArgumentException("This player is not active");
+           throw new IllegalStateException("This player is not active");
 
        if(!target.getFullHand())
            throw new HandEmptyExc();
@@ -249,8 +203,8 @@ public class IntermediateFlight extends Game {
        flightboard.setScryDeck(null, 2);
 
        Collections.shuffle(aux);
-       Deque<Card> playdeck = new ArrayDeque<>(aux);
-       flightboard.setPlayDeck(playdeck);
+       Deque<Card> playDeck = new ArrayDeque<>(aux);
+       flightboard.setPlayDeck(playDeck);
    }
 
    @Override

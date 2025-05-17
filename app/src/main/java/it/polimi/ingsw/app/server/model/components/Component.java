@@ -1,5 +1,7 @@
 package it.polimi.ingsw.app.server.model.components;
 
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.ArrayList;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
@@ -232,4 +234,12 @@ public abstract class Component{
     public int getCol() {
         return col;
     }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        Component component = (Component) o;
+        return row == component.row && col == component.col && Objects.equals(component_code, component.component_code) && orientation == component.orientation && Objects.deepEquals(connection, component.connection);
+    }
+
 }

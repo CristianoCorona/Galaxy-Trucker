@@ -9,9 +9,7 @@ public enum State{
     SET_UP{
         @Override
         public boolean canAdvance(Game game){
-            if(game.starting_player.size() > 1)
-                return true;
-            return false;
+            return game.starting_player.size() > 1;
         }
         @Override
         public void advanceAndStart(Game game){
@@ -74,7 +72,7 @@ public enum State{
         @Override
         public boolean canAdvance(Game game){
            for (Player player : game.active_players){ 
-               if(!player.isShipReady() || !player.isValidShip())
+               if(!player.isShipReady() || !player.isValidShip()) //todo: it should always be and remain Valid in this phase (?)
                    return false;
            } 
            return true;

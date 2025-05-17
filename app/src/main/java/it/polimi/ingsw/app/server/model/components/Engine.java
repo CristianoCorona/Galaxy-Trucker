@@ -9,16 +9,19 @@ import it.polimi.ingsw.app.server.model.components.connectors.*;
 public class Engine extends Component{
     protected int strength;
 
-    @JsonCreator
-    public Engine(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east
-            ){
+    public Engine (Connector north, Connector west, Connector south,Connector east){
         super(north, west, south, east);
         component_code = "Engine";
-        strength = 1; // already setted
+        strength = 1;
+    }
+
+    @JsonCreator
+    public Engine(
+            @JsonProperty("connection") Connector[] conn
+    ){
+        super(conn[0],conn[1],conn[2],conn[3]);
+        component_code = "Engine";
+        strength = 1;
     }
 
     @Override

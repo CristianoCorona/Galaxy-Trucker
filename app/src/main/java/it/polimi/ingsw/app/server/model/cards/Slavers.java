@@ -1,18 +1,16 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import com.fasterxml.jackson.annotation.JacksonInject;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.player.Player;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JacksonInject;
 
 public class Slavers extends Card{
     private final int strength;
@@ -25,16 +23,16 @@ public class Slavers extends Card{
 
     @JsonCreator
     public Slavers(
-            @JacksonInject("name") String name, 
-            @JacksonInject Game game, 
-            @JacksonInject Context context, 
-            @JacksonInject("level") int level, 
-            @JacksonInject("lostDays") int lostDays, 
-            @JacksonInject("rewardCredits") int rewardCredits, 
-            @JacksonInject("lostThings") int lostThings, 
-            @JacksonInject("strength") int strength
+            //@JsonProperty("name") String name,
+            @JacksonInject Game game,
+            @JacksonInject Context context,
+            @JsonProperty("level") int level, 
+            @JsonProperty("lostDays") int lostDays, 
+            @JsonProperty("rewardCredits") int rewardCredits, 
+            @JsonProperty("lostThings") int lostThings, 
+            @JsonProperty("strength") int strength
             ){
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("Slavers", game, context, level, lostDays, rewardCredits, lostThings);
         this.strength = strength;
     }
 
@@ -126,9 +124,9 @@ public class Slavers extends Card{
 
     @Override
     public void show() {
-        HashMap<Player,Integer> results;
+        HashMap<String,Integer> results;
         results=context.evaluateCriterion();
-        currPlayerPower=results.get(currentPlayer);
+        currPlayerPower=results.get(currentPlayer.getNickname());
         if(currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);

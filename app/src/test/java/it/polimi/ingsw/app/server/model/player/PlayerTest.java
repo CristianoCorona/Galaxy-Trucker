@@ -1,6 +1,7 @@
 
 package it.polimi.ingsw.app.server.model.player;
 import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.cards.CriterionType;
 import it.polimi.ingsw.app.server.model.components.*;
 
 import it.polimi.ingsw.app.server.model.components.connectors.*;

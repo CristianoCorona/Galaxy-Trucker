@@ -6,21 +6,24 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 
 public class DoubleCannon extends Cannon{
+    public DoubleCannon (Connector north, Connector west, Connector south,Connector east){
+        super(north, west, south, east);
+        component_code = "DoubleCannon";
+        strength = 2;
+    }
+
     @JsonCreator
     public DoubleCannon(
-            @JsonProperty("connection[0]") Connector north, 
-            @JsonProperty("connection[1]") Connector west, 
-            @JsonProperty("connection[2]") Connector south, 
-            @JsonProperty("connection[3]") Connector east
-            ){
-        super(north, west, south, east);
-        this.component_code = "DoubleCannon";
+            @JsonProperty("connection") Connector[] conn
+    ){
+        super(conn[0],conn[1],conn[2],conn[3]);
+        component_code = "DoubleCannon";
         strength = 2;
     }
 
     @Override
     public void setPrimaryInfo(int info) {
-        // Assuming orientation aligned with direction of the cannon.
+        // Assuming orientation aligned with direction of the DoubleCannon.
         if (Orientation.values()[info] == Orientation.NORTH)
             strength = 2;
         else

@@ -4,23 +4,27 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ArrayDeque;
 
+import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import java.io.File;
 
+import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
-import it.polimi.ingsw.app.server.model.cards.Card;
+import it.polimi.ingsw.app.server.model.game.Game;
+import it.polimi.ingsw.app.server.model.game.HourGlass;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
 import java.io.IOException;
 import java.util.Deque;
 
-public class FirstFlight extends Game{
+public class FirstFlight extends Game {
     private final int hourglass_flips = 1;
     private final int tracksize = 24;
     private final int[] starting_positions = {0, 1, 3, 6};
@@ -75,7 +79,7 @@ public class FirstFlight extends Game{
 
                if (type.equals("LifeSupportSystem")) {
                    // Override: forza il tipo a StructuralModule
-                   ((ObjectNode) node).put("type", "StructuralModule");
+                   //((ObjectNode) node).put("type", "StructuralModule");
                }
                Component component = mapper.treeToValue(node, Component.class);
                components.add(component);
@@ -86,8 +90,8 @@ public class FirstFlight extends Game{
 
        Collections.shuffle(components);
        ArrayDeque<Component> secret_pile = new ArrayDeque<>();
-       for (Component component : components){ 
-           int iter = (int) Math.random() * 4;
+       for (Component component : components){
+           int iter = (int) (Math.random() * 4);
            for ( ; iter > 0; iter--)
                component.rightRotate();
            secret_pile.add(component);
@@ -99,6 +103,27 @@ public class FirstFlight extends Game{
    @Override
    public void setDecks(File jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
+
+       mapper.registerSubtypes(
+               AbandonedShip.class,
+               AbandonedStation.class,
+               CombatZone.class,
+               Epidemic.class,
+               MeteorSwarm.class,
+               OpenSpace.class,
+               Pirates.class,
+               Planet.class,
+               Sabotage.class,
+               Slavers.class,
+               Smugglers.class,
+               Stardust.class
+       );
+
+       mapper.setInjectableValues(new InjectableValues.Std()
+               .addValue(Game.class, this)
+               .addValue(Context.class, context) // Assicurati che sia disponibile
+       );
+
        ArrayList<Card> firstFlightCards = new ArrayList<>();
 
        try {
@@ -108,16 +133,22 @@ public class FirstFlight extends Game{
                    JsonNode firstFlightNode = node.get("firstFlight");
 
                    if (firstFlightNode.asBoolean()){
-                       Card card = mapper.treeToValue(node, Card.class);
-                       firstFlightCards.add(card);
+                       try {
+                           Card card = mapper.treeToValue(node, Card.class);
+                           firstFlightCards.add(card);
+                       }
+                       catch (Exception e) {
+                           System.err.println("Errore deserializzando nodo: " + node.toPrettyString());
+                           throw e;
+                       }
                    }
                }
            }
-       } 
+       }
        catch (Exception e) {
            throw new RuntimeException("Error serializing JSON file", e);
        }
-       
+
        ArrayDeque<Card> playdeck = new ArrayDeque<>(firstFlightCards);
        this.flightboard.setPlayDeck(playdeck);
    }
@@ -172,4 +203,13 @@ public class FirstFlight extends Game{
        if(winner != null)
            winner.addCredits(2);
    }
+    //alien cannot be placed in this game
+    @Override
+    public void addCrewmate(PlayerColor color, int row, int col, int type) throws InvalidStateExc, InvalidComponentExc, InvalidSpaceExc, AlreadyFinishedExc {
+        if(type!=0){ //assuming 0 is human
+            throw new InvalidStateExc("You cannot add an alien in a FirstFlight");
+        }
+        else
+            super.addCrewmate(color,row,col,type);
+    }
 }
