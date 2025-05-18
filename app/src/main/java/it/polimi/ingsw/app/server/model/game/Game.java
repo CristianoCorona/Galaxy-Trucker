@@ -58,30 +58,37 @@ public abstract class Game{
             prev_state = curr_state;
     }
 
-    public void removeActivePlayer(String nickname){
-        for(Player player : active_players){
-            if(player.getNickname().equals(nickname))
-                active_players.remove(player);
-            else
-                throw new IllegalArgumentException("This player is already inactive or is not present");
+    public void removeActivePlayer(String nickname) {
+        boolean removed = active_players.removeIf(player -> player.getNickname().equals(nickname));
+        if (!removed) {
+            throw new IllegalArgumentException("Player '" + nickname + "' is not active or does not exist");
         }
     }
 
-    public void restoreActivePlayer(String nickname){
-        boolean ispresent = false;
-        for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
-            if(entry.getValue().getNickname().equals(nickname))
-                ispresent = true;
-        }
-        if (!ispresent)
-            throw new IllegalArgumentException("This player is not in the Game");
+    public void restoreActivePlayer(String nickname) {
+        // Checking if this player was a starter
+        boolean isPresent = starting_player.values().stream()
+                .anyMatch(p -> p.getNickname().equals(nickname));
 
-        for(Player player : active_players){
-            if(player.getNickname().equals(nickname))
-                throw new IllegalArgumentException("This player is already active");
-            else
-                active_players.add(player);
+        if (!isPresent) {
+            throw new IllegalArgumentException("Player not in starting players");
         }
+
+        // Checking if player is already active
+        boolean isAlreadyActive = active_players.stream()
+                .anyMatch(p -> p.getNickname().equals(nickname));
+
+        if (isAlreadyActive) {
+            throw new IllegalArgumentException("Player already active");
+        }
+
+        //adding player back to active_players
+        Player playerToRestore = starting_player.values().stream()
+                .filter(p -> p.getNickname().equals(nickname))
+                .findFirst()
+                .orElseThrow();
+
+        active_players.add(playerToRestore);
     }
     
     public void orderActivePlayers(){
@@ -382,6 +389,10 @@ public abstract class Game{
     //testing purposes
     public ArrayDeque<Component> getSecret_components() {
         return new ArrayDeque<>(secret_components);
+    }
+
+    public HashMap<PlayerColor, Player> getStarting_player() {
+        return starting_player;
     }
 }
 
