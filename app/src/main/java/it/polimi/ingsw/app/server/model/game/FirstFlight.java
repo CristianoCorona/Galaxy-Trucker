@@ -154,7 +154,9 @@ public class FirstFlight extends Game {
    }
 
    @Override
-   public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc{} //there's no sideboard
+   public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc{
+        throw new InvalidStateExc("Sideboard not available in FirstFlight");
+   } //there's no sideboard
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc{} //there's no sideboard
 

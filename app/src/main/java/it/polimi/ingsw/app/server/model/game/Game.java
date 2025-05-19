@@ -183,7 +183,7 @@ public abstract class Game{
         target.weldComponent(row, col);
 
     }
-    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
+    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc;
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discardComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{

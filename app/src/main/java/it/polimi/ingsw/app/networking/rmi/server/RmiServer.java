@@ -7,7 +7,9 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
+import it.polimi.ingsw.app.server.model.player.Ship;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -18,6 +20,7 @@ import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
+import java.util.Optional;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     final HashMap<String,VirtualClientRmi> clients = new HashMap<>();
@@ -157,6 +160,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         try{
             Component welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
             controller.getGame().weldComponent(color, x, y,orientation);
+            System.out.println("Player "+ color + " placed Component "+ welding.getComponentID() + " in position "+x+", "+y);
             for(VirtualClientRmi client : clients.values()){
                 client.updateComponent(color,welding.getComponentID(), x, y , orientation);
             }
@@ -165,6 +169,25 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw e;
             }
             catch(RuntimeException i){
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws RemoteException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc{
+        try{
+            Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            controller.getGame().componentToSideBoard(color);
+            System.out.println(color+"player stored a component to Sideboard");
+            Ship ship = controller.getGame().getPlayerFromColor(color).getShip();
+            clients.get(colorToNick.get(color)).reportInsertionToSideboard(ship.getSideboard().indexOf(Optional.of(component))); //TODO not sure it works with Optional
+        } catch(Exception e) {
+            try{
+                throw e;
+            }
+            catch(RemoteException i){
+                System.err.println(i.getMessage());
                 //TODO: idk, if unreachable maybe disconnect so remove player?
             }
         }

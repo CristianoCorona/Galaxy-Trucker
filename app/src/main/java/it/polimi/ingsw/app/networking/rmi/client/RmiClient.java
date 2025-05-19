@@ -138,7 +138,17 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                         }
                     });
                     break;
-                default: System.out.println("Comando invalido");
+                case "to_sideboard":
+                    threadPool.submit(()->{
+                        try {
+                            server.componentToSideboard(myColor);
+                        }
+                        catch (Exception e) {
+                            System.err.println(e.getMessage());
+                        }
+                    });
+                    break;
+                default: System.err.println("Comando invalido");
             }
         }
     }
@@ -178,6 +188,11 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     @Override
     public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
         System.out.println("Player "+ color + " placed Component "+ componentID + " in position "+x+", "+y);
+    }
+
+    @Override
+    public void reportInsertionToSideboard(int index) throws RemoteException{
+        System.out.println("Component stored in sideboard slot "+index);
     }
 }
 

@@ -18,4 +18,5 @@ public interface VirtualClient {
     //assembling
     void reportPickedComponent(int component_id) throws Exception;
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws Exception;
+    void reportInsertionToSideboard(int index) throws Exception;
 }

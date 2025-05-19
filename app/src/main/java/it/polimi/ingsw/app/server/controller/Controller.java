@@ -37,4 +37,5 @@ public class Controller {
     public Game getGame() {
        return this.game; 
     }
+    public String getGameType() {return  this.gameType;}
 }

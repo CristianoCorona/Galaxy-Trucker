@@ -15,4 +15,5 @@ public interface VirtualServer {
     //Assembling
     void pickSecretComponent(PlayerColor color) throws Exception;
     void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws Exception;
+    void componentToSideboard(PlayerColor color) throws Exception;
 }
