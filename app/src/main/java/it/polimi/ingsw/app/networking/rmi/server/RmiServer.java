@@ -204,9 +204,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             } 
-            catch (RuntimeException i) {
+            catch (RemoteException i) {
                 System.err.println(i.getMessage());
-                // TODO: handle exception
+                //TODO: idk, if unreachable maybe disconnect so remove player?
             }
         }
     }
@@ -222,9 +222,27 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             } 
-            catch (RuntimeException i) {
+            catch (RemoteException i) {
                 System.err.println(i.getMessage());
-                // TODO: handle exception
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws RuntimeException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+        try{
+            controller.getGame().scryPrepDeck(color, index);
+            System.out.println("Player "+ color + " took deck in position"+ (index+1));
+            for(VirtualClientRmi client : clients.values()){
+                client.reportDeckTaken(color, index); 
+            }
+        } catch (Exception e) {
+            try{
+                clients.get(colorToNick.get(color)).reportError(e.getMessage());
+            }
+            catch(RemoteException i){
+                System.err.println(i.getMessage());
+                //TODO: idk, if unreachable maybe disconnect so remove player?
             }
         }
     }
