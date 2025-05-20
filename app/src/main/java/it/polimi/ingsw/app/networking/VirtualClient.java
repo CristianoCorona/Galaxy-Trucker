@@ -23,4 +23,5 @@ public interface VirtualClient {
     void reportDiscart(String component_code) throws Exception;
     void reportDeckTaken(PlayerColor color, int index) throws Exception;
     void reportDeckAvailable(PlayerColor color, int index) throws Exception;
+    void reportPlayerPlacedRocket(PlayerColor color, int position) throws Exception;
 }

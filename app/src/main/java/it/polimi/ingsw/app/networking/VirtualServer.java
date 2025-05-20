@@ -20,4 +20,6 @@ public interface VirtualServer {
     void discartComponent(PlayerColor color) throws Exception;
     void scryDeck(PlayerColor color, int index) throws Exception;
     void stopScrying(PlayerColor color) throws Exception;
+    // TODO: fliphourglass
+    void placeRocket(PlayerColor color, int position) throws Exception;
 }

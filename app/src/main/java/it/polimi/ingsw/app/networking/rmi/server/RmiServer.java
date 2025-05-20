@@ -265,4 +265,22 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             }
         }
     }
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws Exception, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
+        try{
+            controller.getGame().placeRocket(color, position);
+            System.out.println("Player "+ color + " placed his rocket in "+ position+" position");
+            for(VirtualClientRmi client : clients.values()){
+                client.reportPlayerPlacedRocket(color, position);
+            }
+        } catch (Exception e) {
+            try{
+                clients.get(colorToNick.get(color)).reportError(e.getMessage());
+            }
+            catch(RemoteException i){
+                System.err.println(i.getMessage());
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
 }

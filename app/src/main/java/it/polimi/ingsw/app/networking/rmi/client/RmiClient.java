@@ -190,6 +190,17 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                         }
                     });
                     break;
+                case "place_rocket":
+                    x = scanner.nextInt();
+                    threadPool.submit(()->{
+                        try {
+                            server.placeRocket(myColor, x);
+                        }
+                        catch (Exception e) {
+                            System.err.println( e.getMessage());
+                        }
+                    });
+                    break;
                 default: System.err.println("Comando invalido");
             }
         }
@@ -255,6 +266,11 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     @Override
     public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
         System.out.println(color+" Player returned deck in position "+(index+1));
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
+        System.out.println(color+" Player placed his rocket in "+position+" position");
     }
 }
 
