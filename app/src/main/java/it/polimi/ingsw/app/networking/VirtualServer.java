@@ -17,4 +17,5 @@ public interface VirtualServer {
     void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws Exception;
     void componentToSideboard(PlayerColor color) throws Exception;
     void componentFromSideboard(PlayerColor color, int index) throws Exception;
+    void discartComponent(PlayerColor color) throws Exception;
 }

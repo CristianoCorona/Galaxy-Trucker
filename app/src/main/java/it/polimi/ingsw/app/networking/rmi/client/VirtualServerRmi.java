@@ -35,4 +35,6 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void componentToSideboard(PlayerColor color) throws RemoteException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc;
     @Override
     void componentFromSideboard(PlayerColor color, int index) throws RemoteException, EmptyExc, HandFullExc, AlreadyFinishedExc;
+    @Override
+    void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
 }

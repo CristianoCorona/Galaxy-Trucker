@@ -31,5 +31,6 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportInsertionToSideboard(int index) throws RemoteException;
     @Override
     void reportPickedFromSideboard(String component_code, int index) throws RemoteException;
-
+    @Override
+    void reportDiscart(String component_code) throws RemoteException;
 }
