@@ -32,7 +32,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     public static void main(String[] args) throws RemoteException, NotBoundException {
         final String serverName = "AdderServer";
 
-        Registry registry = LocateRegistry.getRegistry(args[0], args[1]);
+        Registry registry = LocateRegistry.getRegistry(args[0], Integer.parseInt(args[1]));
 
         VirtualServerRmi server = (VirtualServerRmi) registry.lookup(serverName);
 

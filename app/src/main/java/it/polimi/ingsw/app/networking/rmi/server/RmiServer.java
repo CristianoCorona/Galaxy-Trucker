@@ -37,7 +37,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
         VirtualServerRmi server = new RmiServer();
 
-        Registry registry = LocateRegistry.createRegistry((args[0]);
+        Registry registry = LocateRegistry.createRegistry((Integer.parseInt(args[0])));
 
         registry.rebind(serverName, server);
 
