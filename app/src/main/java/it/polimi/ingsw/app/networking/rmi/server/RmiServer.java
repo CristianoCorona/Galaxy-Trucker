@@ -246,4 +246,23 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             }
         }
     }
+    @Override
+    public void stopScrying(PlayerColor color) throws RuntimeException, HandEmptyExc, WrongItemExc {
+        try{
+            int deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+            controller.getGame().stopScrying(color);
+            System.out.println("Player "+ color + " returned deck in position"+ (deck_index+1));
+            for(VirtualClientRmi client : clients.values()){
+                client.reportDeckAvailable(color, deck_index);
+            }
+        } catch (Exception e) {
+            try{
+                clients.get(colorToNick.get(color)).reportError(e.getMessage());
+            }
+            catch(RemoteException i){
+                System.err.println(i.getMessage());
+                //TODO: idk, if unreachable maybe disconnect so remove player?
+            }
+        }
+    }
 }

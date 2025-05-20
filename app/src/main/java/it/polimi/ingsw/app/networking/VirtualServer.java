@@ -19,4 +19,5 @@ public interface VirtualServer {
     void componentFromSideboard(PlayerColor color, int index) throws Exception;
     void discartComponent(PlayerColor color) throws Exception;
     void scryDeck(PlayerColor color, int index) throws Exception;
+    void stopScrying(PlayerColor color) throws Exception;
 }
