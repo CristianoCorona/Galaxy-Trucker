@@ -29,5 +29,7 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void updateComponent(PlayerColor color,int componentID, int x, int y, Orientation orientation) throws RemoteException;
     @Override
     void reportInsertionToSideboard(int index) throws RemoteException;
+    @Override
+    void reportPickedFromSideboard(String component_code, int index) throws RemoteException;
 
 }

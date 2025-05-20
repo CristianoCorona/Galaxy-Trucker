@@ -192,4 +192,22 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             }
         }
     }
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws RemoteException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        try {
+            controller.getGame().componentFromSideBoard(color, index);
+            System.out.println(color+"player took component from Sideboard position "+(index+1));
+            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
+            clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_code, index);
+        } 
+        catch (Exception e) {
+            try {
+                clients.get(colorToNick.get(color)).reportError(e.getMessage());
+            } 
+            catch (RuntimeException i) {
+                System.err.println(i.getMessage());
+                // TODO: handle exception
+            }
+        }
+    }
 }
