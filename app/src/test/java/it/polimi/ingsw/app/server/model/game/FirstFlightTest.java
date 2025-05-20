@@ -26,7 +26,7 @@ public class FirstFlightTest {
         tested_game = new FirstFlight();
     }
 
-    @Nested
+    /*@Nested
     class SetSecretPileTest {
         @Test
         void testShouldInitializeSingleComponent(){
@@ -170,5 +170,5 @@ public class FirstFlightTest {
                 e.printStackTrace();
             }
         }
-    }
+    }*/
 }

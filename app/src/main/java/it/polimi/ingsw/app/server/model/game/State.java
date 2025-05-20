@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model.game;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 
 import it.polimi.ingsw.app.server.model.player.*;
 
@@ -13,15 +14,24 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
-            File component_json = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
-            File card_json = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
+
             try {
-                game.setSecretPile(component_json);
-                game.setDecks(card_json);
-            } 
-            catch (IOException e) {
-                System.err.println("Error deserializing JSON file");
+                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
+                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
+                if (inputComponents == null) {
+                    throw new RuntimeException("File components.json non trovato nel classpath");
+
+                }
+                else if (inputCards == null) {
+                    throw new RuntimeException("File card.json non trovato nel classpath");
+                }
+                game.setSecretPile(inputComponents);
+                game.setDecks(inputCards);
             }
+            catch(IOException e){
+                System.err.println("Error while configuring Json files");
+            }
+
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
         }
