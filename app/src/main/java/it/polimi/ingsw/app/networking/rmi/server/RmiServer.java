@@ -37,7 +37,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
         VirtualServerRmi server = new RmiServer();
 
-        Registry registry = LocateRegistry.createRegistry(1234);
+        Registry registry = LocateRegistry.createRegistry((args[0]);
 
         registry.rebind(serverName, server);
 
@@ -229,7 +229,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         }
     }
     @Override
-    public void scryDeck(PlayerColor color, int index) throws RuntimeException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+    public void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
         try{
             controller.getGame().scryPrepDeck(color, index);
             System.out.println("Player "+ color + " took deck in position"+ (index+1));
@@ -247,7 +247,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         }
     }
     @Override
-    public void stopScrying(PlayerColor color) throws RuntimeException, HandEmptyExc, WrongItemExc {
+    public void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
         try{
             int deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
             controller.getGame().stopScrying(color);

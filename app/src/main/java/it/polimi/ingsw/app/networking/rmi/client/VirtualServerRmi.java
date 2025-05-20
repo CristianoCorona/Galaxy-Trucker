@@ -38,9 +38,9 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     @Override
     void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
     @Override
-    void scryDeck(PlayerColor color, int index) throws RuntimeException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
+    void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
     @Override
-    void stopScrying(PlayerColor color) throws RuntimeException, HandEmptyExc, WrongItemExc; 
+    void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
     @Override
     void placeRocket(PlayerColor color, int position) throws Exception, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
 }
