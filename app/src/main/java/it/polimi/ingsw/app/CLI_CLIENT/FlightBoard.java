@@ -1,0 +1,45 @@
+package it.polimi.ingsw.app.CLI_CLIENT;
+
+
+import it.polimi.ingsw.app.CLI_CLIENT.player.Rocket;
+
+import java.io.Serializable;
+import java.util.*;
+
+public class FlightBoard implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    private final int tracksize;
+    private final List<Optional<Rocket>> board_track;
+    private List<Integer> occupiedStartingSlots;
+    private final int[] starting_positions;
+
+    public FlightBoard(int tracksize, int[] starting_positions) {
+        // initialize board_track with correct size
+        this.tracksize = tracksize;
+        this.board_track=new ArrayList<>(Collections.nCopies(tracksize,Optional.empty()));
+        this.starting_positions = starting_positions;
+    }
+
+    //I only need setRocket() and removeRocket  to place(or move) or remove a rocket at the given track index
+    public void setRocket(Rocket rocket, int index){
+        board_track.set(index,Optional.ofNullable(rocket));
+    }
+
+    public void removeRocket(int index){
+        board_track.set(index,null);
+    }
+
+    public int getTracksize() {
+        return tracksize;
+    }
+
+
+    //return which starting slot are already occupied
+    public List<Integer> getOccupiedStartingSlots() {
+        return Collections.unmodifiableList(occupiedStartingSlots);
+    }
+}
+
+
+
