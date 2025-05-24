@@ -1,4 +1,139 @@
 package it.polimi.ingsw.app.TUI.states;
 
-public class Login {
+import it.polimi.ingsw.app.TUI.core.TUIState;
+import it.polimi.ingsw.app.TUI.utils.TerminalHelper;
+
+import java.nio.channels.SelectableChannel;
+import java.util.Arrays;
+import java.util.Scanner;
+import java.util.Set;
+
+public class Login extends TUIState {
+    private final Scanner scanner = new Scanner(System.in);
+    private String nickname = "";
+    private String color = "";
+    private int select = 0;
+    private boolean confirm = false;
+    private final Set<String> colors = Set.of("red,green,blue,yellow");
+    private boolean createGame;
+    private boolean flight ;
+    private boolean done=false;
+
+    @Override
+    public void render() {
+        clearScreen();
+        printBanner("GALXY TRUCKER LOGIN");
+
+        int w = TerminalHelper.getTerminalWidth();
+        int h = TerminalHelper.getTerminalHeight();
+        int boxW = 50, boxH = 12;
+        int x0 = (w-boxW)/2, y0 = (h-boxH)/2;
+        int x = x0+2, y = y0+2;
+
+        //nickname
+        System.out.print(TerminalHelper.ANSI_CYAN + "1) Enter your nickname: " + TerminalHelper.ANSI_RESET);
+        do {
+            System.out.print("> ");
+            nickname = scanner.nextLine().trim();
+        } while (nickname.isEmpty() || nickname.length() > 15);
+
+        //color
+        System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color (red,green,blue,yellow):  ");
+        do {
+            System.out.print("> ");
+            try {
+                color = String.valueOf(color.contains(scanner.nextLine().trim().toLowerCase()));
+            } catch (IllegalArgumentException e) {
+                color = null;
+            }
+        } while (color == null);
+
+        //join or create
+        System.out.print(TerminalHelper.ANSI_CYAN +
+                "3) (1) Join game    (2) Create game : " +
+                TerminalHelper.ANSI_RESET);
+        int choice;
+        do {
+            System.out.print("> ");
+            choice = parseInt(scanner.nextLine(), 1, 2);
+        } while (choice < 1 || choice > 2);
+        createGame = (choice == 2);
+
+        //if create -> first or intermediate flight?
+        if(createGame){
+            System.out.println(TerminalHelper.ANSI_CYAN +
+                    "4) Mode: (1) FirstFlight   (2) IntermediateFlight : " +
+                    TerminalHelper.ANSI_RESET);
+            int mode;
+            do {
+                System.out.print("> ");
+                mode = parseInt(scanner.nextLine(), 1, 2);
+            } while (mode < 1 || mode > 2);
+            flight = (mode == 2);
+
+        }
+        done = true;
+
+        //instruction
+        TerminalHelper.moveCursor(x0,y0+boxH-1);
+        System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");
+    }
+
+    //helper
+    private boolean validate() {
+        return !nickname.isEmpty()
+                && nickname.length()<=15
+                && colors.contains(color);
+    }
+
+    //helper
+    private int askNumber(int min, int max) {
+        int value = -1;
+        while (value < min || value > max) {
+            System.out.print("> ");
+            try {
+                value = Integer.parseInt(scanner.nextLine().trim());
+            } catch (NumberFormatException ignored) {}
+        }
+        return value;
+    }
+
+    //helper
+    private int parseInt(String s, int min, int max) {
+        try {
+            int v = Integer.parseInt(s.trim());
+            return (v >= min && v <= max) ? v : -1;
+        } catch (NumberFormatException e) {
+            return -1;
+        }
+    }
+
+    @Override
+    public void handleInput(String input) {
+        if (!done) return;
+
+        try {
+            if (createGame) {
+                if(flight)
+                    server.createGame("firstFlight",nickname, color);   //todo
+                else server.createGame("IntermediateFlight",nickname,color);    //todo
+            } else {
+                server.joinGame(nickname, color);       //todo
+            }
+        } catch (Exception e) {
+            System.out.println(TerminalHelper.ANSI_RED +
+                    "Error: " + e.getMessage() +
+                    TerminalHelper.ANSI_RESET);
+            System.out.println("Press Enter to retry...");
+            scanner.nextLine();
+            done = false;
+        }
+    }
+
+    @Override
+    public TUIState getNextState() {
+        return confirm
+                ? new Assembling()
+                : this;
+    }
 }

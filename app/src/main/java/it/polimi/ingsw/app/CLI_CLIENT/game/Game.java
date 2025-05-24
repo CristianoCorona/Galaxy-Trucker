@@ -144,6 +144,9 @@ public abstract class Game {
     public void flipHourGlass(PlayerColor color) {
         hourglass.flipHourglass();
     }
+    public HourGlass getHourGlass() {
+        return hourglass;
+    }
 
     public void placeRocket(PlayerColor color, int position) {
         Player target = starting_player.get(color);
