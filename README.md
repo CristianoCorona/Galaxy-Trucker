@@ -30,12 +30,12 @@ This project is a Java-based implementation of the table game **Galaxy Trucker**
 
 | Functionality    | State                                      | Notes                                                                    |
 |------------------|--------------------------------------------|--------------------------------------------------------------------------|
-| BaseRules        |  <span style="color:orange">80%</span>🟠 | In progress                                                              |
-| CompleteRules    |  <span style="color:green">75%</span> 🟠 | In progress                                                              |
-| Controller       |  <span style="color:orange">20%</span>   🟠 | Designing                                                                         |
-| CLI              |  <span style="color:green">0%</span>  🔴 |                                                                          |
-| GUI              |  <span style="color:green">0%</span>  🔴 |                                                                          |
-| Save-State       |  <span style="color:green">0%</span>  🔴 |                                                                          |
-| First Flight Mode|  <span style="color:green">0%</span>  🔴 |                                                                          |
-| RMI              |  <span style="color:red">0%</span>    🔴 |                                                                          |
-| Socket           |  <span style="color:red">0%</span>   🔴 |                                                                          |
+| BaseRules        |  <span style="color:yellow">95%</span>🟡 | Last bit of testing missing                                                |
+| CompleteRules    |  <span style="color:green">95%</span> 🟡 | Last bit of testing missing                                                |
+| Controller       |  <span style="color:orange">80%</span>🟡 | Finishing testing                                                          |
+| CLI              |  <span style="color:green">70%</span> 🟡 | Finished first iteration, need to integrate with main                      |
+| GUI              |  <span style="color:green">0%</span>  🔴 |                                                                            |
+| Save-State       |  <span style="color:green">0%</span>  🔴 |                                                                            |
+| First Flight Mode|  <span style="color:green">90%</span> 🟡 | Completed implementation in the model, finishing testing                   |
+| RMI              |  <span style="color:red">45%</span>   🟠 | Working first iteration (firt phases of the game)                          |
+| Socket           |  <span style="color:red">5%</span>    🟠 | Common networking interface                                                |
