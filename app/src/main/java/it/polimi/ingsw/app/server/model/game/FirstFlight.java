@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.game;
 
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.ArrayDeque;
@@ -55,7 +56,7 @@ public class FirstFlight extends Game {
    }
 
    @Override
-   public void setSecretPile(File jsonfile) throws IOException{
+   public void setSecretPile(InputStream jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
        mapper.registerSubtypes(
                StructuralModule.class,
@@ -78,7 +79,7 @@ public class FirstFlight extends Game {
                String type = node.get("type").asText();
 
                if (type.equals("LifeSupportSystem")) {
-                   // Override: forza il tipo a StructuralModule
+                   // Override: forza il tipo a StructuralModule TODO da debuggare/riconsiderare
                    //((ObjectNode) node).put("type", "StructuralModule");
                }
                Component component = mapper.treeToValue(node, Component.class);
@@ -101,7 +102,7 @@ public class FirstFlight extends Game {
    }
 
    @Override
-   public void setDecks(File jsonfile) throws IOException{
+   public void setDecks(InputStream jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
 
        mapper.registerSubtypes(
@@ -154,7 +155,9 @@ public class FirstFlight extends Game {
    }
 
    @Override
-   public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc{} //there's no sideboard
+   public void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc{
+        throw new InvalidStateExc("Sideboard not available in FirstFlight");
+   } //there's no sideboard
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc{} //there's no sideboard
 

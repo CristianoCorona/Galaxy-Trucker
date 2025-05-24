@@ -1,0 +1,46 @@
+package it.polimi.ingsw.app.networking.rmi.client;
+
+import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+
+public interface VirtualServerRmi extends Remote, VirtualServer {
+    // Specification of the interface
+    @Override
+    void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception;
+
+    @Override
+    void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException,IllegalArgumentException, GameAlreadyStartedExc;
+
+    @Override
+    void joinGame(String nickname, PlayerColor color) throws RemoteException, NoMoreSpaceExc, InvalidStateExc;
+
+    @Override
+    void rejoinGame(String nickname) throws RemoteException, IllegalArgumentException;
+
+    @Override
+    void startGame() throws RemoteException, InvalidStateExc;
+
+    //Assembling
+    @Override
+    void pickSecretComponent(PlayerColor color) throws RemoteException;
+    @Override
+    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws RemoteException, InvalidSpaceExc, HandEmptyExc, WrongItemExc;
+    @Override
+    void componentToSideboard(PlayerColor color) throws RemoteException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc;
+    @Override
+    void componentFromSideboard(PlayerColor color, int index) throws RemoteException, EmptyExc, HandFullExc, AlreadyFinishedExc;
+    @Override
+    void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
+    @Override
+    void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
+    @Override
+    void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
+    @Override
+    void placeRocket(PlayerColor color, int position) throws Exception, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
+}

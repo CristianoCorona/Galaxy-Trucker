@@ -1,6 +1,7 @@
 [
     {
         "type": "StructuralModule",
+        "componentID": 0,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -10,6 +11,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 1,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
@@ -19,6 +21,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 2,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -28,6 +31,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 3,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -37,6 +41,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 4,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
@@ -46,6 +51,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 5,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
@@ -55,6 +61,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 6,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -64,6 +71,7 @@
     },
     {
         "type": "StructuralModule",
+        "componentID": 7,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "OnePipe"},
@@ -74,6 +82,7 @@
 
     {
         "type": "LifeSupportSystem",
+        "componentID": 8,
         "connection":[
             {"type": "OnePipe"},
             {"type": "OnePipe"},
@@ -84,6 +93,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 9,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -94,6 +104,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 10,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -104,6 +115,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 11,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -114,6 +126,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 12,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -124,6 +137,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 13,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -134,6 +148,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 14,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -144,6 +159,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 15,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
@@ -154,6 +170,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 16,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -164,6 +181,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 17,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -174,6 +192,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 18,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "TwoPipe"},
@@ -184,6 +203,7 @@
     },
     {
         "type": "LifeSupportSystem",
+        "componentID": 19,
         "connection":[
             {"type": "OnePipe"},
             {"type": "TwoPipe"},
@@ -192,9 +212,9 @@
         ],
         "color": "Purple"
     },
-
     {
         "type": "Cabin",
+        "componentID": 20,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -204,6 +224,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 21,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -213,6 +234,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 22,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "TwoPipe"},
@@ -222,6 +244,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 23,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -231,6 +254,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 24,
         "connection":[
             {"type": "OnePipe"},
             {"type": "OnePipe"},
@@ -240,6 +264,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 25,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -249,6 +274,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 26,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -258,6 +284,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 27,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -267,6 +294,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 28,
         "connection":[
             {"type": "OnePipe"},
             {"type": "TwoPipe"},
@@ -276,6 +304,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 29,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -285,6 +314,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 30,
         "connection":[
             {"type": "OnePipe"},
             {"type": "OnePipe"},
@@ -294,6 +324,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 31,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "TwoPipe"},
@@ -303,6 +334,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 32,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -312,6 +344,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 33,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -321,6 +354,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 34,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -330,6 +364,7 @@
     },
     {
         "type": "Cabin",
+        "componentID": 35,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -339,43 +374,47 @@
     },
     {
         "type": "Cabin",
+        "componentID": 36,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "OnePipe"}
-        ]
-    },
-
-    {
-        "type": "ShieldGenerator",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "TwoPipe"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "ShieldGenerator",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "TwoPipe"},
-            {"type": "OnePipe"},
-            {"type": "TwoPipe"}
         ]
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 37,
         "connection":[
             {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
             {"type": "TwoPipe"},
             {"type": "TwoPipe"}
         ]
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 38,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "componentID": 39,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "ShieldGenerator",
+        "componentID": 40,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -385,6 +424,7 @@
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 41,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -394,6 +434,7 @@
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 42,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -403,6 +444,7 @@
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 43,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -412,6 +454,7 @@
     },
     {
         "type": "ShieldGenerator",
+        "componentID": 44,
         "connection":[
             {"type": "OnePipe"},
             {"type": "OnePipe"},
@@ -419,180 +462,196 @@
             {"type": "SmoothSide"}
         ]
     },
-
     {
         "type": "BatteryComponent",
+        "componentID": 45,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
             {"type": "TwoPipe"},
             {"type": "OnePipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 46,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
             {"type": "OnePipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 47,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 48,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "OnePipe"},
             {"type": "OnePipe"},
             {"type": "OnePipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 49,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 50,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
             {"type": "TwoPipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 51,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
             {"type": "TwoPipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 52,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 53,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 54,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 55,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "TwoPipe"},
             {"type": "TwoPipe"},
             {"type": "TwoPipe"}
         ],
-        "maxCapacity":2
+        "maxCapacity": 2
     },
     {
         "type": "BatteryComponent",
+        "componentID": 56,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
     {
         "type": "BatteryComponent",
+        "componentID": 57,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
             {"type": "OnePipe"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
     {
         "type": "BatteryComponent",
+        "componentID": 58,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
             {"type": "TwoPipe"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
     {
         "type": "BatteryComponent",
+        "componentID": 59,
         "connection":[
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
     {
         "type": "BatteryComponent",
+        "componentID": 60,
         "connection":[
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
             {"type": "OnePipe"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
     {
         "type": "BatteryComponent",
+        "componentID": 61,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
-        "maxCapacity":3
+        "maxCapacity": 3
     },
-
     {
         "type": "Cannon",
+        "componentID": 62,
         "connection":[
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
@@ -602,6 +661,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 63,
         "connection":[
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
@@ -611,6 +671,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 64,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -620,6 +681,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 65,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -629,6 +691,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 66,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -638,6 +701,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 67,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -647,6 +711,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 68,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -656,6 +721,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 69,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -665,6 +731,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 70,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -674,6 +741,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 71,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -683,6 +751,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 72,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -692,6 +761,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 73,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -701,6 +771,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 74,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -710,6 +781,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 75,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -719,6 +791,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 76,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -728,6 +801,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 77,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -737,6 +811,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 78,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -746,6 +821,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 79,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -755,6 +831,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 80,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
@@ -764,6 +841,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 81,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -773,6 +851,7 @@
     },
     {
         "type": "Cannon",
+        "componentID": 82,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -782,304 +861,7 @@
     },
     {
         "type": "Cannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "Cannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Cannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "Cannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
-            {"type": "OnePipe"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"},
-            {"type": "TwoPipe"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "DoubleCannon",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"}
-        ]
-    },
-
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "TwoPipe"},
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "TwoPipe"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
-            {"type": "TwoPipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
-        "connection":[
-            {"type": "OnePipe"},
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"}
-        ]
-    },
-    {
-        "type": "Engine",
+        "componentID": 83,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -1088,108 +870,450 @@
         ]
     },
     {
-        "type": "Engine",
+        "type": "Cannon",
+        "componentID": 84,
         "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "OnePipe"},
             {"type": "SmoothSide"},
-            {"type": "TwoPipe"}
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"}
         ]
     },
     {
-        "type": "Engine",
+        "type": "Cannon",
+        "componentID": 85,
         "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "TwoPipe"},
             {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
             {"type": "OnePipe"}
         ]
     },
-
     {
-        "type": "DoubleEngine",
+        "type": "Cannon",
+        "componentID": 86,
         "connection":[
-            {"type": "OnePipe"},
             {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "componentID": 87,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 88,
         "connection":[
-            {"type": "OnePipe"},
-            {"type": "OnePipe"},
             {"type": "SmoothSide"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "DoubleEngine",
-        "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
-            {"type": "OnePipe"}
-        ]
-    },
-    {
-        "type": "DoubleEngine",
-        "connection":[
-            {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 89,
         "connection":[
             {"type": "SmoothSide"},
-            {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
-            {"type": "UniversalPipe"}
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 90,
         "connection":[
-            {"type": "UniversalPipe"},
-            {"type": "TwoPipe"},
             {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
             {"type": "SmoothSide"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 91,
         "connection":[
-            {"type": "TwoPipe"},
-            {"type": "UniversalPipe"},
             {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
             {"type": "SmoothSide"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 92,
         "connection":[
-            {"type": "TwoPipe"},
-            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
             {"type": "SmoothSide"},
             {"type": "TwoPipe"}
         ]
     },
     {
-        "type": "DoubleEngine",
+        "type": "DoubleCannon",
+        "componentID": 93,
         "connection":[
+            {"type": "SmoothSide"},
             {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "componentID": 94,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "componentID": 95,
+        "connection":[
             {"type": "SmoothSide"},
             {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "componentID": 96,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleCannon",
+        "componentID": 97,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
             {"type": "SmoothSide"}
         ]
     },
 
     {
+        "type": "Engine",
+        "componentID": 98,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 99,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 100,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 101,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 102,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 103,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 104,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 105,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 106,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 107,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 108,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 109,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 110,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 111,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 112,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 113,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 114,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 115,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 116,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 117,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "Engine",
+        "componentID": 118,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 119,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 120,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 121,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "OnePipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 122,
+        "connection":[
+            {"type": "OnePipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 123,
+        "connection":[
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "UniversalPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 124,
+        "connection":[
+            {"type": "UniversalPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 125,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 126,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "TwoPipe"}
+        ]
+    },
+    {
+        "type": "DoubleEngine",
+        "componentID": 127,
+        "connection":[
+            {"type": "TwoPipe"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"}
+        ]
+    },
+
+    {
         "type": "CargoHold",
+        "componentID": 128,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1200,6 +1324,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 129,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1210,6 +1335,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 130,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
@@ -1220,6 +1346,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 131,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1230,6 +1357,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 132,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -1240,6 +1368,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 133,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
@@ -1250,6 +1379,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 134,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1260,6 +1390,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 135,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -1270,6 +1401,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 136,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "OnePipe"},
@@ -1280,6 +1412,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 137,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -1290,6 +1423,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 138,
         "connection":[
             {"type": "OnePipe"},
             {"type": "SmoothSide"},
@@ -1300,6 +1434,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 139,
         "connection":[
             {"type": "OnePipe"},
             {"type": "OnePipe"},
@@ -1310,6 +1445,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 140,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "TwoPipe"},
@@ -1320,6 +1456,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 141,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},
@@ -1330,6 +1467,7 @@
     },
     {
         "type": "CargoHold",
+        "componentID": 142,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "SmoothSide"},
@@ -1341,6 +1479,7 @@
 
     {
         "type": "SpecialCargoHold",
+        "componentID": 143,
         "connection":[
             {"type": "UniversalPipe"},
             {"type": "UniversalPipe"},
@@ -1351,6 +1490,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 144,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1361,6 +1501,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 145,
         "connection":[
             {"type": "OnePipe"},
             {"type": "UniversalPipe"},
@@ -1371,6 +1512,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 146,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -1381,6 +1523,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 147,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
@@ -1391,6 +1534,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 148,
         "connection":[
             {"type": "TwoPipe"},
             {"type": "UniversalPipe"},
@@ -1401,6 +1545,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 149,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -1411,6 +1556,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 150,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "OnePipe"},
@@ -1421,6 +1567,7 @@
     },
     {
         "type": "SpecialCargoHold",
+        "componentID": 151,
         "connection":[
             {"type": "SmoothSide"},
             {"type": "TwoPipe"},

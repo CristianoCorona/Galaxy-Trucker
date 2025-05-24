@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.game;
 
+import java.io.InputStream;
 import java.util.Collections;
 import java.io.File;
 
@@ -49,7 +50,7 @@ public class IntermediateFlight extends Game {
    }
 
    @Override
-   public void setSecretPile(File jsonfile) throws IOException{
+   public void setSecretPile(InputStream jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
        mapper.registerSubtypes(
                StructuralModule.class,
@@ -85,7 +86,7 @@ public class IntermediateFlight extends Game {
    }
 
    @Override
-   public void setDecks(File jsonfile) throws IOException{
+   public void setDecks(InputStream jsonfile) throws IOException{
        ObjectMapper mapper = new ObjectMapper();
        ArrayList<Card> lvl1 = new ArrayList<>();
        ArrayList<Card> lvl2 = new ArrayList<>();

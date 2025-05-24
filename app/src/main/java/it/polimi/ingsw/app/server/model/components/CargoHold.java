@@ -24,15 +24,16 @@ public class CargoHold extends Component {
 
     @JsonCreator
     public CargoHold(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn,
             @JsonProperty("maxCompartments") int maxCompartments
-    ){
-        super(conn[0],conn[1],conn[2],conn[3]);
-        this.component_code = "CargoHold";
+    ) {
+        super(componentID, conn[0], conn[1], conn[2], conn[3]);
         this.maxCompartments = maxCompartments;
         this.cargoArray = new ArrayList<>(maxCompartments);
         for(int i = 0; i < maxCompartments; i++)
             cargoArray.add(Optional.empty());
+        this.component_code = "CargoHold";
     }
 
     // Adds one item in first available compartment 

@@ -15,7 +15,7 @@ public class Planet {
 
     @JsonCreator
     public Planet(
-            @JsonProperty List<GoodsType> goods
+            @JsonProperty("goods") List<GoodsType> goods
             ){
         this.player = null;
         this.goods = goods;

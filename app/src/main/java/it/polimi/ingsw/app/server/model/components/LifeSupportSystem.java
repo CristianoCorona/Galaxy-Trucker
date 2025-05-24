@@ -19,10 +19,11 @@ public class LifeSupportSystem extends Component{
 
     @JsonCreator
     public LifeSupportSystem(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn,
             @JsonProperty("color") String color
     ) {
-        super(conn[0],conn[1],conn[2],conn[3]);
+        super(componentID,conn[0],conn[1],conn[2],conn[3]);
         component_code = "LifeSupportSystem";
         if (color.equals("Orange"))
             type  = Type.ORANGE_ALIEN;
@@ -34,4 +35,5 @@ public class LifeSupportSystem extends Component{
     public Type getType(){
         return type;
     }
+
 }

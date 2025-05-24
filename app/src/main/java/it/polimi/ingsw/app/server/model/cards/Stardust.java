@@ -20,7 +20,7 @@ public class Stardust extends Card{
 
     @JsonCreator
     public Stardust(
-            @JsonProperty("name") String name, 
+            //@JsonProperty("name") String name,
             @JacksonInject Game game, 
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
@@ -28,7 +28,7 @@ public class Stardust extends Card{
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings
             ){
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("Stardust", game, context, level, lostDays, rewardCredits, lostThings);
         count=0;
         currentPlayer=null;
         currentPenalty=0;

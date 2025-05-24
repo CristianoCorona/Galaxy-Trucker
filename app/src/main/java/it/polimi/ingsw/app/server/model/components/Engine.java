@@ -17,11 +17,12 @@ public class Engine extends Component{
 
     @JsonCreator
     public Engine(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn
     ){
-        super(conn[0],conn[1],conn[2],conn[3]);
+        super(componentID,conn[0],conn[1],conn[2],conn[3]);
         component_code = "Engine";
-        strength = 1;
+        strength = 1; // already setted
     }
 
     @Override

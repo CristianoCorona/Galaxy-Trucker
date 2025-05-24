@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model.game;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -10,6 +11,7 @@ import java.util.HashMap;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.flightboard.*;
 import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.player.Player;
@@ -144,9 +146,9 @@ public abstract class Game{
     }
 
     /***SET_UP***/
-    public abstract void setSecretPile(File jsonfile) throws IOException;
+    public abstract void setSecretPile(InputStream jsonfile) throws IOException;
 
-    public abstract void setDecks(File jsonfile) throws IOException;
+    public abstract void setDecks(InputStream jsonfile) throws IOException;
 
     public abstract void addPlayer(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc;
 
@@ -173,14 +175,16 @@ public abstract class Game{
 
     }
 
-    public void weldComponent(PlayerColor color, int row, int col) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
+    public void weldComponent(PlayerColor color, int row, int col, Orientation orientation) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
-
+        while(!target.getCurrentPick().getOrientation().equals(orientation)){ //TODO might be improved using a setter for orientation
+            target.getCurrentPick().leftRotate();
+        }
         target.weldComponent(row, col);
 
     }
-    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
+    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc;
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discardComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
@@ -355,6 +359,8 @@ public abstract class Game{
     }
 
     //getter
+
+    public State getCurr_state(){return curr_state;}
 
     public Player getPlayerFromColor(PlayerColor color){
         return starting_player.get(color);

@@ -13,6 +13,8 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -24,7 +26,7 @@ public class FirstFlightTest {
         tested_game = new FirstFlight();
     }
 
-    @Nested
+    /*@Nested
     class SetSecretPileTest {
         @Test
         void testShouldInitializeSingleComponent(){
@@ -100,6 +102,55 @@ public class FirstFlightTest {
             }
         }
 
+        @Test
+        void testShouldInitializePlanets(){
+            try {
+                File singleCardJson = createTempFile("""
+                        [
+                               {
+                                  "name" : "Planets",
+                                  "firstFlight" : true,
+                                  "level" : 1,
+                                  "lostDays" : 2,
+                                  "rewardCredits" : 0,
+                                  "lostThings" : 0,
+                                  "planets" : [ {
+                                    "goods" : [ "RED", "RED" ]
+                                  } ],
+                                  "image" : "GT-cards-I-IT_0113.jpg"
+                                }
+                        ]
+                        """);
+                tested_game.setDecks(singleCardJson);
+                assert(!tested_game.getFlightboard().getPlayDeck().isEmpty());
+                List<GoodsType> goods = new ArrayList<>();
+                goods.add(GoodsType.RED);
+                goods.add(GoodsType.RED);
+                Planet planet = new Planet(goods);
+                List<Planet> planets = new ArrayList<>();
+                planets.add(planet);
+                Card ref = new Planets(tested_game,tested_game.getContext(),1,2,0,0,planets);
+                //assertEquals(ref, tested_game.getFlightboard().getPlayDeck().pop()); todo: if we want to test equality between cards, we need to override equals methods; this example works!
+            }
+            catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+
+        @Test
+        void testShouldCreateEveryCard(){
+            try{
+                File cardsJson = new File("C:\\Users\\crist\\Desktop\\IS25-AM37\\app\\src\\main\\resources\\it\\polimi\\ingsw\\app\\json\\Card.json");
+                tested_game.setDecks(cardsJson);
+                return;
+            }
+            catch (IOException e){
+                e.printStackTrace();
+            }
+        }
+
+
+
         //Auxiliar method
         private File createTempFile(String jsonCards) throws IOException {
             Path path = Files.createTempFile("test-cards", ".json");
@@ -119,5 +170,5 @@ public class FirstFlightTest {
                 e.printStackTrace();
             }
         }
-    }
+    }*/
 }

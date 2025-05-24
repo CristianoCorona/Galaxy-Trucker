@@ -32,6 +32,7 @@ import it.polimi.ingsw.app.server.exceptions.*;
 
 public abstract class Component{
     protected String component_code;
+    protected int componentID;
     protected int row;
     protected int col;
     protected Orientation orientation;
@@ -44,11 +45,25 @@ public abstract class Component{
         connection[1] = west;
         connection[2] = south;
         connection[3] = east;
+
+        componentID=-1; //not from Json (maybe for testing purpose)
+    }
+    public Component(int ComponentID, Connector north, Connector west, Connector south, Connector east){
+        orientation = Orientation.NORTH;
+
+        connection[0] = north;
+        connection[1] = west;
+        connection[2] = south;
+        connection[3] = east;
+
+        componentID = ComponentID;
     }
 
     public String getComponentCode(){
         return component_code;
     }
+
+    public int getComponentID(){ return componentID;}
 
     public Orientation getOrientation(){
         return this.orientation;

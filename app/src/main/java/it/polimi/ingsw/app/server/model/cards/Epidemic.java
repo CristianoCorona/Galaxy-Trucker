@@ -17,7 +17,7 @@ public class Epidemic extends Card {
 
     @JsonCreator
     public Epidemic(
-            @JsonProperty("name") String name, 
+            //@JsonProperty("name") String name,
             @JacksonInject Game game, 
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
@@ -25,7 +25,7 @@ public class Epidemic extends Card {
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings
             ){
-        super(name, game, context, level, lostDays, rewardCredits, lostThings);
+        super("Epidemic", game, context, level, lostDays, rewardCredits, lostThings);
     }
 
     @Override

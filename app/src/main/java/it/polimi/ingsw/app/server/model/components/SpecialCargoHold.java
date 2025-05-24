@@ -15,10 +15,11 @@ public class SpecialCargoHold extends CargoHold {
 
     @JsonCreator
     public SpecialCargoHold(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn,
             @JsonProperty("maxCompartments") int maxCompartments
     ) {
-        super(conn[0], conn[1], conn[2], conn[3],maxCompartments);
+        super(componentID,conn,maxCompartments);
         this.component_code = "SpecialCargoHold";
     }
 

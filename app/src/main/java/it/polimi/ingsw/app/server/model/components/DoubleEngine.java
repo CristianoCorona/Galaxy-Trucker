@@ -14,9 +14,10 @@ public class DoubleEngine extends Engine{
 
     @JsonCreator
     public DoubleEngine(
+            @JsonProperty("componentID") int componentID,
             @JsonProperty("connection") Connector[] conn
     ){
-        super(conn[0],conn[1],conn[2],conn[3]);
+        super(componentID,conn);
         component_code = "DoubleEngine";
         strength = 2;
     }
