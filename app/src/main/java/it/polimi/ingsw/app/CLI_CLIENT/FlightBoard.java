@@ -11,7 +11,7 @@ public class FlightBoard implements Serializable {
 
     private final int tracksize;
     private final List<Optional<Rocket>> board_track;
-    private List<Integer> occupiedStartingSlots;
+    private List<Integer> startingSlots;
     private final int[] starting_positions;
 
     public FlightBoard(int tracksize, int[] starting_positions) {
@@ -34,10 +34,14 @@ public class FlightBoard implements Serializable {
         return tracksize;
     }
 
+    public List<Optional<Rocket>> getBoard_track() {
+        return Collections.unmodifiableList(board_track);
+    }
 
-    //return which starting slot are already occupied
-    public List<Integer> getOccupiedStartingSlots() {
-        return Collections.unmodifiableList(occupiedStartingSlots);
+
+
+    public int[] getStartingSlots() {
+        return starting_positions;
     }
 }
 

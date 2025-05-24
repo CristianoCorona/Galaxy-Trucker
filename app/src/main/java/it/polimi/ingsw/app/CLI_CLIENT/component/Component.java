@@ -46,6 +46,10 @@ public abstract class Component {
         connection[3] = east;
     }
 
+    public Connector[] getConnector() {
+        return connection;
+    }
+
     public String getComponentCode() {
         return component_code;
     }

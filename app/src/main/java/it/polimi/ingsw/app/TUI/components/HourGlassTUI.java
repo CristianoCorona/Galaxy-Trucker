@@ -1,9 +1,11 @@
 package it.polimi.ingsw.app.TUI.components;
 
-public class HourGlass {
+import it.polimi.ingsw.app.CLI_CLIENT.game.HourGlass;
 
-    public static void draw(Hourglass timer) {
-        int sec = timer.getRemainingSeconds();
+public class HourGlassTUI {
+
+    public static void draw(HourGlass time) {
+        int sec = time.getRemainingSeconds();
         System.out.println("⏳ Time left: " + sec + "s");
     }
 
