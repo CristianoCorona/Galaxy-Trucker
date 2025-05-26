@@ -168,7 +168,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             try{
                 throw e;
             }
-            catch(RuntimeException i){
+            catch(RemoteException i){
                 //TODO: idk, if unreachable maybe disconnect so remove player?
             }
         }
