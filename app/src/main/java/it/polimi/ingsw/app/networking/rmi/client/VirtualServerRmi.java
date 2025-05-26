@@ -11,7 +11,6 @@ import java.rmi.RemoteException;
 
 public interface VirtualServerRmi extends Remote, VirtualServer {
     // Specification of the interface
-    @Override
     void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception;
 
     @Override
@@ -42,5 +41,5 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     @Override
     void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
     @Override
-    void placeRocket(PlayerColor color, int position) throws Exception, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
+    void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
 }

@@ -1,0 +1,43 @@
+package it.polimi.ingsw.app.networking.socket.client;
+
+import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.IOException;
+
+public interface VirtualServerSocket extends VirtualServer {
+    // Specification of the interface
+    @Override
+    void createGame(String gameType, String nickname, PlayerColor color) throws IOException,IllegalArgumentException, GameAlreadyStartedExc;
+
+    @Override
+    void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc;
+
+    @Override
+    void rejoinGame(String nickname) throws IOException, IllegalArgumentException;
+
+    @Override
+    void startGame() throws IOException, InvalidStateExc;
+
+    //Assembling
+    @Override
+    void pickSecretComponent(PlayerColor color) throws IOException;
+    @Override
+    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc;
+    @Override
+    void componentToSideboard(PlayerColor color) throws IOException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc;
+    @Override
+    void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc;
+    @Override
+    void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc;
+    @Override
+    void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
+    @Override
+    void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc;
+    @Override
+    void placeRocket(PlayerColor color, int position) throws IOException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
+
+    
+}
