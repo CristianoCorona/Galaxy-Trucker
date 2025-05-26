@@ -7,14 +7,16 @@ import java.util.Optional;
 
 public class ShipTUI {
     public static void drawShip(Ship ship) {
-        boolean[][] cons = {
+        /*boolean[][] cons = {
                 {false, false, false, true, false, false, false},
                 {false, false, true, true, true, false, false},
                 {false, true, true, true, true, true, false},
                 {false, true, true, true, true, true, false},
                 {false, true, true, false, true, true, false}
-        };
-        ;
+        };*/
+
+        boolean[][] cons=ship.getConstraints();
+
 
         int rows = ship.getGridRowLength();
         int cols = ship.getGridColLength();

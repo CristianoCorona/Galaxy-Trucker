@@ -8,8 +8,11 @@ public class Ship {
     private final List<List<Optional<Component>>> grid;
     private final ArrayList<Optional<Component>> sideboard;
 
+    private final boolean[][] constraints;
 
-    public Ship(int rows,int cols) {
+
+    public Ship(boolean[][] constraints) {
+        int rows=5 , cols=7;
         grid = new ArrayList<>(rows);
         for (int i = 0; i < rows; i++) {
             List<Optional<Component>> row = new ArrayList<>(cols);
@@ -18,6 +21,7 @@ public class Ship {
             }
             grid.add(row);
         }
+        this.constraints=constraints;
         sideboard = new ArrayList<>(Collections.nCopies(2,null));
     }
 
@@ -56,6 +60,8 @@ public class Ship {
 
     public int getGridRowLength(){return grid.getFirst().size();}
     public int getGridColLength(){return grid.size();}
+
+    public boolean[][] getConstraints(){return constraints;}
 
     /* no need in CLI, use only setComponent
     public void weldComponent(Component component, int row, int col) {

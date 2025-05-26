@@ -219,6 +219,10 @@ public abstract class Game {
     public ArrayList<Player> getActive_players() {
         return active_players;
     }
+
+    public ArrayList<Component> getSeen_components(){
+        return seen_components;
+    }
 }
 
 

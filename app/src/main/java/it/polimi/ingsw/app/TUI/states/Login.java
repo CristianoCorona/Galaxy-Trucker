@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.TUI.states;
 
+import it.polimi.ingsw.app.CLI_CLIENT.game.Game;
 import it.polimi.ingsw.app.TUI.core.TUIState;
 import it.polimi.ingsw.app.TUI.utils.TerminalHelper;
 
@@ -18,6 +19,7 @@ public class Login extends TUIState {
     private boolean createGame;
     private boolean flight ;
     private boolean done=false;
+    Game game;
 
     @Override
     public void render() {
@@ -115,10 +117,10 @@ public class Login extends TUIState {
         try {
             if (createGame) {
                 if(flight)
-                    server.createGame("firstFlight",nickname, color);   //todo
+                    game=server.createGame("firstFlight",nickname, color);   //todo
                 else server.createGame("IntermediateFlight",nickname,color);    //todo
             } else {
-                server.joinGame(nickname, color);       //todo
+                game=server.joinGame(nickname, color);       //todo
             }
         } catch (Exception e) {
             System.out.println(TerminalHelper.ANSI_RED +
@@ -133,7 +135,7 @@ public class Login extends TUIState {
     @Override
     public TUIState getNextState() {
         return confirm
-                ? new Assembling()
+                ? new Assembling(game,color)
                 : this;
     }
 }

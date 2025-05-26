@@ -9,38 +9,45 @@ import it.polimi.ingsw.app.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.TUI.core.TUIState;
 import it.polimi.ingsw.app.TUI.utils.TerminalHelper;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Scanner;
 
 public class Assembling extends TUIState {
     private  boolean done = false;
-    private final Game game=server.getGame();      //todo ???
     private final Scanner scanner = new Scanner(System.in);
+    private final Game game;
+    private final PlayerColor playerColor;
+
+    public Assembling(Game game,PlayerColor playerColor){
+        this.game = game;
+        this.playerColor=playerColor;
+    }
     @Override
     public void render() {
         clearScreen();
         printBanner("GALAXY TRUCKER ASSEMBLING");
         //ship
         System.out.println("\nYour ship:");
-        ShipTUI.drawShip(game.getShip());   //todo
+        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
 
         //sideBoard
         System.out.println("\nYour sideboard:");
-        List<Component> side = game.getSideBoard();     //todo
+        ArrayList<Optional<Component>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
         if(side.isEmpty()){
             System.out.println("Empty sideboard");
         }else{
             for(int i= 0; i<side.size();i++){
                 System.out.println("  "+i+": ");
-                ComponentTUI.drawComponent(side.get(i));
+                side.get(i).ifPresent(ComponentTUI::drawComponent);
                 System.out.println();
             }
         }
 
         //Discard Pile
         System.out.println("\nDiscarded Components:");
-        List<Component> disc = game.getDiscardedComponents();   //todo
+        List<Component> disc = game.getSeen_components();
         if (disc.isEmpty()) {
             System.out.println("  (none)");
         } else {
@@ -60,9 +67,9 @@ public class Assembling extends TUIState {
 
         //currentPick
         System.out.println("\nCurrent Pick:");
-        Optional<Component> pick = game.getCurrentPick();   //todo
-        if (pick.isPresent()) {
-            ComponentTUI.drawComponent(pick.get());
+        Component pick = game.getPlayerFromColor(playerColor).getCurrentPick();
+        if (pick != null) {
+            ComponentTUI.drawComponent(pick);
         } else {
             System.out.println("  (none)");
         }
@@ -91,13 +98,13 @@ public class Assembling extends TUIState {
 
         switch (parts[0].toUpperCase()) {
             case "C" -> {
-                game.pickSecretComponent();       //todo
+                game.pickSecretComponent(playerColor);
             }
             case "B" -> {
                 if (parts.length == 2) {
                     try {
                         int idx = Integer.parseInt(parts[1]);
-                        game.componentFromSideBoard(,idx);        //todo
+                        game.componentFromSideBoard(playerColor,idx);
                     } catch (NumberFormatException ignored) {}
                 }
             }
@@ -105,7 +112,7 @@ public class Assembling extends TUIState {
                 if (parts.length == 2) {
                     try {
                         int idx = Integer.parseInt(parts[1]);
-                        game.pickSeenComponent(,idx);      //todo
+                        game.pickSeenComponent(playerColor,idx);
                     } catch (NumberFormatException ignored) {}
                 }
             }
@@ -116,18 +123,18 @@ public class Assembling extends TUIState {
                     try {
                         int r = Integer.parseInt(parts[1]);
                         int c = Integer.parseInt(parts[2]);
-                        game.weldComponent(, r, c);      //todo
+                        game.weldComponent(playerColor, r, c);
                     } catch (NumberFormatException ignored) {}
                 }
             }
-            case "D" -> game.discardComponent();     //todo
-            case "S" -> game.componentToSideBoard();    //todo
+            case "D" -> game.discardComponent(playerColor);
+            case "S" -> game.componentToSideBoard(playerColor);
             case "T" -> {
                 HourGlassTUI.draw(game.getHourGlass());
                 System.out.println("Press Enter to continue...");
                 scanner.nextLine();
             }
-            case "H" -> game.flipHourGlass();
+            case "H" -> game.flipHourGlass(playerColor);
             case "V" -> {
                 if (parts.length == 2) {
                     try {

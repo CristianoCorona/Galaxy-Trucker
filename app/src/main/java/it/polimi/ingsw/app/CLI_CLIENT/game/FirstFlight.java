@@ -26,7 +26,7 @@ public class FirstFlight extends Game {
                 {false, true, true, true, true, true, false},
                 {false, true, true, false, true, true, false}
         };
-        Player player = new Player(color,nickname);
+        Player player = new Player(color,nickname,constraints);
         active_players.add(player);
         starting_player.put(color, player);
     }

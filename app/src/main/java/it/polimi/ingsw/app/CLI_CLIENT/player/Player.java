@@ -22,7 +22,7 @@ public class Player  {
     private boolean handFull;
 
 
-    public Player(PlayerColor color, String nickname) {
+    public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
         this.playerColor = color;
         this.nickname = nickname;
@@ -31,7 +31,7 @@ public class Player  {
         this.credits = 0;
         this.destroyedComponents = 0;
         this.rocket = new Rocket(this, color);
-        //this.ship = new Ship(constraints);
+        this.ship = new Ship(constraints);
         this.shipReadyOrSafe = false;
     }
 
