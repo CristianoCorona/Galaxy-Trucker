@@ -127,7 +127,7 @@ public class Assembling extends TUIState {
                     } catch (NumberFormatException ignored) {}
                 }
             }
-            case "D" -> game.discardComponent(playerColor);
+            case "E" -> game.discardComponent(playerColor);
             case "S" -> game.componentToSideBoard(playerColor);
             case "T" -> {
                 HourGlassTUI.draw(game.getHourGlass());

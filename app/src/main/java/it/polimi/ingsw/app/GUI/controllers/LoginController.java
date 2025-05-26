@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.CLI_CLIENT.player.PlayerColor;
 
 import it.polimi.ingsw.app.GUI.models.LoginModel;
 
+import it.polimi.ingsw.app.networking.VirtualServer;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
@@ -54,11 +55,12 @@ public class LoginController extends PhaseController{
         boolean inter   = vm.intermediateFlightProperty().get();
 
 
+
         try {
             if (create) {
-                createGame(nick, col, inter);   //todo
+                createGame(inter,nick,col);   //todo
             } else {
-                joinGame(nick, col);        //todo
+                joinGame(inter,nick,col);        //todo
             }
             changePhase("/views/phases/Assembling.fxml");
         } catch (Exception e) {

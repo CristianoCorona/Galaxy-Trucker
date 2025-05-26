@@ -3,9 +3,8 @@ package it.polimi.ingsw.app.TUI.states;
 import it.polimi.ingsw.app.CLI_CLIENT.game.Game;
 import it.polimi.ingsw.app.TUI.core.TUIState;
 import it.polimi.ingsw.app.TUI.utils.TerminalHelper;
+import it.polimi.ingsw.app.networking.VirtualServer;
 
-import java.nio.channels.SelectableChannel;
-import java.util.Arrays;
 import java.util.Scanner;
 import java.util.Set;
 
@@ -114,13 +113,13 @@ public class Login extends TUIState {
     public void handleInput(String input) {
         if (!done) return;
 
-        try {
+       try {
             if (createGame) {
                 if(flight)
-                    game=server.createGame("firstFlight",nickname, color);   //todo
-                else server.createGame("IntermediateFlight",nickname,color);    //todo
+                    VirtualServer.createGame("firstFlight",nickname, color);   //todo
+                else VirtualServer.createGame("IntermediateFlight",nickname,color);    //todo
             } else {
-                game=server.joinGame(nickname, color);       //todo
+                game=VirtualServer.joinGame(nickname, color);       //todo
             }
         } catch (Exception e) {
             System.out.println(TerminalHelper.ANSI_RED +
@@ -134,8 +133,9 @@ public class Login extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return confirm
+       return confirm
                 ? new Assembling(game,color)
                 : this;
+        return null;
     }
 }

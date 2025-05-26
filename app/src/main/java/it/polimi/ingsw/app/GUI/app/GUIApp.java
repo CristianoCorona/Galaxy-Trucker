@@ -13,7 +13,7 @@ public class GUIApp extends Application {
         //FXML
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/views/phases/Login.fxml"));        //todo guardare resource
         Parent root = fxmlLoader.load();
-        Scene scene = new Scene(root , 800, 600);
+        Scene scene = new Scene(root , 800, 720);
 
         //controller
         it.polimi.ingsw.app.GUI.controllers.LoginController ctrl = fxmlLoader.getController();
