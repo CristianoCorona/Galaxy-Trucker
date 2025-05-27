@@ -56,6 +56,21 @@ public class SocketClient implements VirtualClientSocket{
                         // TODO: disconnected?
                     }
                     break;
+                case "join_game":
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    try {
+                        server.joinGame(nickname, color);
+                    }
+                    catch (IOException e) {
+                        // TODO: disconnected?
+                    }
+                    break;
+
                 default:
                     System.err.println("Invalid command, please try again");
 
@@ -104,5 +119,11 @@ public class SocketClient implements VirtualClientSocket{
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
         // TODO: routine di update 
         System.out.println(hostColor+" Player "+host+" create a new game of type "+gameType);
+    }
+
+    @Override
+    public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
+        // TODO: routine di update 
+        System.out.println(color+" Player "+nickname+" joined the game");
     }
 }

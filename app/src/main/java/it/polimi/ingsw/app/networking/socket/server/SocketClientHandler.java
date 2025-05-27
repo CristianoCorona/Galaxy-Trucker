@@ -40,13 +40,20 @@ public class SocketClientHandler implements VirtualClientSocket{
             for (JsonNode param: paramNode) 
                 params.add(param.asText());
 
+            // common variables
+            PlayerColor color;
+
              switch (method) {
                  case "set":
                      server.setNickName(this, params.get(0));
                      break;
                  case "create_game":
-                     PlayerColor color = PlayerColor.values() [Integer.parseInt(params.get(2))];
+                     color = PlayerColor.values() [Integer.parseInt(params.get(2))];
                      server.createGame(params.get(0), params.get(1), color);
+                     break;
+                 case "join_game":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(1))];
+                     server.joinGame(params.get(0), color);
                      break;
 
                  default : System.err.println("[INVALID MESSAGE]");
@@ -76,6 +83,16 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
+    public void reportError(String error_message) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "error");
+        map.put("param", new Object[]{error_message});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
@@ -86,13 +103,14 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportError(String error_message) throws IOException {
+    public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "error");
-        map.put("param", new Object[]{error_message});
+        map.put("method", "report_joinedlobby");
+        map.put("param", new Object[]{nickname, color});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        
     }
     
 }

@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -40,6 +41,9 @@ public class SocketServerHandler implements VirtualServerSocket{
             for (JsonNode param: paramNode) 
                 params.add(param.asText());
 
+            // common variables
+            PlayerColor color;
+
             switch (method) {
                 case "ask":
                     client.askNickName();
@@ -51,8 +55,12 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportError(params.get(0));
                     break;
                 case "report_gamecreation":
-                    PlayerColor color = PlayerColor.values()[Integer.parseInt(params.get(2))];
+                    color = PlayerColor.values()[Integer.parseInt(params.get(2))];
                     client.reportGameCreationSuccessfull(params.get(0), params.get(1), color);
+                    break;
+                case "report_joinedlobby":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
+                    client.reportJoinedLobby(params.get(0), color);
                     break;
 
                 default : System.err.println("[INVALID MESSAGE]");
@@ -75,8 +83,18 @@ public class SocketServerHandler implements VirtualServerSocket{
     public void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "add");
+        map.put("method", "create_game");
         map.put("param", new Object[]{gameType, nickname, color});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "join_game");
+        map.put("param", new Object[]{nickname, color});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

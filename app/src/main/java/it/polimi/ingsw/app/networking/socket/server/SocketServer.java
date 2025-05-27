@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -88,6 +89,30 @@ public class SocketServer implements VirtualServerSocket{
             for (SocketClientHandler client: clients) {
                 try {
                     client.reportGameCreationSuccessfull(gameType, nickname, color); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc {
+        try {
+            controller.getGame().addPlayer(nickname, color);
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportJoinedLobby(nickname, color); 
                 } 
                 catch (IOException i) {
                     // TODO: Disconnect?
