@@ -291,4 +291,27 @@ public class SocketServer implements VirtualServerSocket{
         }
     }
 
+    @Override
+    public void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        String nickname = colorToNick.get(color);
+        try {
+            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
+            controller.getGame().discardComponent(color);
+            try {
+                nickToClient.get(nickname).reportDiscart(component_code); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
 }

@@ -89,6 +89,9 @@ public class SocketServerHandler implements VirtualServerSocket{
                 case "report_fromSideboard":
                     client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
                     break;
+                case "report_discart":
+                    client.reportDiscart(params.get(0));
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -187,4 +190,13 @@ public class SocketServerHandler implements VirtualServerSocket{
         
     }
 
+    @Override
+    public void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "discart_component");
+        map.put("param", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
 }
