@@ -80,6 +80,9 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
                     client.updateComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)), Integer.parseInt(params.get(3)), Orientation.values()[Integer.parseInt(params.get(4))]);
                     break;
+                case "report_toSideboard":
+                    client.reportInsertionToSideboard(Integer.parseInt(params.get(0)));
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -153,6 +156,16 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "weld_component");
         map.put("param", new Object[]{color.ordinal(), x, y, orientation.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws IOException, HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "to_sideboard");
+        map.put("param", new Object[]{color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

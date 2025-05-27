@@ -9,6 +9,7 @@ import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -22,6 +23,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Optional;
 
 public class SocketServer implements VirtualServerSocket{
     final Controller controller;
@@ -231,6 +233,30 @@ public class SocketServer implements VirtualServerSocket{
         catch (Exception e) {
             try {
                 String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws IOException, HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc {
+        String nickname = colorToNick.get(color);
+        try {
+            Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            controller.getGame().componentToSideBoard(color);;
+            try {
+                int index = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().indexOf(Optional.of(component));
+                nickToClient.get(nickname).reportInsertionToSideboard(index); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
                 nickToClient.get(nickname).reportError(e.getMessage());
             } 
             catch (IOException i) {

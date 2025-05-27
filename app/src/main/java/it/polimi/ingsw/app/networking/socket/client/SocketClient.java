@@ -9,6 +9,79 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.Socket;
+import java.util.Scanner;
+
+public class SocketClient implements VirtualClientSocket{
+    public String nickname;
+    public PlayerColor myColor;
+    public final SocketServerHandler server;
+     
+    protected SocketClient(BufferedReader input, BufferedWriter output) { 
+        this.server = new SocketServerHandler(this, input, output);
+    }
+
+    private void run() throws IOException {
+        new Thread(() -> {
+            try {
+                server.runVirtualServer();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }).start();
+    }
+
+    private void runCli() {
+        while (true) {
+            Scanner scanner = new Scanner(System.in);
+
+            PlayerColor color;
+            int colorIndex;
+
+            System.out.print("> ");
+            switch (scanner.next()) {
+                case "create_game":
+                    String gameType = scanner.next();
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    try {
+                        server.createGame(gameType, nickname, color);
+                    } 
+                    catch (IOException e) {
+                        // TODO: disconnected?
+                    }
+                    break;
+                case "join_game":
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    try {
+                        server.joinGame(this.nickname, color);
+                    }
+                    catch (IOException e) {
+                        // TODO: disconnected?
+                    }
+                    break;
+                case "rejoin_game":
+                        try {
+                            server.rejoinGame(this.nickname);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                    break;
+                case "start_game":
+                        try {
                             server.startGame();
                         }
                         catch (IOException e) {
@@ -29,6 +102,14 @@ import java.io.IOException;
                         Orientation orientation = Orientation.NORTH; //TODO con il mini model leggeremo l'orientation della currentpick, aggiornata localmente a seguito di left e rightrotate
                         try {
                             server.weldComponent(myColor, x, y, orientation);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                        break;
+                case "to_sideboard":
+                        try {
+                            server.componentToSideboard(myColor);
                         }
                         catch (IOException e) {
                             // TODO: disconnected?
@@ -114,5 +195,12 @@ import java.io.IOException;
     public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException {
         // TODO: routine di update 
         System.out.println(color+" Player, placed "+componentID+" in coordinates: "+x+", "+y+" with orientation "+orientation);
+    }
+
+    @Override
+    public void reportInsertionToSideboard(int index) throws IOException {
+        // TODO: routine di update 
+        System.out.println("Component successfully inserted in sideboard position "+(index+1));
+        
     }
 }
