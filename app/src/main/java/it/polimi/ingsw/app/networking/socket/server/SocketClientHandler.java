@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.socket.server;
 
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
@@ -57,6 +58,9 @@ public class SocketClientHandler implements VirtualClientSocket{
                      break;
                  case "rejoin_game":
                      server.rejoinGame(params.get(0));
+                     break;
+                 case "start_game":
+                     server.startGame();
                      break;
 
                  default : System.err.println("[INVALID MESSAGE]");
@@ -124,5 +128,15 @@ public class SocketClientHandler implements VirtualClientSocket{
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }
+
+    @Override
+    public void updateState(State newState) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_updateState");
+        map.put("param", new Object[]{newState.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    } 
     
 }

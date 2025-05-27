@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.networking.socket.client.SocketServerHandler;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
@@ -78,6 +79,14 @@ public class SocketClient implements VirtualClientSocket{
                             // TODO: disconnected?
                         }
                     break;
+                case "start_game":
+                        try {
+                            server.startGame();
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                    break;
 
                 default:
                     System.err.println("Invalid command, please try again");
@@ -141,4 +150,10 @@ public class SocketClient implements VirtualClientSocket{
         // TODO: routine di update 
         System.out.println(" Player "+nickname+" rejoined the game");
     } 
+
+    @Override
+    public void updateState(State newState) throws IOException {
+        // TODO: routine di update 
+        System.out.println("Transition to state "+ newState);
+    }
 }

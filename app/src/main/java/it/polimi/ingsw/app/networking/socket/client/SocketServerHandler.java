@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
@@ -65,6 +66,8 @@ public class SocketServerHandler implements VirtualServerSocket{
                 case "report_rejoin":
                     client.reportRejoinedLobby(params.get(0));
                     break;
+                case "report_updateState":
+                    client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -108,6 +111,16 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "rejoin_game");
         map.put("param", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void startGame() throws IOException, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "start_game");
+        map.put("param", new Object[]{});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

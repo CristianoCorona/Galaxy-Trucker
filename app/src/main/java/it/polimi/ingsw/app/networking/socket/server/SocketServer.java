@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
@@ -149,6 +150,38 @@ public class SocketServer implements VirtualServerSocket{
             } 
             catch (IOException i) {
                 // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void startGame() throws IOException, InvalidStateExc {
+        try {
+            if(controller.getGame().getCurr_state()!= State.SET_UP)
+                throw  new InvalidStateExc();
+
+            if(State.SET_UP.canAdvance(controller.getGame()))
+                State.SET_UP.advanceAndStart(controller.getGame());
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.updateState(controller.getGame().getCurr_state()); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportError(e.getMessage());
+                    // to all clients as i dont have a ref to the single client
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
             }
         }
     }
