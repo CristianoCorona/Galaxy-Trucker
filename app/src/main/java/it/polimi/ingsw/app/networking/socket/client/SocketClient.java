@@ -49,7 +49,12 @@ public class SocketClient implements VirtualClientSocket{
                         break;
                     }
                     color = PlayerColor.values()[colorIndex];
-                    server.createGame(gameType, nickname, color);
+                    try {
+                        server.createGame(gameType, nickname, color);
+                    } 
+                    catch (IOException e) {
+                        // TODO: disconnected?
+                    }
                     break;
                 default:
                     System.err.println("Invalid command, please try again");
@@ -93,5 +98,11 @@ public class SocketClient implements VirtualClientSocket{
     @Override
     public void reportError(String error_message) throws IOException {
         System.err.println(error_message);
+    }
+
+    @Override
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
+        // TODO: routine di update 
+        System.out.println(hostColor+" Player "+host+" create a new game of type "+gameType);
     }
 }

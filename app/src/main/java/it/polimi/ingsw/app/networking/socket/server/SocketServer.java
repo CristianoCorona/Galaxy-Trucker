@@ -85,12 +85,22 @@ public class SocketServer implements VirtualServerSocket{
             controller.createGame(gameType);
             controller.getGame().addPlayer(nickname, color);
 
-            // TODO: update reportGameCration successfull a tutti i clients
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportGameCreationSuccessfull(gameType, nickname, color); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
         } 
         catch (Exception e) {
-            // TODO: lancio errore tramite server.reporterror al client richiedente
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
         }
-
-
     }
 }

@@ -50,6 +50,10 @@ public class SocketServerHandler implements VirtualServerSocket{
                 case "error":
                     client.reportError(params.get(0));
                     break;
+                case "report_gamecreation":
+                    PlayerColor color = PlayerColor.values()[Integer.parseInt(params.get(2))];
+                    client.reportGameCreationSuccessfull(params.get(0), params.get(1), color);
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }

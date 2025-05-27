@@ -77,7 +77,12 @@ public class SocketClientHandler implements VirtualClientSocket{
 
     @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
-       // TODO: serialize message 
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_gamecreation");
+        map.put("param", new Object[]{gameType, host, hostColor});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
     }
 
     @Override
