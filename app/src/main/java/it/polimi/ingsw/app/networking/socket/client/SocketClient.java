@@ -64,11 +64,19 @@ public class SocketClient implements VirtualClientSocket{
                     }
                     color = PlayerColor.values()[colorIndex];
                     try {
-                        server.joinGame(nickname, color);
+                        server.joinGame(this.nickname, color);
                     }
                     catch (IOException e) {
                         // TODO: disconnected?
                     }
+                    break;
+                case "rejoin_game":
+                        try {
+                            server.rejoinGame(this.nickname);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
                     break;
 
                 default:
@@ -125,5 +133,12 @@ public class SocketClient implements VirtualClientSocket{
     public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
         // TODO: routine di update 
         System.out.println(color+" Player "+nickname+" joined the game");
+        this.myColor = color;
     }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws IOException {
+        // TODO: routine di update 
+        System.out.println(" Player "+nickname+" rejoined the game");
+    } 
 }

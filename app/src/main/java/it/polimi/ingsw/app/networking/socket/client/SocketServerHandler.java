@@ -62,6 +62,9 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(1))];
                     client.reportJoinedLobby(params.get(0), color);
                     break;
+                case "report_rejoin":
+                    client.reportRejoinedLobby(params.get(0));
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -95,6 +98,16 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "join_game");
         map.put("param", new Object[]{nickname, color});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws IOException, IllegalArgumentException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "rejoin_game");
+        map.put("param", new Object[]{nickname});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

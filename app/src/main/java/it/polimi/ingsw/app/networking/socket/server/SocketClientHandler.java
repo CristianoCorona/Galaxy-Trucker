@@ -55,6 +55,9 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(1))];
                      server.joinGame(params.get(0), color);
                      break;
+                 case "rejoin_game":
+                     server.rejoinGame(params.get(0));
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
@@ -110,7 +113,16 @@ public class SocketClientHandler implements VirtualClientSocket{
         map.put("param", new Object[]{nickname, color});
         String json = mapper.writeValueAsString(map);
         output.println(json);
-        
+    }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_rejoin");
+        map.put("param", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
     }
     
 }

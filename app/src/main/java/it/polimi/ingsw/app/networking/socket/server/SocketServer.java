@@ -128,4 +128,29 @@ public class SocketServer implements VirtualServerSocket{
             }
         }
     }
+
+    @Override
+    public void rejoinGame(String nickname) throws IOException, IllegalArgumentException {
+        try {
+            controller.getGame().restoreActivePlayer(nickname);;
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportRejoinedLobby(nickname); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+    
 }
