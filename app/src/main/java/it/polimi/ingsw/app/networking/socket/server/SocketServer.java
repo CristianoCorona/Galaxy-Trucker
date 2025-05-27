@@ -4,8 +4,12 @@ import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -185,5 +189,54 @@ public class SocketServer implements VirtualServerSocket{
             }
         }
     }
-    
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws IOException {
+        String nickname = colorToNick.get(color);
+        try {
+            controller.getGame().pickSecretComponent(color);
+            try {
+                int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+                nickToClient.get(nickname).reportPickedComponent(componentID); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
+        try {
+            int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+            controller.getGame().weldComponent(color, x, y, orientation);;
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.updateComponent(color, componentID, x, y, orientation);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
 }

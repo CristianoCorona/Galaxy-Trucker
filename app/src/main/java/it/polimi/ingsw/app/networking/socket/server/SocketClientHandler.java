@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.socket.server;
 
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -43,6 +44,7 @@ public class SocketClientHandler implements VirtualClientSocket{
 
             // common variables
             PlayerColor color;
+            Orientation orientation;
 
              switch (method) {
                  case "set":
@@ -61,6 +63,15 @@ public class SocketClientHandler implements VirtualClientSocket{
                      break;
                  case "start_game":
                      server.startGame();
+                     break;
+                 case "pick_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.pickSecretComponent(color);
+                     break;
+                 case "weld_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     orientation = Orientation.values()[Integer.parseInt(params.get(3))];
+                     server.weldComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)), orientation);
                      break;
 
                  default : System.err.println("[INVALID MESSAGE]");
@@ -138,5 +149,24 @@ public class SocketClientHandler implements VirtualClientSocket{
         String json = mapper.writeValueAsString(map);
         output.println(json);
     } 
+
+    @Override
+    public void reportPickedComponent(int component_id) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_pickedComponent");
+        map.put("param", new Object[]{component_id});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
     
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_component");
+        map.put("param", new Object[]{color.ordinal(), componentID, x, y, orientation.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
 }

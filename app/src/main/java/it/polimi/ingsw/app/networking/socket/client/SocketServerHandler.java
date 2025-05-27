@@ -2,8 +2,12 @@ package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -68,6 +72,14 @@ public class SocketServerHandler implements VirtualServerSocket{
                     break;
                 case "report_updateState":
                     client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
+                    break;
+                case "report_pickedComponent":
+                    client.reportPickedComponent(Integer.parseInt(params.get(0)));
+                    break;
+                case "update_component":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updateComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)), Integer.parseInt(params.get(3)), Orientation.values()[Integer.parseInt(params.get(4))]);
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -121,6 +133,26 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "start_game");
         map.put("param", new Object[]{});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    } 
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "pick_component");
+        map.put("param", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "weld_component");
+        map.put("param", new Object[]{color.ordinal(), x, y, orientation.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

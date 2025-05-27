@@ -2,91 +2,38 @@ package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.networking.socket.client.SocketServerHandler;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.io.PrintWriter;
-import java.net.Socket;
-import java.util.Scanner;
-
-public class SocketClient implements VirtualClientSocket{
-    public String nickname;
-    public PlayerColor myColor;
-    public final SocketServerHandler server;
-     
-    protected SocketClient(BufferedReader input, BufferedWriter output) { 
-        this.server = new SocketServerHandler(this, input, output);
-    }
-
-    private void run() throws IOException {
-        new Thread(() -> {
-            try {
-                server.runVirtualServer();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }).start();
-    }
-
-    private void runCli() {
-        while (true) {
-            Scanner scanner = new Scanner(System.in);
-
-            PlayerColor color;
-            int colorIndex;
-
-            System.out.print("> ");
-            switch (scanner.next()) {
-                case "create_game":
-                    String gameType = scanner.next();
-                    colorIndex = Integer.parseInt(scanner.next());
-                    if(colorIndex < 0 || colorIndex > 3){
-                        System.err.println("Invalid color index");
-                        break;
-                    }
-                    color = PlayerColor.values()[colorIndex];
-                    try {
-                        server.createGame(gameType, nickname, color);
-                    } 
-                    catch (IOException e) {
-                        // TODO: disconnected?
-                    }
-                    break;
-                case "join_game":
-                    colorIndex = Integer.parseInt(scanner.next());
-                    if(colorIndex < 0 || colorIndex > 3){
-                        System.err.println("Invalid color index");
-                        break;
-                    }
-                    color = PlayerColor.values()[colorIndex];
-                    try {
-                        server.joinGame(this.nickname, color);
-                    }
-                    catch (IOException e) {
-                        // TODO: disconnected?
-                    }
-                    break;
-                case "rejoin_game":
-                        try {
-                            server.rejoinGame(this.nickname);
-                        }
-                        catch (IOException e) {
-                            // TODO: disconnected?
-                        }
-                    break;
-                case "start_game":
-                        try {
                             server.startGame();
                         }
                         catch (IOException e) {
                             // TODO: disconnected?
                         }
                     break;
+                case "pick_component":
+                        try {
+                            server.pickSecretComponent(this.myColor);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                        break;
+                case "weld_component":
+                        int x = scanner.nextInt();
+                        int y = scanner.nextInt();
+                        Orientation orientation = Orientation.NORTH; //TODO con il mini model leggeremo l'orientation della currentpick, aggiornata localmente a seguito di left e rightrotate
+                        try {
+                            server.weldComponent(myColor, x, y, orientation);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                        break;
 
                 default:
                     System.err.println("Invalid command, please try again");
@@ -155,5 +102,17 @@ public class SocketClient implements VirtualClientSocket{
     public void updateState(State newState) throws IOException {
         // TODO: routine di update 
         System.out.println("Transition to state "+ newState);
+    }
+
+    @Override
+    public void reportPickedComponent(int component_id) throws IOException {
+        // TODO: routine di update 
+        System.out.println("Component "+component_id+" picked and in your hand");
+    }
+
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException {
+        // TODO: routine di update 
+        System.out.println(color+" Player, placed "+componentID+" in coordinates: "+x+", "+y+" with orientation "+orientation);
     }
 }
