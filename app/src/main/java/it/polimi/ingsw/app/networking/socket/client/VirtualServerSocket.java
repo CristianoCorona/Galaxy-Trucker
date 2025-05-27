@@ -8,9 +8,11 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.IOException;
 
 public interface VirtualServerSocket extends VirtualServer {
+    void setNickName(String nickname) throws IOException;
+
     // Specification of the interface
     @Override
-    void createGame(String gameType, String nickname, PlayerColor color) throws IOException,IllegalArgumentException, GameAlreadyStartedExc;
+    void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc;
 
     @Override
     void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc;

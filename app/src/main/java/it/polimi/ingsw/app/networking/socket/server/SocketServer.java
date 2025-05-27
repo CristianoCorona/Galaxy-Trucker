@@ -1,7 +1,11 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
 import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -11,11 +15,14 @@ import java.io.PrintWriter;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
+import java.util.HashMap;
 
-public class SocketServer implements VirtualServer{
+public class SocketServer implements VirtualServerSocket{
     final Controller controller;
     final ServerSocket listen_socket;
     final ArrayList<SocketClientHandler> clients = new ArrayList<>();
+    final HashMap<String, SocketClientHandler> nickToClient = new HashMap<>();
+    final HashMap<PlayerColor, String> colorToNick = new HashMap<>();
 
     public SocketServer(ServerSocket listen_socket) {
         super();
@@ -47,6 +54,7 @@ public class SocketServer implements VirtualServer{
                     throw new RuntimeException(e);
                 }
             }).start();
+            handler.askNickName();
         }
     }
 
@@ -59,5 +67,30 @@ public class SocketServer implements VirtualServer{
         catch (IOException e) {
             System.err.println(e.getMessage());
         }
+    }
+
+    public void setNickName(SocketClientHandler client, String nickname) throws IOException {
+        if (nickToClient.containsKey(nickname)) {
+            client.askNickName();
+            client.reportError("Nickname Already Taken");
+        }
+        else {
+            nickToClient.put(nickname, client);
+            client.reportSetNickNameSuccessfull(nickname);
+        }
+    }
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc {
+        try {
+            controller.createGame(gameType);
+            controller.getGame().addPlayer(nickname, color);
+
+            // TODO: update reportGameCration successfull a tutti i clients
+        } 
+        catch (Exception e) {
+            // TODO: lancio errore tramite server.reporterror al client richiedente
+        }
+
+
     }
 }

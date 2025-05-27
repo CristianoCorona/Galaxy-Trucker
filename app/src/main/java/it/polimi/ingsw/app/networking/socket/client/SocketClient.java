@@ -23,9 +23,6 @@ public class SocketClient implements VirtualClientSocket{
     }
 
     private void run() throws IOException {
-        System.out.println("What's your nickname?");
-        Scanner sc = new Scanner(System.in);
-        nickname = sc.nextLine();
         new Thread(() -> {
             try {
                 server.runVirtualServer();
@@ -33,14 +30,30 @@ public class SocketClient implements VirtualClientSocket{
                 throw new RuntimeException(e);
             }
         }).start();
-        runCli();
     }
 
     private void runCli() {
         while (true) {
             Scanner scanner = new Scanner(System.in);
+
+            PlayerColor color;
+            int colorIndex;
+
             System.out.print("> ");
             switch (scanner.next()) {
+                case "create_game":
+                    String gameType = scanner.next();
+                    colorIndex = Integer.parseInt(scanner.next());
+                    if(colorIndex < 0 || colorIndex > 3){
+                        System.err.println("Invalid color index");
+                        break;
+                    }
+                    color = PlayerColor.values()[colorIndex];
+                    server.createGame(gameType, nickname, color);
+                    break;
+                default:
+                    System.err.println("Invalid command, please try again");
+
             }
         }
     }
@@ -55,5 +68,30 @@ public class SocketClient implements VirtualClientSocket{
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
 
         new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx)).run();
+    }
+
+    @Override
+    public void askNickName() throws IOException {
+        System.out.println("What's your nickname?");
+        Scanner sc = new Scanner(System.in);
+        nickname = sc.nextLine();
+            try {
+                server.setNickName(nickname);
+            } 
+            catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+    }
+
+    @Override
+    public void reportSetNickNameSuccessfull(String nickname) throws IOException {
+        System.out.println("Nickname saved");
+        this.nickname = nickname;
+        runCli();
+    }
+
+    @Override
+    public void reportError(String error_message) throws IOException {
+        System.err.println(error_message);
     }
 }

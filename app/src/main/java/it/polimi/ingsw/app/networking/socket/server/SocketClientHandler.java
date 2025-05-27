@@ -2,10 +2,17 @@ package it.polimi.ingsw.app.networking.socket.server;
 
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 
 public class SocketClientHandler implements VirtualClientSocket{
     final Controller controller;
@@ -22,14 +29,65 @@ public class SocketClientHandler implements VirtualClientSocket{
 
     public void runVirtualClient() throws IOException {
         String line;
-
+        ObjectMapper mapper = new ObjectMapper();
         while ((line = input.readLine()) != null) {
-            switch (line) {
+            JsonNode jsonNode = mapper.readTree(line);
+            JsonNode methodNode = jsonNode.get("method");
+            String method = methodNode.asText();
 
-                default : System.err.println("[INVALID MESSAGE]");
+            JsonNode paramNode = jsonNode.get("params");
+            ArrayList<String> params = new ArrayList<>();
+            for (JsonNode param: paramNode) 
+                params.add(param.asText());
+
+             switch (method) {
+                 case "set":
+                     server.setNickName(this, params.get(0));
+                     break;
+                 case "create_game":
+                     PlayerColor color = PlayerColor.values() [Integer.parseInt(params.get(2))];
+                     server.createGame(params.get(0), params.get(1), color);
+                     break;
+
+                 default : System.err.println("[INVALID MESSAGE]");
             }
 
         }
+    }
+
+    @Override
+    public void askNickName() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "ask");
+        map.put("param", new Object[]{});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void reportSetNickNameSuccessfull(String nickname) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_nickname");
+        map.put("param", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
+       // TODO: serialize message 
+    }
+
+    @Override
+    public void reportError(String error_message) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "error");
+        map.put("param", new Object[]{error_message});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
     }
     
 }

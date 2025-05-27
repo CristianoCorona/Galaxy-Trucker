@@ -1,11 +1,19 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
+import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class SocketServerHandler implements VirtualServerSocket{
     final SocketClient client;
@@ -21,11 +29,52 @@ public class SocketServerHandler implements VirtualServerSocket{
     // comunicazione dal server al client
     public void runVirtualServer() throws IOException {
         String line;
+        ObjectMapper mapper = new ObjectMapper();
         while ((line = input.readLine()) != null) {
-            switch (line) {
+            JsonNode jsonNode = mapper.readTree(line);
+            JsonNode methodNode = jsonNode.get("method");
+            String method = methodNode.asText();
+
+            JsonNode paramNode = jsonNode.get("params");
+            ArrayList<String> params = new ArrayList<>();
+            for (JsonNode param: paramNode) 
+                params.add(param.asText());
+
+            switch (method) {
+                case "ask":
+                    client.askNickName();
+                    break;
+                case "report_nickname":
+                    client.reportSetNickNameSuccessfull(params.get(0));
+                    break;
+                case "error":
+                    client.reportError(params.get(0));
+                    break;
+
                 default : System.err.println("[INVALID MESSAGE]");
             }
         }
+    }
+
+    @Override
+    public void setNickName(String nickname) throws IOException, NoMoreSpaceExc { 
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "set");
+        // NON FARE SET PER ALTRE COSE PER FAVORE PER FAVORE NON LO FARE, RICORDATI PLS :(
+        map.put("param", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "add");
+        map.put("param", new Object[]{gameType, nickname, color});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
     }
 
 }

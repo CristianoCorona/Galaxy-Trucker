@@ -8,6 +8,9 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public interface VirtualClientSocket extends VirtualClient{
+    void askNickName() throws IOException;
+    void reportSetNickNameSuccessfull(String nickname) throws IOException;
+
     @Override
     void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws IOException;
     @Override
