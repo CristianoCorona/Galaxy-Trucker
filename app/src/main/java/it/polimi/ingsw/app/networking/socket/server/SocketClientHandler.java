@@ -77,6 +77,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.componentToSideboard(color);
                      break;
+                 case "from_sideboard":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.componentFromSideboard(color, Integer.parseInt(params.get(1)));
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
@@ -180,6 +184,16 @@ public class SocketClientHandler implements VirtualClientSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_toSideboard");
         map.put("param", new Object[]{index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void reportPickedFromSideboard(String component_code, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_fromSideboard");
+        map.put("param", new Object[]{component_code, index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

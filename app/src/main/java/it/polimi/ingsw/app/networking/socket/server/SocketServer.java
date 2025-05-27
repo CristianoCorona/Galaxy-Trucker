@@ -3,8 +3,11 @@ package it.polimi.ingsw.app.networking.socket.server;
 import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.HandFullExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
@@ -250,6 +253,29 @@ public class SocketServer implements VirtualServerSocket{
             try {
                 int index = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().indexOf(Optional.of(component));
                 nickToClient.get(nickname).reportInsertionToSideboard(index); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        String nickname = colorToNick.get(color);
+        try {
+            String component_code = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().get(index).get().getComponentCode();
+            controller.getGame().componentFromSideBoard(color, index);
+            try {
+                nickToClient.get(nickname).reportPickedFromSideboard(component_code, index); // single report does not concern other players
             } 
             catch (IOException i) {
                 // TODO: Disconnect?

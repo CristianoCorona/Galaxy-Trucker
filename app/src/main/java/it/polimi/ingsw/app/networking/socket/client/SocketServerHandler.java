@@ -1,8 +1,11 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
+import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.HandFullExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
@@ -82,6 +85,9 @@ public class SocketServerHandler implements VirtualServerSocket{
                     break;
                 case "report_toSideboard":
                     client.reportInsertionToSideboard(Integer.parseInt(params.get(0)));
+                    break;
+                case "report_fromSideboard":
+                    client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
                     break;
 
                 default : System.err.println("[INVALID MESSAGE]");
@@ -168,6 +174,17 @@ public class SocketServerHandler implements VirtualServerSocket{
         map.put("param", new Object[]{color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "from_sideboard");
+        map.put("param", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        
     }
 
 }

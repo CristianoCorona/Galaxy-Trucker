@@ -115,6 +115,15 @@ public class SocketClient implements VirtualClientSocket{
                             // TODO: disconnected?
                         }
                         break;
+                case "from_sideboard":
+                    x = scanner.nextInt();
+                        try {
+                            server.componentFromSideboard(myColor, x);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                    break;
 
                 default:
                     System.err.println("Invalid command, please try again");
@@ -201,6 +210,11 @@ public class SocketClient implements VirtualClientSocket{
     public void reportInsertionToSideboard(int index) throws IOException {
         // TODO: routine di update 
         System.out.println("Component successfully inserted in sideboard position "+(index+1));
-        
+    }
+
+    @Override
+    public void reportPickedFromSideboard(String component_code, int index) throws IOException {
+        // TODO: routine di update 
+        System.out.println(component_code+" successfully picked from sideboard position "+(index+1));
     }
 }
