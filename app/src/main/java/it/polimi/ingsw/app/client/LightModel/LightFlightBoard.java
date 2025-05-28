@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client.LightModel;
 
 
 import it.polimi.ingsw.app.client.LightModel.player.LightRocket;
+import it.polimi.ingsw.app.server.model.cards.Card;
 
 import java.io.Serializable;
 import java.util.*;
@@ -13,6 +14,8 @@ public class LightFlightBoard implements Serializable {
     private final List<Optional<LightRocket>> board_track;
     private List<Integer> startingSlots;
     private final int[] starting_positions;
+    /*private Deque<LightCard> playdeck;
+    private final ArrayList<ArrayList<LightCard>> scrydecks;*/ //TODO with cards
 
     public LightFlightBoard(int tracksize, int[] starting_positions) {
         // initialize board_track with correct size

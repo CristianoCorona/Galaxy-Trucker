@@ -19,8 +19,7 @@ import java.util.concurrent.Executors;
 public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     final VirtualServerRmi server;
     String nickname; //TODO: dobbiamo capire quando e come chiederlo al giocatore
-    // TODO need a class to connect to the mini model in the view...
-    PlayerColor myColor; //TODO AUX field; will be in the mini model
+    PlayerColor myColor; //TODO AUX field; will be in the mini model (actually protected in abstract Client)
     ModelUpdater modelUpdater = new ModelUpdater();
 
     //View view = GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
@@ -213,6 +212,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     // here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
+        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi?)
         System.out.println("Error: " + error);
     }
 
@@ -236,7 +236,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
-        modelUpdater.reportPickedComponent(component_id, orientation, myColor);
+        modelUpdater.reportPickedComponent(component_id, orientation);
         //
     }
 
@@ -253,17 +253,17 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
 
     @Override
     public void reportInsertionToSideboard(int index) throws RemoteException{
-        System.out.println("Component stored in sideboard slot "+index);
+        modelUpdater.reportInsertionToSideboard(index);
     }
 
     @Override
     public void reportPickedFromSideboard(String component_code, int index) throws RemoteException{ 
-        System.out.println("Picked "+component_code+" from sideboard in slot "+index);
+        modelUpdater.reportPickedFromSideboard(component_code,index);
     }
 
     @Override
     public void reportDiscart(String component_code) throws RemoteException {
-        System.out.println("Discarted "+component_code+" from hand");
+        modelUpdater.reportDiscart(component_code);
     }
 
     @Override
@@ -278,7 +278,8 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
 
     @Override
     public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
-        System.out.println(color+" Player placed his rocket in "+position+" position");
+        modelUpdater.reportPlayerPlacedRocket(color, position);
     }
+
 }
 

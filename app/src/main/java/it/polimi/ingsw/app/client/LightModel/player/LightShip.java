@@ -42,10 +42,8 @@ public class LightShip {
         return new ArrayList<>(sideboard);
     }
 
-    public void componentToSideboard(LightComponent component) {
-        if (sideboard.getFirst().isPresent() && sideboard.get(1).isPresent());
-        if(sideboard.getFirst().isEmpty()) sideboard.set(0,Optional.of(component));
-        else sideboard.set(1,Optional.of(component));
+    public void componentToSideboard(LightComponent component, int index) {
+        sideboard.set(index, Optional.of(component));
     }
 
     public LightComponent componentFromSideboard(int i) {

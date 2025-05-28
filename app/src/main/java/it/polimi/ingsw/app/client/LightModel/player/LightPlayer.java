@@ -126,8 +126,8 @@ public class LightPlayer {
         this.handFull = handFull;
     }
 
-    public void toSideBoard(LightComponent component){
-        ship.componentToSideboard(currentPick);
+    public void toSideBoard(LightComponent component, int index){
+        ship.componentToSideboard(currentPick,index);
     }
 
     public void fromSideBoard(int index){

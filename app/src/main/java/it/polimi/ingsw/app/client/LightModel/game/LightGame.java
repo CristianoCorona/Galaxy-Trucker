@@ -224,6 +224,8 @@ public abstract class LightGame {
     public ArrayList<LightComponent> getSeen_components(){
         return seen_components;
     }
+
+    public void addSeenComponent(LightComponent component){seen_components.add(component);}
 }
 
 
