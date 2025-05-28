@@ -212,7 +212,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     // here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi?)
+        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi? )
         System.out.println("Error: " + error);
     }
 

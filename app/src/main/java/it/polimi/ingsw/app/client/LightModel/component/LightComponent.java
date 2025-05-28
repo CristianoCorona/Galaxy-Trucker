@@ -1,10 +1,11 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
-import it.polimi.ingsw.app.server.model.components.Orientation;
+import com.fasterxml.jackson.annotation.*;
+import it.polimi.ingsw.app.server.model.components.*;
 
 import java.util.List;
 
-/*
+
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
@@ -22,7 +23,7 @@ import java.util.List;
         @JsonSubTypes.Type(value = ShieldGenerator.class, name = "ShieldGenerator"),
         @JsonSubTypes.Type(value = SpecialCargoHold.class, name = "SpecialCargoHold"),
         @JsonSubTypes.Type(value = StructuralModule.class, name = "StructuralModule"),
-})*/
+})
 public abstract class LightComponent {
     private final String component_code;
     private int row;
