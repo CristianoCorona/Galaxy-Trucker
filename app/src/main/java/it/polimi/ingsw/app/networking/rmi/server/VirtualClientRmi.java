@@ -24,7 +24,7 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void updateState(State newState) throws RemoteException;
     //Assembling
     @Override
-    void reportPickedComponent(int component_id) throws RemoteException;
+    void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException;
     @Override
     void updateComponent(PlayerColor color,int componentID, int x, int y, Orientation orientation) throws RemoteException;
     @Override

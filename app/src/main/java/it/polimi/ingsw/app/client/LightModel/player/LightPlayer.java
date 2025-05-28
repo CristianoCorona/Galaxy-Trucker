@@ -1,0 +1,141 @@
+package it.polimi.ingsw.app.client.LightModel.player;
+
+import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.server.model.player.*;
+
+import java.util.Optional;
+
+public class LightPlayer {
+
+
+
+    private final PlayerColor playerColor;
+    private final String nickname;
+    private final LightRocket rocket;
+    private int position;
+    private int credits;
+    private int destroyedComponents;
+    private LightShip ship;
+    private boolean shipReadyOrSafe;
+
+
+    private LightComponent currentPick;
+    private boolean handFull;
+
+
+    public LightPlayer(PlayerColor color, String nickname, boolean[][] constraints) {
+
+        this.playerColor = color;
+        this.nickname = nickname;
+
+        this.position = 0;
+        this.credits = 0;
+        this.destroyedComponents = 0;
+        this.rocket = new LightRocket(this, color);
+        this.ship = new LightShip(constraints);
+        this.shipReadyOrSafe = false;
+    }
+
+    public LightRocket getRocket() {
+        return rocket;
+    }
+
+    public int getCredits() {
+        return credits;
+    }
+
+    public int getPosition() {
+        return position;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public PlayerColor getColor() {
+        return playerColor;
+    }
+
+    /// component
+    public int getDestroyedComponents() {
+        return destroyedComponents;
+    }
+
+    //called when server notifies component losses
+    public void setDestroyedComponents(int destroyedComponents) {
+        this.destroyedComponents = destroyedComponents;
+    }
+
+    //no logic, update the player's position, called when the server notifies a position change
+    public void setPosition(int position) {
+        this.position = position;
+    }
+
+    //called when the server notifies a credit change
+    public void addCredits(int credits) {
+        this.credits += credits;
+    }
+
+    public void setCurrentPick(LightComponent currentPick) {
+        this.currentPick = currentPick;
+        handFull = true;
+    }
+
+    public LightComponent getCurrentPick() {
+        return currentPick;
+    }
+
+    /// crewmates
+    public void addCrewmate(int row, int col, int type) {
+        Optional<LightComponent> emptyCabin;
+        emptyCabin = ship.getFromGrid(row, col);
+        emptyCabin.get().setPrimaryInfo(type);
+    }
+
+    public void emptyShip() {
+        ship = null;
+    }
+
+    public void setShipReady(boolean shipReadyOrSafe) {
+        this.shipReadyOrSafe = shipReadyOrSafe;
+    }
+
+    public void payPenalty(){
+        removeCredits(destroyedComponents);
+        destroyedComponents = 0;
+    }
+    public void removeCredits(int toremove){
+        this.credits -= toremove;
+        if(this.credits < 0)
+            this.credits = 0;
+    }
+
+    public void destroyComponent(int row, int col)  {
+        ship.destroyComponent(row,col);
+        destroyedComponents++;
+    }
+
+    public LightShip getShip() {
+        return ship;
+    }
+    public void weldComponent(int row , int col){
+        ship.setComponent(col,row,currentPick);
+    }
+
+    public void setFullHand(boolean handFull) {
+        this.handFull = handFull;
+    }
+
+    public void toSideBoard(LightComponent component){
+        ship.componentToSideboard(currentPick);
+    }
+
+    public void fromSideBoard(int index){
+        currentPick=ship.componentFromSideboard(index);
+    }
+
+
+
+}
+
+

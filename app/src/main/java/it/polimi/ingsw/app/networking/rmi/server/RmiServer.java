@@ -131,7 +131,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().pickSecretComponent(color);
             System.out.println(color + " player picked a component");
             Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
-            clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID());
+            clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
         }catch (Exception e) {
             try {
                 throw e;

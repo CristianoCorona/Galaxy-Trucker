@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
+import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -20,6 +21,9 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     String nickname; //TODO: dobbiamo capire quando e come chiederlo al giocatore
     // TODO need a class to connect to the mini model in the view...
     PlayerColor myColor; //TODO AUX field; will be in the mini model
+    ModelUpdater modelUpdater = new ModelUpdater();
+
+    //View view = GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
 
     ExecutorService threadPool = Executors.newCachedThreadPool();
 
@@ -29,7 +33,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
         // here init mini model
     }
 
-    public static void main(String[] args) throws RemoteException, NotBoundException {
+    public static void main(String[] args) throws RemoteException, NotBoundException { //public void setUpClientServer (String nickname);
         final String serverName = "AdderServer";
 
         Registry registry = LocateRegistry.getRegistry(args[0], Integer.parseInt(args[1]));
@@ -48,9 +52,9 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
         }
         catch(Exception e) {
             System.err.println(e.getMessage());
-            run();
+            run(); //view.NicknameTaken()
         }
-        this.runCli();
+        this.runCli(); //TODO view.run()
     }
 
     private void runCli() throws RemoteException {
@@ -214,33 +218,37 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
 
     @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
-        System.out.println("Game created successfully from "+ host);
+        modelUpdater.reportGameCreationSuccessfull(gameType, host, hostColor);
+        //TODO: chiamata alla view per routine di stampa
     }
 
     @Override
     public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
-        System.out.println("New player joined! His name is "+ nickname);
+        modelUpdater.reportJoinedLobby(nickname, color);
+        //
     }
 
     @Override
-    public void reportRejoinedLobby(String nickname) throws RemoteException {
+    public void reportRejoinedLobby(String nickname) throws RemoteException {//TODO da capire
         System.out.println("Welcome back "+ nickname + "!");
     }
 
     //ASSEMBLING
     @Override
-    public void reportPickedComponent(int component_id) throws RemoteException {
-        System.out.println("Picked component: "+ component_id);
+    public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
+        modelUpdater.reportPickedComponent(component_id, orientation, myColor);
+        //
     }
 
     @Override
     public void updateState(State newState) throws RemoteException {
-        System.out.println("Updating state to "+newState);
+        modelUpdater.updateState(newState);
+        //TODO update state per la view (da capire se integrare nella routine di stampa)
     }
 
     @Override
     public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
-        System.out.println("Player "+ color + " placed Component "+ componentID + " in position "+x+", "+y);
+        modelUpdater.updateComponent(color, componentID, x, y, orientation);
     }
 
     @Override

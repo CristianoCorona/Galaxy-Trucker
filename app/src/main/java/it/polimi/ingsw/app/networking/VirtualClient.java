@@ -16,7 +16,7 @@ public interface VirtualClient {
 
     void updateState(State newState) throws Exception;
     //assembling
-    void reportPickedComponent(int component_id) throws Exception;
+    void reportPickedComponent(int component_id, Orientation orientation) throws Exception;
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws Exception;
     void reportInsertionToSideboard(int index) throws Exception; 
     void reportPickedFromSideboard(String component_code, int index) throws Exception;
