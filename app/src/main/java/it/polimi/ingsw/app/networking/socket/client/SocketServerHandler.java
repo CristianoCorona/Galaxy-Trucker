@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.socket.client;
 
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
@@ -91,6 +92,10 @@ public class SocketServerHandler implements VirtualServerSocket{
                     break;
                 case "report_discart":
                     client.reportDiscart(params.get(0));
+                    break;
+                case "report_deckTaken":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportDeckTaken(color, Integer.parseInt(params.get(1)));
                     break;
 
                 default : System.err.println("[INVALID MESSAGE]");
@@ -196,6 +201,16 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "discart_component");
         map.put("param", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "scry_deck");
+        map.put("param", new Object[]{color.ordinal(), index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

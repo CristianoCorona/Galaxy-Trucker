@@ -132,6 +132,15 @@ public class SocketClient implements VirtualClientSocket{
                             // TODO: disconnected?
                         }
                     break;
+                case "scry_deck":
+                    x = scanner.nextInt();
+                        try {
+                            server.scryDeck(myColor, x);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                    break;
 
                 default:
                     System.err.println("Invalid command, please try again");
@@ -230,5 +239,11 @@ public class SocketClient implements VirtualClientSocket{
     public void reportDiscart(String component_code) throws IOException {
         // TODO: routine di update 
         System.out.println(component_code+" successfully discarted");
+    }
+
+    @Override
+    public void reportDeckTaken(PlayerColor color, int index) throws IOException {
+        // TODO: routine di update 
+        System.out.println(color+" Player took deck in position "+index);
     }
 }

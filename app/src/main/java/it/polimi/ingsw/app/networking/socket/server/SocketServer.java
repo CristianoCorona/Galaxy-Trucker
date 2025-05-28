@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
 import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
@@ -312,6 +313,32 @@ public class SocketServer implements VirtualServerSocket{
                 // TODO: Disconnect?
             }
         }
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+        try {
+            controller.getGame().scryPrepDeck(color, index);
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportDeckTaken(color, index);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+        
     }
 
 }
