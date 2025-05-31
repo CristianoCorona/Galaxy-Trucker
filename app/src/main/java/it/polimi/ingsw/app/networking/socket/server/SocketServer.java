@@ -58,7 +58,7 @@ public class SocketServer implements VirtualServerSocket{
             synchronized (this.clients){
                 clients.add(handler);
             }
-
+            System.out.println("Client bound");
             new Thread(() -> {
                 try {
                     handler.runVirtualClient();
@@ -81,10 +81,14 @@ public class SocketServer implements VirtualServerSocket{
         }
     }
 
+    @Override
+    public void setNickName(String nickname) throws IOException {}
+
+    //Overload
     public void setNickName(SocketClientHandler client, String nickname) throws IOException {
         if (nickToClient.containsKey(nickname)) {
-            client.askNickName();
             client.reportError("Nickname Already Taken");
+            client.askNickName();
         }
         else {
             nickToClient.put(nickname, client);
@@ -96,12 +100,14 @@ public class SocketServer implements VirtualServerSocket{
         try {
             controller.createGame(gameType);
             controller.getGame().addPlayer(nickname, color);
+            System.out.println("Game successfully created by "+nickname);
 
             for (SocketClientHandler client: clients) {
                 try {
                     client.reportGameCreationSuccessfull(gameType, nickname, color); 
                 } 
                 catch (IOException i) {
+                    System.out.println("Errore comunicazione");
                     // TODO: Disconnect?
                 }
             }

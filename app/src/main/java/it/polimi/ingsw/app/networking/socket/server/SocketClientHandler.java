@@ -109,9 +109,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "ask");
-        map.put("param", new Object[]{});
+        map.put("params", new Object[]{});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -119,9 +120,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_nickname");
-        map.put("param", new Object[]{nickname});
+        map.put("params", new Object[]{nickname});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -129,9 +131,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "error");
-        map.put("param", new Object[]{error_message});
+        map.put("params", new Object[]{error_message});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -139,9 +142,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_gamecreation");
-        map.put("param", new Object[]{gameType, host, hostColor});
+        map.put("params", new Object[]{gameType, host, hostColor.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -149,9 +153,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_joinedlobby");
-        map.put("param", new Object[]{nickname, color});
+        map.put("params", new Object[]{nickname, color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -159,9 +164,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_rejoin");
-        map.put("param", new Object[]{nickname});
+        map.put("params", new Object[]{nickname});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -169,9 +175,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_updateState");
-        map.put("param", new Object[]{newState.ordinal()});
+        map.put("params", new Object[]{newState.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     } 
 
     @Override
@@ -179,9 +186,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_pickedComponent");
-        map.put("param", new Object[]{component_id});
+        map.put("params", new Object[]{component_id});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
     
     @Override
@@ -189,9 +197,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "update_component");
-        map.put("param", new Object[]{color.ordinal(), componentID, x, y, orientation.ordinal()});
+        map.put("params", new Object[]{color.ordinal(), componentID, x, y, orientation.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -199,9 +208,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_toSideboard");
-        map.put("param", new Object[]{index});
+        map.put("params", new Object[]{index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -209,9 +219,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_fromSideboard");
-        map.put("param", new Object[]{component_code, index});
+        map.put("params", new Object[]{component_code, index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -219,9 +230,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_discart");
-        map.put("param", new Object[]{component_code});
+        map.put("params", new Object[]{component_code});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -229,9 +241,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_deckTaken");
-        map.put("param", new Object[]{color.ordinal(), index});
+        map.put("params", new Object[]{color.ordinal(), index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -239,9 +252,10 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_deckAvailable");
-        map.put("param", new Object[]{color.ordinal(), index});
+        map.put("params", new Object[]{color.ordinal(), index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 
     @Override
@@ -249,8 +263,9 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_placedRocket");
-        map.put("param", new Object[]{color.ordinal(), position});
+        map.put("params", new Object[]{color.ordinal(), position});
         String json = mapper.writeValueAsString(map);
         output.println(json);
+        output.flush();
     }
 }
