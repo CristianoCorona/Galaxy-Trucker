@@ -338,7 +338,31 @@ public class SocketServer implements VirtualServerSocket{
                 // TODO: Disconnect?
             }
         }
-        
     }
 
+    @Override
+    public void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        try {
+            int index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportDeckAvailable(color, index);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+        
+    }
 }

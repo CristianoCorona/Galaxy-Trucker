@@ -89,6 +89,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.scryDeck(color, Integer.parseInt(params.get(1)));
                      break;
+                 case "stop_scrying":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.stopScrying(color);
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
@@ -221,6 +225,16 @@ public class SocketClientHandler implements VirtualClientSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_deckTaken");
+        map.put("param", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void reportDeckAvailable(PlayerColor color, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_deckAvailable");
         map.put("param", new Object[]{color.ordinal(), index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
