@@ -93,6 +93,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.stopScrying(color);
                      break;
+                 case "place_rocket":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.placeRocket(color, Integer.parseInt(params.get(1)));
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
@@ -236,6 +240,16 @@ public class SocketClientHandler implements VirtualClientSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_deckAvailable");
         map.put("param", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_placedRocket");
+        map.put("param", new Object[]{color.ordinal(), position});
         String json = mapper.writeValueAsString(map);
         output.println(json);
     }

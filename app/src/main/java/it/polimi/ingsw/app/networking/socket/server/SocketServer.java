@@ -363,6 +363,28 @@ public class SocketServer implements VirtualServerSocket{
                 // TODO: Disconnect?
             }
         }
-        
+    }
+
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws IOException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
+        try {
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportPlayerPlacedRocket(color, position);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
     }
 }

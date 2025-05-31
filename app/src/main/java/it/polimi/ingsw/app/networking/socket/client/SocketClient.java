@@ -149,6 +149,15 @@ public class SocketClient implements VirtualClientSocket{
                             // TODO: disconnected?
                         }
                     break;
+                case "place_rocket":
+                    x = scanner.nextInt();
+                        try {
+                            server.placeRocket(myColor, x);
+                        }
+                        catch (IOException e) {
+                            // TODO: disconnected?
+                        }
+                    break;
  
 
                 default:
@@ -260,5 +269,11 @@ public class SocketClient implements VirtualClientSocket{
     public void reportDeckAvailable(PlayerColor color, int index) throws IOException {
         // TODO: routine di update 
         System.out.println(color+" Player returned deck in position "+index);
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException {
+        // TODO: routine di update 
+        System.out.println(color+" Player placed rocket in position "+position);
     }
 }
