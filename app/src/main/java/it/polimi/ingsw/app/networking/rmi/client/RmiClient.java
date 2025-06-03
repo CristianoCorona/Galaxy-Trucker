@@ -262,8 +262,9 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     }
 
     @Override
-    public void reportDiscart(String component_code) throws RemoteException {
+    public void reportDiscart(String component_code, PlayerColor color) throws RemoteException {
         modelUpdater.reportDiscart(component_code);
+        System.out.println(color+" Player, Discarted "+component_code+" from hand");
     }
 
     @Override

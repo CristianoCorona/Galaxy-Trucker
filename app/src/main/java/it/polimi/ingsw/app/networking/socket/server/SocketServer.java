@@ -209,9 +209,10 @@ public class SocketServer implements VirtualServerSocket{
         String nickname = colorToNick.get(color);
         try {
             controller.getGame().pickSecretComponent(color);
+            Orientation orientation = controller.getGame().getPlayerFromColor(color).getCurrentPick().getOrientation();
             try {
                 int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
-                nickToClient.get(nickname).reportPickedComponent(componentID); // single report does not concern other players
+                nickToClient.get(nickname).reportPickedComponent(componentID, orientation);// single report does not concern other players
             } 
             catch (IOException i) {
                 // TODO: Disconnect?
@@ -307,7 +308,7 @@ public class SocketServer implements VirtualServerSocket{
             String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
             controller.getGame().discardComponent(color);
             try {
-                nickToClient.get(nickname).reportDiscart(component_code); // single report does not concern other players
+                nickToClient.get(nickname).reportDiscart(component_code, color); // single report does not concern other players
             } 
             catch (IOException i) {
                 // TODO: Disconnect?

@@ -246,9 +246,9 @@ public class SocketClient implements VirtualClientSocket{
     }
 
     @Override
-    public void reportPickedComponent(int component_id) throws IOException {
+    public void reportPickedComponent(int component_id, Orientation orientation) throws IOException {
         // TODO: routine di update 
-        System.out.println("Component "+component_id+" picked and in your hand");
+        System.out.println("Component "+component_id+" picked and in your hand with orientation "+orientation);
     }
 
     @Override
@@ -270,9 +270,9 @@ public class SocketClient implements VirtualClientSocket{
     }
 
     @Override
-    public void reportDiscart(String component_code) throws IOException {
+    public void reportDiscart(String component_code, PlayerColor color) throws IOException {
         // TODO: routine di update 
-        System.out.println(component_code+" successfully discarted");
+        System.out.println(component_code+" successfully discarted by "+color+" Player");
     }
 
     @Override

@@ -182,11 +182,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     } 
 
     @Override
-    public void reportPickedComponent(int component_id) throws IOException {
+    public void reportPickedComponent(int component_id, Orientation orientation) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_pickedComponent");
-        map.put("params", new Object[]{component_id});
+        map.put("params", new Object[]{component_id, orientation.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
@@ -226,11 +226,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportDiscart(String component_code) throws IOException {
+    public void reportDiscart(String component_code, PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_discart");
-        map.put("params", new Object[]{component_code});
+        map.put("params", new Object[]{component_code, color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

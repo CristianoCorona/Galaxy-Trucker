@@ -216,7 +216,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
             controller.getGame().discardComponent(color);
             System.out.println(color+" player discarted "+component_code+" from hand");
-            clients.get(colorToNick.get(color)).reportDiscart(component_code);
+            clients.get(colorToNick.get(color)).reportDiscart(component_code, color);
         } 
         catch (Exception e) {
             try {

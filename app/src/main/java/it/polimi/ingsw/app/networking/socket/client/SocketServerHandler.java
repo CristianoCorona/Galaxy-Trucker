@@ -78,7 +78,7 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
                     break;
                 case "report_pickedComponent":
-                    client.reportPickedComponent(Integer.parseInt(params.get(0)));
+                    client.reportPickedComponent(Integer.parseInt(params.get(0)), Orientation.values()[Integer.parseInt(params.get(1))]);
                     break;
                 case "update_component":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
@@ -91,7 +91,8 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
                     break;
                 case "report_discart":
-                    client.reportDiscart(params.get(0));
+                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
+                    client.reportDiscart(params.get(0), color);
                     break;
                 case "report_deckTaken":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];

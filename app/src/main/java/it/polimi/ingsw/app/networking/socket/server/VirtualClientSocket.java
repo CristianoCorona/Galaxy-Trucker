@@ -25,7 +25,7 @@ public interface VirtualClientSocket extends VirtualClient{
     void updateState(State newState) throws IOException;
     //assembling
     @Override
-    void reportPickedComponent(int component_id) throws IOException;
+    void reportPickedComponent(int component_id, Orientation orientation) throws IOException;
     @Override
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException;
     @Override
@@ -33,7 +33,7 @@ public interface VirtualClientSocket extends VirtualClient{
     @Override
     void reportPickedFromSideboard(String component_code, int index) throws IOException;
     @Override
-    void reportDiscart(String component_code) throws IOException;
+    void reportDiscart(String component_code, PlayerColor color) throws IOException;
     @Override
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     @Override
