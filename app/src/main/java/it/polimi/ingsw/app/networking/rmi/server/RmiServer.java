@@ -266,7 +266,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         }
     }
     @Override
-    public void placeRocket(PlayerColor color, int position) throws Exception, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
+    public void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
         try{
             controller.getGame().placeRocket(color, position);
             System.out.println("Player "+ color + " placed his rocket in "+ position+" position");

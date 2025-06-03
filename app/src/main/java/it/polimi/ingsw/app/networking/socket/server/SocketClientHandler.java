@@ -1,0 +1,271 @@
+package it.polimi.ingsw.app.networking.socket.server;
+
+import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
+import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+
+public class SocketClientHandler implements VirtualClientSocket{
+    final Controller controller;
+    final SocketServer server;
+    final BufferedReader input;
+    final PrintWriter output;
+
+    public SocketClientHandler(Controller controller, SocketServer server, BufferedReader input, PrintWriter output) {
+        this.controller = controller;
+        this.server = server;
+        this.input = input;
+        this.output = output;
+    }
+
+    public void runVirtualClient() throws IOException {
+        String line;
+        ObjectMapper mapper = new ObjectMapper();
+        while ((line = input.readLine()) != null) {
+            JsonNode jsonNode = mapper.readTree(line);
+            JsonNode methodNode = jsonNode.get("method");
+            String method = methodNode.asText();
+
+            JsonNode paramNode = jsonNode.get("params");
+            ArrayList<String> params = new ArrayList<>();
+            for (JsonNode param: paramNode) 
+                params.add(param.asText());
+
+            // common variables
+            PlayerColor color;
+            Orientation orientation;
+
+             switch (method) {
+                 case "set":
+                     server.setNickName(this, params.get(0));
+                     break;
+                 case "create_game":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(2))];
+                     server.createGame(params.get(0), params.get(1), color);
+                     break;
+                 case "join_game":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(1))];
+                     server.joinGame(params.get(0), color);
+                     break;
+                 case "rejoin_game":
+                     server.rejoinGame(params.get(0));
+                     break;
+                 case "start_game":
+                     server.startGame();
+                     break;
+                 case "pick_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.pickSecretComponent(color);
+                     break;
+                 case "weld_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     orientation = Orientation.values()[Integer.parseInt(params.get(3))];
+                     server.weldComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)), orientation);
+                     break;
+                 case "to_sideboard":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.componentToSideboard(color);
+                     break;
+                 case "from_sideboard":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.componentFromSideboard(color, Integer.parseInt(params.get(1)));
+                     break;
+                 case "discart_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.discartComponent(color);
+                     break;
+                 case "scry_deck":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.scryDeck(color, Integer.parseInt(params.get(1)));
+                     break;
+                 case "stop_scrying":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.stopScrying(color);
+                     break;
+                 case "place_rocket":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.placeRocket(color, Integer.parseInt(params.get(1)));
+                     break;
+
+                 default : System.err.println("[INVALID MESSAGE]");
+            }
+
+        }
+    }
+
+    @Override
+    public void askNickName() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "ask");
+        map.put("params", new Object[]{});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportSetNickNameSuccessfull(String nickname) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_nickname");
+        map.put("params", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportError(String error_message) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "error");
+        map.put("params", new Object[]{error_message});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_gamecreation");
+        map.put("params", new Object[]{gameType, host, hostColor.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_joinedlobby");
+        map.put("params", new Object[]{nickname, color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_rejoin");
+        map.put("params", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateState(State newState) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_updateState");
+        map.put("params", new Object[]{newState.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    } 
+
+    @Override
+    public void reportPickedComponent(int component_id) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_pickedComponent");
+        map.put("params", new Object[]{component_id});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+    
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_component");
+        map.put("params", new Object[]{color.ordinal(), componentID, x, y, orientation.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportInsertionToSideboard(int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_toSideboard");
+        map.put("params", new Object[]{index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportPickedFromSideboard(String component_code, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_fromSideboard");
+        map.put("params", new Object[]{component_code, index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportDiscart(String component_code) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_discart");
+        map.put("params", new Object[]{component_code});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportDeckTaken(PlayerColor color, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_deckTaken");
+        map.put("params", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportDeckAvailable(PlayerColor color, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_deckAvailable");
+        map.put("params", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_placedRocket");
+        map.put("params", new Object[]{color.ordinal(), position});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+}

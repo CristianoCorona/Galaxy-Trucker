@@ -1,0 +1,258 @@
+package it.polimi.ingsw.app.networking.socket.client;
+
+import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
+import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
+import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.HandFullExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.HashMap;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+public class SocketServerHandler implements VirtualServerSocket{
+    final SocketClient client;
+    final BufferedReader input;
+    final PrintWriter output;
+
+    public SocketServerHandler(SocketClient client, BufferedReader input, BufferedWriter output) {
+        this.client = client;
+        this.input = input;
+        this.output = new PrintWriter(output);
+    }
+
+    // comunicazione dal server al client
+    public void runVirtualServer() throws IOException {
+        String line;
+        ObjectMapper mapper = new ObjectMapper();
+        while ((line = input.readLine()) != null) {
+            JsonNode jsonNode = mapper.readTree(line);
+            JsonNode methodNode = jsonNode.get("method");
+            String method = methodNode.asText();
+
+            JsonNode paramNode = jsonNode.get("params");
+            ArrayList<String> params = new ArrayList<>();
+            for (JsonNode param: paramNode) 
+                params.add(param.asText());
+
+            // common variables
+            PlayerColor color;
+
+            switch (method) {
+                case "ask":
+                    client.askNickName();
+                    break;
+                case "report_nickname":
+                    client.reportSetNickNameSuccessfull(params.get(0));
+                    break;
+                case "error":
+                    client.reportError(params.get(0));
+                    break;
+                case "report_gamecreation":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(2))];
+                    client.reportGameCreationSuccessfull(params.get(0), params.get(1), color);
+                    break;
+                case "report_joinedlobby":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
+                    client.reportJoinedLobby(params.get(0), color);
+                    break;
+                case "report_rejoin":
+                    client.reportRejoinedLobby(params.get(0));
+                    break;
+                case "report_updateState":
+                    client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
+                    break;
+                case "report_pickedComponent":
+                    client.reportPickedComponent(Integer.parseInt(params.get(0)));
+                    break;
+                case "update_component":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updateComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)), Integer.parseInt(params.get(3)), Orientation.values()[Integer.parseInt(params.get(4))]);
+                    break;
+                case "report_toSideboard":
+                    client.reportInsertionToSideboard(Integer.parseInt(params.get(0)));
+                    break;
+                case "report_fromSideboard":
+                    client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
+                    break;
+                case "report_discart":
+                    client.reportDiscart(params.get(0));
+                    break;
+                case "report_deckTaken":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportDeckTaken(color, Integer.parseInt(params.get(1)));
+                    break;
+                case "report_deckAvailable":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportDeckAvailable(color, Integer.parseInt(params.get(1)));
+                    break;
+                case "report_placedRocket":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportPlayerPlacedRocket(color, Integer.parseInt(params.get(1)));
+                    break;
+
+                default : System.err.println("[INVALID MESSAGE]");
+            }
+        }
+    }
+
+    @Override
+    public void setNickName(String nickname) throws IOException, NoMoreSpaceExc { 
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "set");
+        // NON FARE SET PER ALTRE COSE PER FAVORE PER FAVORE NON LO FARE, RICORDATI PLS :(
+        map.put("params", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "create_game");
+        map.put("params", new Object[]{gameType, nickname, color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "join_game");
+        map.put("params", new Object[]{nickname, color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws IOException, IllegalArgumentException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "rejoin_game");
+        map.put("params", new Object[]{nickname});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void startGame() throws IOException, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "start_game");
+        map.put("params", new Object[]{});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    } 
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "pick_component");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "weld_component");
+        map.put("params", new Object[]{color.ordinal(), x, y, orientation.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws IOException, HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "to_sideboard");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "from_sideboard");
+        map.put("params", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+        
+    }
+
+    @Override
+    public void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "discart_component");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "scry_deck");
+        map.put("params", new Object[]{color.ordinal(), index});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "stop_scrying");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws IOException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "place_rocket");
+        map.put("params", new Object[]{color.ordinal(), position});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+}

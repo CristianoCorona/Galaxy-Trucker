@@ -1,0 +1,398 @@
+package it.polimi.ingsw.app.networking.socket.server;
+
+import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
+import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
+import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
+import it.polimi.ingsw.app.server.exceptions.EmptyExc;
+import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
+import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
+import it.polimi.ingsw.app.server.exceptions.HandFullExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.io.PrintWriter;
+import java.net.ServerSocket;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Optional;
+
+public class SocketServer implements VirtualServerSocket{
+    final Controller controller;
+    final ServerSocket listen_socket;
+    final ArrayList<SocketClientHandler> clients = new ArrayList<>();
+    final HashMap<String, SocketClientHandler> nickToClient = new HashMap<>();
+    final HashMap<PlayerColor, String> colorToNick = new HashMap<>();
+
+    public SocketServer(ServerSocket listen_socket) {
+        super();
+        this.controller = new Controller();
+        this.listen_socket = listen_socket;
+    }
+
+    private void runServer() throws IOException {
+        Socket clientSocket = null;
+        while ((clientSocket = this.listen_socket.accept()) != null) {
+            InputStreamReader socketRx = new InputStreamReader(clientSocket.getInputStream());
+            OutputStreamWriter socketTx = new OutputStreamWriter(clientSocket.getOutputStream());
+
+            SocketClientHandler handler = new SocketClientHandler(
+                    this.controller,
+                    this,
+                    new BufferedReader(socketRx),
+                    new PrintWriter(socketTx)
+                    );
+
+            synchronized (this.clients){
+                clients.add(handler);
+            }
+            System.out.println("Client bound");
+            new Thread(() -> {
+                try {
+                    handler.runVirtualClient();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }).start();
+            handler.askNickName();
+        }
+    }
+
+    public static void main(String[] args) {
+        int port = Integer.parseInt(args[0]);
+        try {
+            ServerSocket listen_socket = new ServerSocket(port);
+            new SocketServer(listen_socket).runServer();
+        } 
+        catch (IOException e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void setNickName(String nickname) throws IOException {}
+
+    //Overload
+    public void setNickName(SocketClientHandler client, String nickname) throws IOException {
+        if (nickToClient.containsKey(nickname)) {
+            client.reportError("Nickname Already Taken");
+            client.askNickName();
+        }
+        else {
+            nickToClient.put(nickname, client);
+            client.reportSetNickNameSuccessfull(nickname);
+        }
+    }
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc {
+        try {
+            controller.createGame(gameType);
+            controller.getGame().addPlayer(nickname, color);
+            colorToNick.put(color, nickname);
+            System.out.println("Game successfully created by "+nickname);
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportGameCreationSuccessfull(gameType, nickname, color); 
+                } 
+                catch (IOException i) {
+                    System.out.println("Errore comunicazione");
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc {
+        try {
+            controller.getGame().addPlayer(nickname, color);
+            colorToNick.put(color, nickname);
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportJoinedLobby(nickname, color); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws IOException, IllegalArgumentException {
+        try {
+            controller.getGame().restoreActivePlayer(nickname);;
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportRejoinedLobby(nickname); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void startGame() throws IOException, InvalidStateExc {
+        try {
+            if(controller.getGame().getCurr_state()!= State.SET_UP)
+                throw  new InvalidStateExc();
+
+            if(State.SET_UP.canAdvance(controller.getGame()))
+                State.SET_UP.advanceAndStart(controller.getGame());
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.updateState(controller.getGame().getCurr_state()); 
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportError(e.getMessage());
+                    // to all clients as i dont have a ref to the single client
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        }
+    }
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws IOException {
+        String nickname = colorToNick.get(color);
+        try {
+            controller.getGame().pickSecretComponent(color);
+            try {
+                int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+                nickToClient.get(nickname).reportPickedComponent(componentID); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
+        try {
+            int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+            controller.getGame().weldComponent(color, x, y, orientation);;
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.updateComponent(color, componentID, x, y, orientation);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws IOException, HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc {
+        String nickname = colorToNick.get(color);
+        try {
+            Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            controller.getGame().componentToSideBoard(color);;
+            try {
+                int index = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().indexOf(Optional.of(component));
+                nickToClient.get(nickname).reportInsertionToSideboard(index); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        String nickname = colorToNick.get(color);
+        try {
+            String component_code = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().get(index).get().getComponentCode();
+            controller.getGame().componentFromSideBoard(color, index);
+            try {
+                nickToClient.get(nickname).reportPickedFromSideboard(component_code, index); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        String nickname = colorToNick.get(color);
+        try {
+            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
+            controller.getGame().discardComponent(color);
+            try {
+                nickToClient.get(nickname).reportDiscart(component_code); // single report does not concern other players
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        } 
+        catch (Exception e) {
+            try {
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
+        try {
+            controller.getGame().scryPrepDeck(color, index);
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportDeckTaken(color, index);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
+        try {
+            int index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportDeckAvailable(color, index);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws IOException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
+        try {
+            for (SocketClientHandler client: clients) {
+                try {
+                    client.reportPlayerPlacedRocket(color, position);
+                } 
+                catch (IOException i) {
+                    // TODO: Disconnect?
+                }
+            }
+        } 
+        catch (Exception e) {
+            try {
+                String nickname = colorToNick.get(color);
+                nickToClient.get(nickname).reportError(e.getMessage());
+            } 
+            catch (IOException i) {
+                // TODO: Disconnect?
+            }
+        }
+    }
+}
