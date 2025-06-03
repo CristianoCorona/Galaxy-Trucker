@@ -19,8 +19,8 @@ public interface VirtualClient {
     void reportPickedComponent(int component_id, Orientation orientation) throws Exception;
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws Exception;
     void reportInsertionToSideboard(int index) throws Exception; 
-    void reportPickedFromSideboard(String component_code, int index) throws Exception;
-    void reportDiscart(String component_code, PlayerColor color) throws Exception;
+    void reportPickedFromSideboard(int component_id, int index) throws Exception;
+    void reportDiscart(int component_id, PlayerColor color) throws Exception;
     void reportDeckTaken(PlayerColor color, int index) throws Exception;
     void reportDeckAvailable(PlayerColor color, int index) throws Exception;
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws Exception;

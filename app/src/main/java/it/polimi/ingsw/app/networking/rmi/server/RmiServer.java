@@ -197,8 +197,8 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         try {
             controller.getGame().componentFromSideBoard(color, index);
             System.out.println(color+"player took component from Sideboard position "+(index+1));
-            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
-            clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_code, index);
+            int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+            clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_id, index);
         } 
         catch (Exception e) {
             try {
@@ -213,10 +213,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
         try {
-            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
+            int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
             controller.getGame().discardComponent(color);
-            System.out.println(color+" player discarted "+component_code+" from hand");
-            clients.get(colorToNick.get(color)).reportDiscart(component_code, color);
+            System.out.println(color+" player discarted "+component_id+" from hand");
+            clients.get(colorToNick.get(color)).reportDiscart(component_id, color);
         } 
         catch (Exception e) {
             try {

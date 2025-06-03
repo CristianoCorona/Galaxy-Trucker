@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.networking.socket.Client;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -16,20 +17,140 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
+public class RmiClient extends Client implements VirtualClientRmi{
     final VirtualServerRmi server;
-    String nickname; //TODO: dobbiamo capire quando e come chiederlo al giocatore
-    PlayerColor myColor; //TODO AUX field; will be in the mini model (actually protected in abstract Client)
-    ModelUpdater modelUpdater = new ModelUpdater();
 
-    //View view = GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
 
     ExecutorService threadPool = Executors.newCachedThreadPool();
 
     public RmiClient(VirtualServerRmi server) throws RemoteException {
-        super();
+        UnicastRemoteObject.exportObject(this, 0);
         this.server = server;
         // here init mini model
+    }
+
+
+    //TODO: il working thread è lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws Exception {
+        try {
+            server.createGame(gameType,nickname,color);
+            myColor = color;
+        }
+        catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws Exception {
+        try {
+            server.joinGame(nickname,color);
+            myColor = color;
+        }
+        catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws Exception {
+        try {
+            server.rejoinGame(nickname);
+        }
+        catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void startGame() throws Exception {
+        try {
+            server.startGame();
+        }
+        catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws Exception {
+        try {
+            server.pickSecretComponent(myColor);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws Exception {
+        try {
+            server.weldComponent(myColor,x,y,orientation);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws Exception {
+        try {
+            server.componentToSideboard(myColor);
+        }
+        catch (Exception e) {
+            System.err.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws Exception {
+        try {
+            server.componentFromSideboard(myColor, index);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void discartComponent(PlayerColor color) throws Exception {
+        try {
+            server.discartComponent(myColor);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws Exception {
+        try {
+            server.scryDeck(myColor, index);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void stopScrying(PlayerColor color) throws Exception {
+        try {
+            server.stopScrying(myColor);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
+    }
+
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws Exception {
+        try {
+            server.placeRocket(myColor, position);
+        }
+        catch (Exception e) {
+            System.err.println( e.getMessage());
+        }
     }
 
     public static void main(String[] args) throws RemoteException, NotBoundException { //public void setUpClientServer (String nickname);
@@ -76,6 +197,7 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
                         break;
                     }
                     color = PlayerColor.values()[colorIndex];
+                    //client.createGame(...);
                     threadPool.submit(()->{
                     try {
                         server.createGame(gameType,nickname,color);
@@ -257,14 +379,14 @@ public class RmiClient extends UnicastRemoteObject implements VirtualClientRmi{
     }
 
     @Override
-    public void reportPickedFromSideboard(String component_code, int index) throws RemoteException{ 
-        modelUpdater.reportPickedFromSideboard(component_code,index);
+    public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
+        modelUpdater.reportPickedFromSideboard(component_id,index);
     }
 
     @Override
-    public void reportDiscart(String component_code, PlayerColor color) throws RemoteException {
-        modelUpdater.reportDiscart(component_code);
-        System.out.println(color+" Player, Discarted "+component_code+" from hand");
+    public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
+        modelUpdater.reportDiscart(component_id,color);
+        System.out.println(color+" Player, Discarted "+component_id+" from hand");
     }
 
     @Override

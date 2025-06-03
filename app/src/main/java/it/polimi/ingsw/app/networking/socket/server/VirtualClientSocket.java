@@ -31,9 +31,9 @@ public interface VirtualClientSocket extends VirtualClient{
     @Override
     void reportInsertionToSideboard(int index) throws IOException;
     @Override
-    void reportPickedFromSideboard(String component_code, int index) throws IOException;
+    void reportPickedFromSideboard(int component_id, int index) throws IOException;
     @Override
-    void reportDiscart(String component_code, PlayerColor color) throws IOException;
+    void reportDiscart(int component_id, PlayerColor color) throws IOException;
     @Override
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     @Override

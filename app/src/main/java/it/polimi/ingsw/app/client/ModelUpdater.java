@@ -127,14 +127,19 @@ public class ModelUpdater implements VirtualClient {
     }
 
     @Override
-    public void reportPickedFromSideboard(String component_code, int index) throws RuntimeException{
+    public void reportPickedFromSideboard(int component_id, int index) throws RuntimeException{
         myPlayer.setCurrentPick(myPlayer.getShip().getSideboard().get(index).get());
     }
 
     @Override
-    public void reportDiscart(String component_code) throws RuntimeException {
-        game.addSeenComponent(myPlayer.getCurrentPick());
-        myPlayer.setCurrentPick(null);
+    public void reportDiscart(int component_id, PlayerColor color) throws RuntimeException {
+        if(color.equals(myPlayer.getColor())){
+            game.addSeenComponent(myPlayer.getCurrentPick());
+            myPlayer.setCurrentPick(null);
+        }
+        else{
+            game.addSeenComponent(buildComponent(component_id));
+        }
     }
 
     @Override
