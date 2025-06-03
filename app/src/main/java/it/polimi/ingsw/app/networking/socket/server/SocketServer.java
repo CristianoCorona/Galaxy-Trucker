@@ -100,6 +100,7 @@ public class SocketServer implements VirtualServerSocket{
         try {
             controller.createGame(gameType);
             controller.getGame().addPlayer(nickname, color);
+            colorToNick.put(color, nickname);
             System.out.println("Game successfully created by "+nickname);
 
             for (SocketClientHandler client: clients) {
@@ -126,6 +127,7 @@ public class SocketServer implements VirtualServerSocket{
     public void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc {
         try {
             controller.getGame().addPlayer(nickname, color);
+            colorToNick.put(color, nickname);
 
             for (SocketClientHandler client: clients) {
                 try {

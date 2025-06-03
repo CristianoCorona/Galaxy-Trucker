@@ -19,9 +19,21 @@ public class SocketClient implements VirtualClientSocket{
     public String nickname;
     public PlayerColor myColor;
     public final SocketServerHandler server;
+    private boolean nicknameSet = false;
      
     protected SocketClient(BufferedReader input, BufferedWriter output) { 
         this.server = new SocketServerHandler(this, input, output);
+    }
+
+    private void waitNicknameSet() {
+        while (!nicknameSet) {
+            try {
+                Thread.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+        }
     }
 
     private void run() throws IOException {
@@ -32,6 +44,9 @@ public class SocketClient implements VirtualClientSocket{
                 throw new RuntimeException(e);
             }
         }).start();
+
+        waitNicknameSet();
+        runCli();
     }
 
     private void runCli() {
@@ -196,7 +211,7 @@ public class SocketClient implements VirtualClientSocket{
     public void reportSetNickNameSuccessfull(String nickname) throws IOException {
         System.out.println("Nickname saved");
         this.nickname = nickname;
-        runCli();
+        nicknameSet=true;
     }
 
     @Override
@@ -208,6 +223,7 @@ public class SocketClient implements VirtualClientSocket{
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws IOException {
         // TODO: routine di update 
         System.out.println(hostColor+" Player "+host+" create a new game of type "+gameType);
+        this.myColor = hostColor;
     }
 
     @Override
