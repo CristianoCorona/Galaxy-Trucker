@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.client;
 
-import it.polimi.ingsw.app.networking.socket.Client;
+import it.polimi.ingsw.app.networking.Client;
 
 public abstract class View {
     protected Client myClient;

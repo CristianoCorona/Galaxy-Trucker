@@ -1,6 +1,11 @@
 package it.polimi.ingsw.app.client.LightModel.player;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.model.components.Cabin;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.connectors.Connector;
+import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
 
 import java.util.*;
 
@@ -22,6 +27,14 @@ public class LightShip { //TODO: sincronizzare su risorsa
             grid.add(row);
         }
         this.constraints=constraints;
+        Connector pipe = new UniversalPipe();
+        LightComponent starting_cabin=new LightCabin(pipe,pipe,pipe,pipe); //TODO use the actual starting cabin code!
+        try{
+            weldComponent(starting_cabin,starting_row,starting_col);
+        }
+        catch (InvalidSpaceExc e){
+            System.out.println(e.getMessage());
+        }
         sideboard = new ArrayList<>(Collections.nCopies(2,null));
     }
 

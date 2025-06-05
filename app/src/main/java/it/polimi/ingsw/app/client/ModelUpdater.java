@@ -28,13 +28,16 @@ import java.rmi.RemoteException;
 public class ModelUpdater implements VirtualClient {
     LightGame game;
     LightPlayer myPlayer;
-    InputStream componentsFile;
-    InputStream cardsFile;
+    JsonNode componentsRoot;
+    JsonNode cardsNode;
 
     public ModelUpdater() {
         try {
-            componentsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
-            cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
+            InputStream componentsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
+            InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
+            ObjectMapper mapper = new ObjectMapper();
+            componentsRoot = mapper.readTree(componentsFile);
+            cardsNode = mapper.readTree(cardsFile);
             if (componentsFile == null) {
                 throw new RuntimeException("File components.json non trovato nel classpath");
 
@@ -44,27 +47,16 @@ public class ModelUpdater implements VirtualClient {
         } catch (RuntimeException e) {
             System.err.println("Error while configuring Json files");
         }
+        catch (IOException e){
+            throw new RuntimeException("Error while configuring Json files");
+        }
     }
 
 
     private LightComponent buildComponent(int componentID){
         ObjectMapper mapper = new ObjectMapper();
-        /*
-        mapper.registerSubtypes(
-                StructuralModule.class,
-                LifeSupportSystem.class,
-                Cabin.class
-        );
-        mapper.registerSubtypes(
-                OnePipe.class,
-                TwoPipe.class,
-                UniversalPipe.class,
-                SmoothSide.class
-        );*/ //TODO registrandoli nella classe forse si può omettere; in caso rivaluta anche nel game
-
         try {
-            JsonNode root = mapper.readTree(componentsFile);
-            JsonNode componentNode = root.get(String.valueOf(componentID));
+            JsonNode componentNode = componentsRoot.get(String.valueOf(componentID));
             return mapper.treeToValue(componentNode, LightComponent.class);
         } catch (IOException e) {
             throw new RuntimeException(e);

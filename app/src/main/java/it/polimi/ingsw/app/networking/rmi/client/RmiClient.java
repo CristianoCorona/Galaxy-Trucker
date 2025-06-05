@@ -2,7 +2,7 @@ package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
-import it.polimi.ingsw.app.networking.socket.Client;
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -33,9 +33,10 @@ public class RmiClient extends Client implements VirtualClientRmi{
     public void setNickName(String nickname) throws RemoteException,IllegalArgumentException{
         try {
             this.server.connect(this, nickname);
+            super.nickname = nickname;
         }
         catch(Exception e) {
-            myView.displayException(e);
+            //myView.displayException(e);
         }
     }
 

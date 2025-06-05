@@ -1,12 +1,9 @@
-package it.polimi.ingsw.app.networking.socket;
+package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
-import it.polimi.ingsw.app.networking.VirtualClient;
-import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
-import javafx.concurrent.Task;
 
 import java.rmi.RemoteException;
 import java.util.concurrent.BlockingQueue;
@@ -45,12 +42,18 @@ public abstract class Client implements VirtualClient, VirtualServer {
     @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
         updaterQueue.add(()->modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor));
+        if(this.nickname.equals(host)){
+            myColor=hostColor;
+        }
         //TODO: chiamata alla view per routine di stampa
     }
 
     @Override
     public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
         modelUpdater.reportJoinedLobby(nickname, color);
+        if(this.nickname.equals(nickname)){
+            myColor=color;
+        }
         //
     }
 
@@ -62,35 +65,34 @@ public abstract class Client implements VirtualClient, VirtualServer {
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
-        modelUpdater.reportPickedComponent(component_id, orientation);
+        updaterQueue.add(()->modelUpdater.reportPickedComponent(component_id, orientation));
         //
     }
 
     @Override
     public void updateState(State newState) throws RemoteException {
-        modelUpdater.updateState(newState);
+        updaterQueue.add(()->modelUpdater.updateState(newState));
         //TODO update state per la view (da capire se integrare nella routine di stampa)
     }
 
     @Override
     public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
-        modelUpdater.updateComponent(color, componentID, x, y, orientation);
+        updaterQueue.add(()->modelUpdater.updateComponent(color, componentID, x, y, orientation));
     }
 
     @Override
     public void reportInsertionToSideboard(int index) throws RemoteException{
-        modelUpdater.reportInsertionToSideboard(index);
+        updaterQueue.add(()->modelUpdater.reportInsertionToSideboard(index));
     }
 
     @Override
     public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
-        modelUpdater.reportPickedFromSideboard(component_id,index);
+        updaterQueue.add(()->modelUpdater.reportPickedFromSideboard(component_id,index));
     }
 
     @Override
     public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
-        modelUpdater.reportDiscart(component_id,color);
-        System.out.println(color+" Player, Discarted "+component_id+" from hand");
+        updaterQueue.add(()->modelUpdater.reportDiscart(component_id,color));
     }
 
     @Override
@@ -105,6 +107,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override
     public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
-        modelUpdater.reportPlayerPlacedRocket(color, position);
+        updaterQueue.add(()->modelUpdater.reportPlayerPlacedRocket(color, position));
     }
 }
