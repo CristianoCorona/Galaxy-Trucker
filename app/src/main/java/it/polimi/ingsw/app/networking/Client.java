@@ -17,7 +17,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected Thread updaterThread;
     protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
 
-
     public Client() {
         updaterThread = new Thread(()->{
                 while(true) {
