@@ -18,7 +18,8 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class RmiClient extends Client implements VirtualClientRmi{
-    final VirtualServerRmi server;
+    private final VirtualServerRmi server;
+    private final Thread serverThread = new Thread();
 
 
     ExecutorService threadPool = Executors.newCachedThreadPool();
@@ -28,11 +29,20 @@ public class RmiClient extends Client implements VirtualClientRmi{
         this.server = server;
         // here init mini model
     }
+    @Override
+    public void setNickName(String nickname) throws RemoteException,IllegalArgumentException{
+        try {
+            this.server.connect(this, nickname);
+        }
+        catch(Exception e) {
+            myView.displayException(e);
+        }
+    }
 
 
     //TODO: il working thread è lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
     @Override
-    public void createGame(String gameType, String nickname, PlayerColor color) throws Exception {
+    public void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException {
         try {
             server.createGame(gameType,nickname,color);
             myColor = color;
@@ -164,7 +174,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
     }
 
     private void run() throws RemoteException {
-        System.out.println("What's your nickname?");
+        System.out.println("What's your nickname?"); //view.render()
         Scanner sc = new Scanner(System.in);
         nickname = sc.nextLine();
         try {
@@ -329,79 +339,6 @@ public class RmiClient extends Client implements VirtualClientRmi{
                 default: System.err.println("Comando invalido");
             }
         }
-    }
-
-    // here client methods (from VirtualClient interface)
-    @Override
-    public void reportError(String error) throws RemoteException {
-        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi? )
-        System.out.println("Error: " + error);
-    }
-
-    @Override
-    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
-        modelUpdater.reportGameCreationSuccessfull(gameType, host, hostColor);
-        //TODO: chiamata alla view per routine di stampa
-    }
-
-    @Override
-    public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
-        modelUpdater.reportJoinedLobby(nickname, color);
-        //
-    }
-
-    @Override
-    public void reportRejoinedLobby(String nickname) throws RemoteException {//TODO da capire
-        System.out.println("Welcome back "+ nickname + "!");
-    }
-
-    //ASSEMBLING
-    @Override
-    public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
-        modelUpdater.reportPickedComponent(component_id, orientation);
-        //
-    }
-
-    @Override
-    public void updateState(State newState) throws RemoteException {
-        modelUpdater.updateState(newState);
-        //TODO update state per la view (da capire se integrare nella routine di stampa)
-    }
-
-    @Override
-    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
-        modelUpdater.updateComponent(color, componentID, x, y, orientation);
-    }
-
-    @Override
-    public void reportInsertionToSideboard(int index) throws RemoteException{
-        modelUpdater.reportInsertionToSideboard(index);
-    }
-
-    @Override
-    public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
-        modelUpdater.reportPickedFromSideboard(component_id,index);
-    }
-
-    @Override
-    public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
-        modelUpdater.reportDiscart(component_id,color);
-        System.out.println(color+" Player, Discarted "+component_id+" from hand");
-    }
-
-    @Override
-    public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player took deck in position "+index);
-    }
-
-    @Override
-    public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player returned deck in position "+(index+1));
-    }
-
-    @Override
-    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
-        modelUpdater.reportPlayerPlacedRocket(color, position);
     }
 
 }

@@ -8,7 +8,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.IOException;
 
 public interface VirtualServerSocket extends VirtualServer {
-    void setNickName(String nickname) throws IOException;
+    @Override
+    void setNickName(String nickname) throws IOException, IllegalNicknameExc;
 
     // Specification of the interface
     @Override

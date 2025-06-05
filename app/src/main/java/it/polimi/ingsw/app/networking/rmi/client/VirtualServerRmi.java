@@ -6,12 +6,16 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 
 public interface VirtualServerRmi extends Remote, VirtualServer {
     // Specification of the interface
     void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception;
+
+    @Override
+    void setNickName(String nickname) throws RemoteException, IllegalNicknameExc;
 
     @Override
     void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException,IllegalArgumentException, GameAlreadyStartedExc;

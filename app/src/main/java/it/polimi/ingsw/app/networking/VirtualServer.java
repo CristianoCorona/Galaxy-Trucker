@@ -4,8 +4,11 @@ import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
+
 public interface VirtualServer {
     // Common Model functions RMI and Socket
+    void setNickName(String nickname) throws Exception;
     void createGame(String gameType, String nickname, PlayerColor color) throws Exception;
     void joinGame(String nickname, PlayerColor color) throws Exception;
     void rejoinGame(String nickname) throws Exception; //to handle disconnections

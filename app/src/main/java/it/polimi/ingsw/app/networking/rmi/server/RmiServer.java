@@ -51,11 +51,19 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw new Exception("This username is already taken :(");
             }
             else {
-                this.clients.put(nickname, client);
-                System.out.println("Client " + nickname + " connected");
+                setNickName(nickname,client);
+                setNickName(nickname);
             }
             //TODO routine che comunica lo stato della lobby al nuovo giocatore
         }
+    }
+
+    @Override //under the carpet
+    public void setNickName(String nickname) throws RemoteException, IllegalNicknameExc {
+        System.out.println("Client " + nickname + " connected");
+    }
+    public void setNickName(String nickname,VirtualClientRmi client) throws RemoteException, IllegalNicknameExc {
+        this.clients.put(nickname, client);
     }
 
     // here server methods (from VirtualServerRmi interface)

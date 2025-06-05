@@ -4,7 +4,7 @@ import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 
 import java.util.*;
 
-public class LightShip {
+public class LightShip { //TODO: sincronizzare su risorsa
     private final List<List<Optional<LightComponent>>> grid;
     private final ArrayList<Optional<LightComponent>> sideboard;
 

@@ -31,12 +31,8 @@ public class Login extends TUIState {
         int x0 = (w-boxW)/2, y0 = (h-boxH)/2;
         int x = x0+2, y = y0+2;
 
-        //nickname
-        System.out.print(TerminalHelper.ANSI_CYAN + "1) Enter your nickname: " + TerminalHelper.ANSI_RESET);
-        do {
-            System.out.print("> ");
-            nickname = scanner.nextLine().trim();
-        } while (nickname.isEmpty() || nickname.length() > 15);
+
+        askNickname();
 
         //color
         System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color (red,green,blue,yellow):  ");
@@ -80,6 +76,18 @@ public class Login extends TUIState {
         System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");
     }
 
+    private void askNickname(){
+        System.out.print(TerminalHelper.ANSI_CYAN + "1) Enter your nickname: " + TerminalHelper.ANSI_RESET);
+        try{
+            System.out.print("> ");
+            nickname = scanner.nextLine().trim();
+            myClient.setNickName(nickname);
+        } catch(Exception e){
+            System.err.println(e.getMessage());
+            askNickname();
+        }
+    }
+
     //helper
     private boolean validate() {
         return !nickname.isEmpty()
@@ -116,10 +124,10 @@ public class Login extends TUIState {
        try {
             if (createGame) {
                 if(flight)
-                    VirtualServer.createGame("firstFlight",nickname, color);   //todo
-                else VirtualServer.createGame("IntermediateFlight",nickname,color);    //todo
+                    myClient.createGame("firstFlight",nickname, color);   //todo
+                else myClient.createGame("IntermediateFlight",nickname,color);    //todo
             } else {
-                game=VirtualServer.joinGame(nickname, color);       //todo
+                game=myClient.joinGame(nickname, color);       //todo
             }
         } catch (Exception e) {
             System.out.println(TerminalHelper.ANSI_RED +

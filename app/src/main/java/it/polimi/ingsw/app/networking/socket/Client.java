@@ -3,11 +3,108 @@ package it.polimi.ingsw.app.networking.socket;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
+import javafx.concurrent.Task;
+
+import java.rmi.RemoteException;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
 
 public abstract class Client implements VirtualClient, VirtualServer {
     protected String nickname;
     protected PlayerColor myColor;
     protected ModelUpdater modelUpdater = new ModelUpdater();
     //protected View view = GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    protected Thread updaterThread;
+    protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
+
+
+    public Client() {
+        updaterThread = new Thread(()->{
+                while(true) {
+                    try{
+                    updaterQueue.take().run();
+                }
+                catch (InterruptedException e) {
+                    updaterThread.interrupt();
+                }
+            }
+        });
+        updaterThread.start();
+    }
+
+    // here client methods (from VirtualClient interface)
+    @Override
+    public void reportError(String error) throws RemoteException {
+        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi? )
+        System.out.println("Error: " + error);
+    }
+
+    @Override
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
+        updaterQueue.add(()->modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor));
+        //TODO: chiamata alla view per routine di stampa
+    }
+
+    @Override
+    public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
+        modelUpdater.reportJoinedLobby(nickname, color);
+        //
+    }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws RemoteException {//TODO da capire
+        System.out.println("Welcome back "+ nickname + "!");
+    }
+
+    //ASSEMBLING
+    @Override
+    public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
+        modelUpdater.reportPickedComponent(component_id, orientation);
+        //
+    }
+
+    @Override
+    public void updateState(State newState) throws RemoteException {
+        modelUpdater.updateState(newState);
+        //TODO update state per la view (da capire se integrare nella routine di stampa)
+    }
+
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
+        modelUpdater.updateComponent(color, componentID, x, y, orientation);
+    }
+
+    @Override
+    public void reportInsertionToSideboard(int index) throws RemoteException{
+        modelUpdater.reportInsertionToSideboard(index);
+    }
+
+    @Override
+    public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
+        modelUpdater.reportPickedFromSideboard(component_id,index);
+    }
+
+    @Override
+    public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
+        modelUpdater.reportDiscart(component_id,color);
+        System.out.println(color+" Player, Discarted "+component_id+" from hand");
+    }
+
+    @Override
+    public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
+        System.out.println(color+" Player took deck in position "+index);
+    }
+
+    @Override
+    public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
+        System.out.println(color+" Player returned deck in position "+(index+1));
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
+        modelUpdater.reportPlayerPlacedRocket(color, position);
+    }
 }
