@@ -31,4 +31,10 @@ public class LightCabin extends LightComponent{
         num_crewmates -= tokill;
     }
 
+    @Override
+    public String toString() {
+        return  component_code + '\'' +
+                ", type=" + type +
+                ", num_crewmates=" + num_crewmates ;
+    }
 }
