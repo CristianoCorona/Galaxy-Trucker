@@ -1,6 +1,5 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
-import it.polimi.ingsw.app.server.model.components.Orientation;
 
 public class LightCannon extends LightComponent{
     protected float strength;

@@ -1,6 +1,5 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
-import it.polimi.ingsw.app.server.model.components.Type;
 
 public class LightLifeSupport extends LightComponent {
     private final LightType type;

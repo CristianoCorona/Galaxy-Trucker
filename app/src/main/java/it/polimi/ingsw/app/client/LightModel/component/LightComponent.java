@@ -1,9 +1,6 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
 import com.fasterxml.jackson.annotation.*;
-import it.polimi.ingsw.app.server.model.components.Orientation;
-
-import java.util.List;
 
 
 @JsonTypeInfo(
@@ -31,12 +28,7 @@ public abstract class LightComponent {
     protected LightOrientation orientation;
     protected final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
 
-    //cabin= crewmates, Cannon=power...
-    //protected int primaryInfo;
 
-    //might be null
-//    private List<LightGoodsType> goods;
-//    private List<LightType> type;
 
 
 
@@ -77,13 +69,12 @@ public abstract class LightComponent {
         this.orientation = orientation;
     }
 
-//    public void setPrimaryInfo(int primaryInfo) {
-//        this.primaryInfo = primaryInfo;
-//    }
+    public void setPrimaryInfo() {
+    }
 
-//    public int getPrimaryInfo() {
-//        return primaryInfo;
-//    }
+    public int getPrimaryInfo() {
+        return 0;
+    }
 
 
 
