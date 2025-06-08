@@ -1,10 +1,8 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
-import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.components.Orientation;
-import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.rmi.NotBoundException;
@@ -20,7 +18,7 @@ import java.util.concurrent.LinkedBlockingQueue;
 
 public class RmiClient extends Client implements VirtualClientRmi{
     private final VirtualServerRmi server;
-    private BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
+    private final BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
     private Thread serverThread;
 
 
@@ -61,7 +59,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
                 server.createGame(gameType, nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                System.err.println(e.getMessage());//myView.displayException(e);
+                view.displayException(e);
             }
         });
     }

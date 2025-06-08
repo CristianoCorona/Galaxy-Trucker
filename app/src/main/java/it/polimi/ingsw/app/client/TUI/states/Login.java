@@ -4,15 +4,17 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.Scanner;
 import java.util.Set;
 
+import static java.lang.Integer.parseInt;
+
 public class Login extends TUIState {
     private final Scanner scanner = new Scanner(System.in);
     private String nickname = "";
-    private String color = "";
-    private int select = 0;
+    private PlayerColor color = null;
     private boolean confirm = false;
     private final Set<String> colors = Set.of("red,green,blue,yellow");
     private boolean createGame;
@@ -23,27 +25,35 @@ public class Login extends TUIState {
     @Override
     public void render() {
         clearScreen();
-        printBanner("GALXY TRUCKER LOGIN");
+        printBanner("GALAXY TRUCKER LOGIN");
 
         int w = TerminalHelper.getTerminalWidth();
         int h = TerminalHelper.getTerminalHeight();
         int boxW = 50, boxH = 12;
-        int x0 = (w-boxW)/2, y0 = (h-boxH)/2;
-        int x = x0+2, y = y0+2;
+        int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
+        int x = x0 + 2, y = y0 + 2;
 
 
         askNickname();
+    }
 
+    private void getInfo() {
+        int w = TerminalHelper.getTerminalWidth();
+        int h = TerminalHelper.getTerminalHeight();
+        int boxW = 50, boxH = 12;
+        int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
+        int x = x0 + 2, y = y0 + 2;
         //color
-        System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color (red,green,blue,yellow):  ");
+        System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color ((1) red, (2) green, (3) blue, (4) yellow):  ");
         do {
             System.out.print("> ");
-            try {
-                color = String.valueOf(color.contains(scanner.nextLine().trim().toLowerCase()));
-            } catch (IllegalArgumentException e) {
-                color = null;
-            }
-        } while (color == null);
+            int colorIndex = scanner.nextInt();
+            if (colorIndex >= 0 && colorIndex <= 3) {
+                color = PlayerColor.values()[colorIndex];
+            } else
+                System.err.println("Invalid color index");
+        }
+        while (color == null);
 
         //join or create
         System.out.print(TerminalHelper.ANSI_CYAN +
@@ -57,7 +67,7 @@ public class Login extends TUIState {
         createGame = (choice == 2);
 
         //if create -> first or intermediate flight?
-        if(createGame){
+        if (createGame) {
             System.out.println(TerminalHelper.ANSI_CYAN +
                     "4) Mode: (1) FirstFlight   (2) IntermediateFlight : " +
                     TerminalHelper.ANSI_RESET);
@@ -70,10 +80,10 @@ public class Login extends TUIState {
 
         }
         done = true;
-
+        handleInput("");
         //instruction
-        TerminalHelper.moveCursor(x0,y0+boxH-1);
-        System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");
+        /*TerminalHelper.moveCursor(x0,y0+boxH-1);
+        System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");*/
     }
 
     private void askNickname(){
@@ -82,6 +92,7 @@ public class Login extends TUIState {
             System.out.print("> ");
             nickname = scanner.nextLine().trim();
             myClient.setNickName(nickname);
+            getInfo();
         } catch(Exception e){
             System.err.println(e.getMessage());
             askNickname();
@@ -120,23 +131,33 @@ public class Login extends TUIState {
     @Override
     public void handleInput(String input) {
         if (!done) return;
-
        try {
             if (createGame) {
                 if(flight)
                     myClient.createGame("firstFlight",nickname, color);   //todo
                 else myClient.createGame("IntermediateFlight",nickname,color);    //todo
             } else {
-                game=myClient.joinGame(nickname, color);       //todo
+                myClient.joinGame(nickname, color);       //todo
             }
         } catch (Exception e) {
-            System.out.println(TerminalHelper.ANSI_RED +
-                    "Error: " + e.getMessage() +
-                    TerminalHelper.ANSI_RESET);
-            System.out.println("Press Enter to retry...");
-            scanner.nextLine();
-            done = false;
+            System.out.println(e.getMessage());
         }
+    }
+
+    @Override
+    public void display(){
+        //mostra la lista di giocatori+colori, il tipo di partita,...
+    }
+
+    @Override
+    public void displayException(Exception e) {
+        System.out.println(TerminalHelper.ANSI_RED +
+                "Error: " + e.getMessage() +
+                TerminalHelper.ANSI_RESET);
+        System.out.println("Press Enter to retry...");
+        scanner.nextLine();
+        done = false;
+        getInfo();
     }
 
     @Override
@@ -144,6 +165,5 @@ public class Login extends TUIState {
        return confirm
                 ? new Assembling(game,color)
                 : this;
-        return null;
     }
 }

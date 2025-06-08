@@ -7,6 +7,10 @@ public abstract class TUIState extends View {
     // print current state
     public abstract void render();
 
+    @Override
+    public void start_view() {
+    }
+
     public abstract void handleInput(String input);
 
     public abstract TUIState getNextState();

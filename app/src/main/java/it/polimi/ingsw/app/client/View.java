@@ -6,7 +6,8 @@ public abstract class View {
     protected Client myClient;
 
     //TODO interfaccia comune GUI-TUI:
-    //Metodo per "far partire"
+    public abstract void start_view();
     //"routines di stampa"
-    //displayException(Exception e);
+    public abstract void display(); //in base allo stato, mostra ciò che è sensato mostrare
+    public abstract void displayException(Exception e);
 }

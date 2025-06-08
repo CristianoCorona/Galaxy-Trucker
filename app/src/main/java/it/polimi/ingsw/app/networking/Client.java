@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -13,7 +14,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected String nickname;
     protected PlayerColor myColor;
     protected ModelUpdater modelUpdater = new ModelUpdater();
-    //protected View view = GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
     protected Thread updaterThread;
     protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
 
@@ -38,21 +39,21 @@ public abstract class Client implements VirtualClient, VirtualServer {
         System.out.println("Error: " + error);
     }
 
-    @Override
+    @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
-        updaterQueue.add(()->modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor));
+        updaterQueue.add(()-> modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor));
         if(this.nickname.equals(host)){
             myColor=hostColor;
         }
-        //TODO: chiamata alla view per routine di stampa
     }
 
-    @Override
+    @Override //il parametro diventa una mappa nick-colore; la routine di stampa può così mostrare il tipo di partita e i giocatori all'interno
     public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
         modelUpdater.reportJoinedLobby(nickname, color);
         if(this.nickname.equals(nickname)){
             myColor=color;
         }
+        view.display();
         //
     }
 
@@ -65,7 +66,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
         updaterQueue.add(()->modelUpdater.reportPickedComponent(component_id, orientation));
-        //
+
     }
 
     @Override
