@@ -1,10 +1,11 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
 import com.fasterxml.jackson.annotation.*;
-
 import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
-import it.polimi.ingsw.app.server.model.components.Orientation;
+
+import java.util.ArrayList;
+import java.util.Optional;
 
 
 @JsonTypeInfo(
@@ -77,6 +78,13 @@ public abstract class LightComponent {
         throw new MethodNotFoundExc();
     }
 
+    public LightType getType() {
+        return null;
+    }
+
+    public ArrayList<Optional<LightGoodsType>> getGoods() {
+        return null;
+    }
 
 
 }
