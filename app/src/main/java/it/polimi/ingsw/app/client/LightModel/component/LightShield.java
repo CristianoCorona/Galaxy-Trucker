@@ -1,5 +1,7 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
+import it.polimi.ingsw.app.server.model.components.Orientation;
+
 public class LightShield extends LightComponent {
     public LightShield(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
         super(north, west, south, east);
@@ -13,12 +15,12 @@ public class LightShield extends LightComponent {
                 ;
     }
 
-    public LightOrientation getLeft() {
+    public Orientation getLeft() {
         return switch (this.getOrientation()) {
-            case NORTH -> LightOrientation.WEST;
-            case EAST -> LightOrientation.NORTH;
-            case SOUTH -> LightOrientation.EAST;
-            case WEST -> LightOrientation.SOUTH;
+            case NORTH -> Orientation.WEST;
+            case EAST -> Orientation.NORTH;
+            case SOUTH -> Orientation.EAST;
+            case WEST -> Orientation.SOUTH;
         };
     }
 }

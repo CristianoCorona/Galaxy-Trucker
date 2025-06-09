@@ -2,6 +2,8 @@ package it.polimi.ingsw.app.client.LightModel.component;
 
 import com.fasterxml.jackson.annotation.*;
 
+import it.polimi.ingsw.app.server.model.components.Orientation;
+
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -25,7 +27,7 @@ public abstract class LightComponent {
     protected String component_code;
     protected int row;
     protected int col;
-    protected LightOrientation orientation;
+    protected Orientation orientation;
     protected final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
 
 
@@ -33,7 +35,7 @@ public abstract class LightComponent {
 
 
     public LightComponent(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
-        orientation= LightOrientation.NORTH;
+        orientation= Orientation.NORTH;
         connection[0] = north;
         connection[1] = west;
         connection[2] = south;
@@ -48,7 +50,7 @@ public abstract class LightComponent {
         return component_code;
     }
 
-    public LightOrientation getOrientation() {
+    public Orientation getOrientation() {
         return this.orientation;
     }
 
@@ -65,7 +67,7 @@ public abstract class LightComponent {
         return col;
     }
 
-    public void setOrientation(LightOrientation orientation) {
+    public void setOrientation(Orientation orientation) {
         this.orientation = orientation;
     }
 
