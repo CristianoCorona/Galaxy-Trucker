@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
+import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -9,8 +11,7 @@ import java.io.IOException;
 
 public interface VirtualServerSocket extends VirtualServer {
     @Override
-    void setNickName(String nickname) throws IOException, IllegalNicknameExc;
-
+    void connect(VirtualClient Client, String nickname) throws IOException,IllegalNicknameExc;
     // Specification of the interface
     @Override
     void createGame(String gameType, String nickname, PlayerColor color) throws IOException, IllegalArgumentException, GameAlreadyStartedExc;

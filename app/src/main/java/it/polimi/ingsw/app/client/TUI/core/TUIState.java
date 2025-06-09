@@ -1,7 +1,7 @@
 package it.polimi.ingsw.app.client.TUI.core;
 
 import it.polimi.ingsw.app.client.View;
-import it.polimi.ingsw.app.networking.socket.Client;
+import it.polimi.ingsw.app.networking.Client;
 
 public abstract class TUIState extends View {
     // print current state

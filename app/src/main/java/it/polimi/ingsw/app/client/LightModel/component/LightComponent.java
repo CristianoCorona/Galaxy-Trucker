@@ -2,6 +2,8 @@ package it.polimi.ingsw.app.client.LightModel.component;
 
 import com.fasterxml.jackson.annotation.*;
 
+import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 
 
@@ -29,10 +31,6 @@ public abstract class LightComponent {
     protected int col;
     protected Orientation orientation;
     protected final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
-
-
-
-
 
     public LightComponent(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
         orientation= Orientation.NORTH;
@@ -71,11 +69,12 @@ public abstract class LightComponent {
         this.orientation = orientation;
     }
 
-    public void setPrimaryInfo() {
+    public int getPrimaryInfo() throws MethodNotFoundExc {
+        throw new MethodNotFoundExc();
     }
 
-    public int getPrimaryInfo() {
-        return 0;
+    public void setPrimaryInfo(int type) throws MethodNotFoundExc, NoMoreSpaceExc {
+        throw new MethodNotFoundExc();
     }
 
 

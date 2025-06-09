@@ -41,8 +41,8 @@ public class ComponentTUI {
         String info = String.valueOf(comp.getPrimaryInfo());
         info = (info + "   ").substring(0, 4);
         for(int i=0;i<4;i++) matrix[2][1+i] = info.charAt(i);   //todo:watch after try view
-
-        List<LightType> crewMates = comp.getType();
+        /*
+        LightType crewMates = comp.getType();
         String extra = crewMates.stream().map(c -> c.name().substring(0,1)).collect(Collectors.joining());
         extra=(extra + "   ").substring(0, 4);
         for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
@@ -51,7 +51,7 @@ public class ComponentTUI {
         extra = cargoHold.stream().map(g -> g.name().substring(0,1)).collect(Collectors.joining());
         extra=(extra + "   ").substring(0, 4);
         for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
-
+        */
         //convert in string[]
         String[] out = new String[6];
         for (int r = 0; r < 6; r++) {

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
+import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
@@ -12,6 +13,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.player.Ship;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -23,7 +25,7 @@ import java.rmi.server.UnicastRemoteObject;
 import java.util.Optional;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
-    final HashMap<String,VirtualClientRmi> clients = new HashMap<>();
+    final HashMap<String, VirtualClient> clients = new HashMap<>();
     final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
     final Controller controller;
 
@@ -37,33 +39,27 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
         VirtualServerRmi server = new RmiServer();
 
-        Registry registry = LocateRegistry.createRegistry((Integer.parseInt(args[1])));
+        Registry registry = LocateRegistry.createRegistry((Integer.parseInt(args[0])));
 
         registry.rebind(serverName, server);
 
-        System.out.println("RMI Server bound");
+        System.out.println("RMI Server bound; registry on port: " + args[0]);
     }
 
     @Override
-    public void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception{
+    public void connect(VirtualClient client, String nickname) throws RemoteException,IllegalNicknameExc{
         synchronized (this.clients) {
             if(this.clients.containsKey(nickname)){
-                throw new Exception("This username is already taken :(");
+                throw new IllegalNicknameExc();
             }
             else {
-                setNickName(nickname,client);
-                setNickName(nickname);
+                System.out.println("Client " + nickname + " connected");
+
+                this.clients.put(nickname, client);
+
             }
             //TODO routine che comunica lo stato della lobby al nuovo giocatore
         }
-    }
-
-    @Override //under the carpet
-    public void setNickName(String nickname) throws RemoteException, IllegalNicknameExc {
-        System.out.println("Client " + nickname + " connected");
-    }
-    public void setNickName(String nickname,VirtualClientRmi client) throws RemoteException, IllegalNicknameExc {
-        this.clients.put(nickname, client);
     }
 
     // here server methods (from VirtualServerRmi interface)
@@ -76,18 +72,16 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
            // some method to show the creation of the new game.
            System.out.println("Game successfully created by "+nickname);
            //update success
-            for(VirtualClientRmi client : clients.values()){
-                client.reportGameCreationSuccessfull(gameType,nickname,color);
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.reportGameCreationSuccessfull(gameType, nickname, color);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
-
        } 
        catch (Exception e) {
-               try {
-                   clients.get(nickname).reportError(e.getMessage());
-               }
-               catch (RemoteException i) {
-                   //TODO: idk, if unreachable maybe disconnect so remove player?
-               }
+                   throw e;
        } 
     }
 
@@ -99,18 +93,16 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             // some method to show the creation of the new game.
             System.out.println(nickname+" joined the game");
             //update success
-            for(VirtualClientRmi client : clients.values()){
-                client.reportJoinedLobby(nickname,color);
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.reportJoinedLobby(nickname, color);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
-
         }
         catch (Exception e) {
-            try {
-                throw e;
-            }
-            catch (RemoteException i) {
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
 
@@ -120,16 +112,16 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().restoreActivePlayer(nickname);
             //TODO if we removed from clients and colorToNick we should add back
             System.out.println("Player "+nickname+"successfully rejoined the game");
-            for (VirtualClientRmi client : clients.values()){
-                client.reportRejoinedLobby(nickname);
+            for (VirtualClient client : clients.values()){
+                try {
+                    client.reportRejoinedLobby(nickname);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch (Exception e) {
-            try {
-                throw e;
-            }
-            catch (RemoteException i) {
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
+
         }
     }
 
@@ -139,27 +131,35 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().pickSecretComponent(color);
             System.out.println(color + " player picked a component");
             Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
-            clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
-        }catch (Exception e) {
             try {
-                throw e;
-            } catch (RemoteException i) {
-                //TODO: idk, if unreachable maybe disconnect so remove player?
+                clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
+        }catch (Exception e) {
+            throw e;
         }
     }
 
     @Override
     public void startGame() throws RemoteException, InvalidStateExc {
-        if(controller.getGame().getCurr_state()!= State.SET_UP){
-            throw  new InvalidStateExc();
-        }
-        if(State.SET_UP.canAdvance(controller.getGame())){
-            State.SET_UP.advanceAndStart(controller.getGame());
-        }
-        System.out.println("Game started: assembling state");
-        for(VirtualClientRmi client : clients.values()){
-            client.updateState(controller.getGame().getCurr_state());
+        try {
+            if (controller.getGame().getCurr_state() != State.SET_UP) {
+                throw new InvalidStateExc();
+            }
+            if (State.SET_UP.canAdvance(controller.getGame())) {
+                State.SET_UP.advanceAndStart(controller.getGame());
+            }
+            System.out.println("Game started: assembling state");
+            for (VirtualClient client : clients.values()) {
+                try {
+                    client.updateState(controller.getGame().getCurr_state());
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        } catch (Exception e) {
+            throw e;
         }
     }
 
@@ -169,16 +169,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             Component welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
             controller.getGame().weldComponent(color, x, y,orientation);
             System.out.println("Player "+ color + " placed Component "+ welding.getComponentID() + " in position "+x+", "+y);
-            for(VirtualClientRmi client : clients.values()){
-                client.updateComponent(color,welding.getComponentID(), x, y , orientation);
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.updateComponent(color, welding.getComponentID(), x, y, orientation);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch (Exception e) {
-            try{
-                throw e;
-            }
-            catch(RemoteException i){
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
 
@@ -189,15 +188,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().componentToSideBoard(color);
             System.out.println(color+"player stored a component to Sideboard");
             Ship ship = controller.getGame().getPlayerFromColor(color).getShip();
-            clients.get(colorToNick.get(color)).reportInsertionToSideboard(ship.getSideboard().indexOf(Optional.of(component))); //TODO not sure it works with Optional
+            try {
+                clients.get(colorToNick.get(color)).reportInsertionToSideboard(ship.getSideboard().indexOf(Optional.of(component))); //TODO not sure it works with Optional
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         } catch(Exception e) {
-            try{
-                throw e;
-            }
-            catch(RemoteException i){
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
+
         }
     }
     @Override
@@ -206,16 +204,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().componentFromSideBoard(color, index);
             System.out.println(color+"player took component from Sideboard position "+(index+1));
             int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
-            clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_id, index);
+            try {
+                clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_id, index);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         } 
         catch (Exception e) {
-            try {
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            } 
-            catch (RemoteException i) {
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
     @Override
@@ -224,16 +220,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
             controller.getGame().discardComponent(color);
             System.out.println(color+" player discarted "+component_id+" from hand");
-            clients.get(colorToNick.get(color)).reportDiscart(component_id, color);
+            try {
+                clients.get(colorToNick.get(color)).reportDiscart(component_id, color);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         } 
         catch (Exception e) {
-            try {
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            } 
-            catch (RemoteException i) {
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
     @Override
@@ -241,17 +235,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         try{
             controller.getGame().scryPrepDeck(color, index);
             System.out.println("Player "+ color + " took deck in position"+ (index+1));
-            for(VirtualClientRmi client : clients.values()){
-                client.reportDeckTaken(color, index); 
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.reportDeckTaken(color, index);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch (Exception e) {
-            try{
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            }
-            catch(RemoteException i){
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
     @Override
@@ -260,17 +252,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             int deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
             controller.getGame().stopScrying(color);
             System.out.println("Player "+ color + " returned deck in position"+ (deck_index+1));
-            for(VirtualClientRmi client : clients.values()){
-                client.reportDeckAvailable(color, deck_index);
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.reportDeckAvailable(color, deck_index);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch (Exception e) {
-            try{
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            }
-            catch(RemoteException i){
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
     @Override
@@ -278,17 +268,15 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         try{
             controller.getGame().placeRocket(color, position);
             System.out.println("Player "+ color + " placed his rocket in "+ position+" position");
-            for(VirtualClientRmi client : clients.values()){
-                client.reportPlayerPlacedRocket(color, position);
+            for(VirtualClient client : clients.values()){
+                try {
+                    client.reportPlayerPlacedRocket(color, position);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch (Exception e) {
-            try{
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            }
-            catch(RemoteException i){
-                System.err.println(i.getMessage());
-                //TODO: idk, if unreachable maybe disconnect so remove player?
-            }
+            throw e;
         }
     }
 }

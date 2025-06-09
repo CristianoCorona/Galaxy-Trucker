@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.client.LightModel.player;
 
+import it.polimi.ingsw.app.client.LightModel.component.LightCabin;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Cabin;
 import it.polimi.ingsw.app.server.model.components.Component;
@@ -15,9 +17,14 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
     private final boolean[][] constraints;
 
+    private final int firstRowIndex=5; //cardboard coordinates don't start from 0
+    private final int firstColIndex=4;
+
 
     public LightShip(boolean[][] constraints) {
         int rows=5 , cols=7;
+        int starting_row=((rows - (rows%2))/2);
+        int starting_col=((cols - (cols%2))/2);
         grid = new ArrayList<>(rows);
         for (int i = 0; i < rows; i++) {
             List<Optional<LightComponent>> row = new ArrayList<>(cols);
@@ -27,10 +34,9 @@ public class LightShip { //TODO: sincronizzare su risorsa
             grid.add(row);
         }
         this.constraints=constraints;
-        Connector pipe = new UniversalPipe();
-        LightComponent starting_cabin=new LightCabin(pipe,pipe,pipe,pipe); //TODO use the actual starting cabin code!
+        LightComponent starting_cabin=new LightCabin(LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE); //TODO use the actual starting cabin code!
         try{
-            weldComponent(starting_cabin,starting_row,starting_col);
+            setComponent(starting_row,starting_col,starting_cabin);
         }
         catch (InvalidSpaceExc e){
             System.out.println(e.getMessage());

@@ -47,8 +47,8 @@ public class SocketClientHandler implements VirtualClientSocket{
             Orientation orientation;
 
              switch (method) {
-                 case "set":
-                     server.setNickName(this, params.get(0));
+                 case "set"://TODO "connect"
+                     server.connect(this, params.get(0));
                      break;
                  case "create_game":
                      color = PlayerColor.values() [Integer.parseInt(params.get(2))];
@@ -103,7 +103,7 @@ public class SocketClientHandler implements VirtualClientSocket{
 
         }
     }
-
+    /*
     @Override
     public void askNickName() throws IOException {
         ObjectMapper mapper = new ObjectMapper();
@@ -124,7 +124,7 @@ public class SocketClientHandler implements VirtualClientSocket{
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
-    }
+    }*/
 
     @Override
     public void reportError(String error_message) throws IOException {
@@ -215,22 +215,22 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportPickedFromSideboard(String component_code, int index) throws IOException {
+    public void reportPickedFromSideboard(int component_id, int index) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_fromSideboard");
-        map.put("params", new Object[]{component_code, index});
+        map.put("params", new Object[]{component_id, index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
     }
 
     @Override
-    public void reportDiscart(String component_code, PlayerColor color) throws IOException {
+    public void reportDiscart(int component_id, PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_discart");
-        map.put("params", new Object[]{component_code, color.ordinal()});
+        map.put("params", new Object[]{component_id, color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
+import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
@@ -66,7 +67,6 @@ public class SocketServer implements VirtualServerSocket{
                     throw new RuntimeException(e);
                 }
             }).start();
-            handler.askNickName();
         }
     }
 
@@ -74,6 +74,7 @@ public class SocketServer implements VirtualServerSocket{
         int port = Integer.parseInt(args[0]);
         try {
             ServerSocket listen_socket = new ServerSocket(port);
+            System.out.println("Socket server listening on port " + listen_socket.getLocalPort());
             new SocketServer(listen_socket).runServer();
         } 
         catch (IOException e) {
@@ -81,18 +82,15 @@ public class SocketServer implements VirtualServerSocket{
         }
     }
 
-    @Override
-    public void setNickName(String nickname) throws IOException {}
 
-    //Overload
-    public void setNickName(SocketClientHandler client, String nickname) throws IOException {
+
+    @Override
+    public void connect(VirtualClient client, String nickname) throws IOException {
         if (nickToClient.containsKey(nickname)) {
             client.reportError("Nickname Already Taken");
-            client.askNickName();
         }
         else {
-            nickToClient.put(nickname, client);
-            client.reportSetNickNameSuccessfull(nickname);
+            nickToClient.put(nickname, (SocketClientHandler) client);
         }
     }
     @Override
@@ -282,10 +280,10 @@ public class SocketServer implements VirtualServerSocket{
     public void componentFromSideboard(PlayerColor color, int index) throws IOException, EmptyExc, HandFullExc, AlreadyFinishedExc {
         String nickname = colorToNick.get(color);
         try {
-            String component_code = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().get(index).get().getComponentCode();
+            int component_id = controller.getGame().getPlayerFromColor(color).getShip().getSideboard().get(index).get().getComponentID();
             controller.getGame().componentFromSideBoard(color, index);
             try {
-                nickToClient.get(nickname).reportPickedFromSideboard(component_code, index); // single report does not concern other players
+                nickToClient.get(nickname).reportPickedFromSideboard(component_id, index); // single report does not concern other players
             } 
             catch (IOException i) {
                 // TODO: Disconnect?
@@ -305,10 +303,10 @@ public class SocketServer implements VirtualServerSocket{
     public void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
         String nickname = colorToNick.get(color);
         try {
-            String component_code = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentCode();
+            int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
             controller.getGame().discardComponent(color);
             try {
-                nickToClient.get(nickname).reportDiscart(component_code, color); // single report does not concern other players
+                nickToClient.get(nickname).reportDiscart(component_id, color); // single report does not concern other players
             } 
             catch (IOException i) {
                 // TODO: Disconnect?

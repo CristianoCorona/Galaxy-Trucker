@@ -116,8 +116,8 @@ public class Assembling extends TUIState {
                     } catch (NumberFormatException ignored) {}
                 }
             }
-            case "R" -> game.rotatePickedRight();       //todo
-            case "L" -> game.rotatePickedLeft();        //todo
+            case "R" -> game.rotatePickedRight(playerColor);
+            case "L" -> game.rotatePickedLeft(playerColor);
             case "P" -> {
                 if (parts.length == 3) {
                     try {
@@ -156,5 +156,15 @@ public class Assembling extends TUIState {
     @Override
     public TUIState getNextState() {
         return null;
+    }
+
+    @Override
+    public void display() {
+
+    }
+
+    @Override
+    public void displayException(Exception e) {
+
     }
 }

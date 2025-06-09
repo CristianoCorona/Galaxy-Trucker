@@ -91,7 +91,7 @@ public class Login extends TUIState {
         try{
             System.out.print("> ");
             nickname = scanner.nextLine().trim();
-            myClient.setNickName(nickname);
+            myClient.connect(myClient,nickname);
             getInfo();
         } catch(Exception e){
             System.err.println(e.getMessage());

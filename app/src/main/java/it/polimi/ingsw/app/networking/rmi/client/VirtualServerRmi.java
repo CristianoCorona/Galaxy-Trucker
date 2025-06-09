@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
+import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.exceptions.*;
@@ -12,10 +13,8 @@ import java.rmi.RemoteException;
 
 public interface VirtualServerRmi extends Remote, VirtualServer {
     // Specification of the interface
-    void connect(VirtualClientRmi client, String nickname) throws RemoteException,Exception;
-
     @Override
-    void setNickName(String nickname) throws RemoteException, IllegalNicknameExc;
+    void connect(VirtualClient client, String nickname) throws RemoteException,IllegalNicknameExc;
 
     @Override
     void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException,IllegalArgumentException, GameAlreadyStartedExc;

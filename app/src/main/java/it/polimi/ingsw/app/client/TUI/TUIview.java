@@ -14,4 +14,9 @@ public class TUIview extends View {
     }
 
     public void display() {currentState.display();}
+
+    @Override
+    public void displayException(Exception e) {
+        
+    }
 }

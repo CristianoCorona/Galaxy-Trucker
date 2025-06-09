@@ -1,16 +1,9 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
+import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
-import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
-import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
-import it.polimi.ingsw.app.server.exceptions.EmptyExc;
-import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
-import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
-import it.polimi.ingsw.app.server.exceptions.HandFullExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
-import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -54,12 +47,6 @@ public class SocketServerHandler implements VirtualServerSocket{
             PlayerColor color;
 
             switch (method) {
-                case "ask":
-                    client.askNickName();
-                    break;
-                case "report_nickname":
-                    client.reportSetNickNameSuccessfull(params.get(0));
-                    break;
                 case "error":
                     client.reportError(params.get(0));
                     break;
@@ -88,11 +75,11 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportInsertionToSideboard(Integer.parseInt(params.get(0)));
                     break;
                 case "report_fromSideboard":
-                    client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
+                    client.reportPickedFromSideboard(Integer.parseInt(params.get(0)), Integer.parseInt(params.get(1)));
                     break;
                 case "report_discart":
                     color = PlayerColor.values()[Integer.parseInt(params.get(1))];
-                    client.reportDiscart(params.get(0), color);
+                    client.reportDiscart(Integer.parseInt(params.get(0)), color);
                     break;
                 case "report_deckTaken":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
@@ -113,7 +100,7 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
-    public void setNickName(String nickname) throws IOException, NoMoreSpaceExc { 
+    public void connect(VirtualClient client, String nickname) throws IOException, IllegalNicknameExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "set");
