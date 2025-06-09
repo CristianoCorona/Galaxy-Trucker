@@ -51,6 +51,7 @@ public class ComponentTUI {
         String extra = cargoHold.stream().filter(Optional::isPresent).map(opt -> opt.get().name().substring(0,1)).collect(Collectors.joining());
         extra=(extra + "   ").substring(0, 4);
         for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
+
         //convert in string[]
         String[] out = new String[6];
         for (int r = 0; r < 6; r++) {
