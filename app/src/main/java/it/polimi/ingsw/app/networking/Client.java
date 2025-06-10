@@ -60,7 +60,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             this.nickname = nickname;
         }
         catch(IOException e) {
-            //myView.displayException(e);
+            view.displayException(e);
         }
     }
 
@@ -85,7 +85,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.joinGame(nickname, color);
                 myColor = color;
             } catch (IOException e) {
-                System.err.println(e.getMessage());
+                view.displayException(e);
             }
         });
     }
@@ -209,7 +209,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
-        updaterQueue.add(()-> modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor));
+        updaterQueue.add(()-> {
+            modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor);
+            view.setGame(modelUpdater.getGame());
+            view.display();
+            }
+        );
         if(this.nickname.equals(host)){
             myColor=hostColor;
         }
@@ -217,11 +222,13 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override //il parametro diventa una mappa nick-colore; la routine di stampa può così mostrare il tipo di partita e i giocatori all'interno
     public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
-        modelUpdater.reportJoinedLobby(nickname, color);
+        updaterQueue.add(()-> {
+            modelUpdater.reportJoinedLobby(nickname, color);
+            view.display();
+        });
         if(this.nickname.equals(nickname)){
             myColor=color;
         }
-        view.display();
         //
     }
 

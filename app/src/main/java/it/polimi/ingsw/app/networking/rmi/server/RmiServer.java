@@ -86,7 +86,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
 
     @Override
-    public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc {
+    public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, IOException {
         try {
             controller.getGame().addPlayer(nickname, color);
             colorToNick.put(color,nickname);
@@ -102,7 +102,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             }
         }
         catch (Exception e) {
-            throw e;
+            throw new IOException(e.getMessage());
         }
     }
 

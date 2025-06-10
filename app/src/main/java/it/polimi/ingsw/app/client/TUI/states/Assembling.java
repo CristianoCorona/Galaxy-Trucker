@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
 import it.polimi.ingsw.app.client.TUI.components.HourGlassTUI;
@@ -17,11 +18,10 @@ import java.util.Scanner;
 public class Assembling extends TUIState {
     private  boolean done = false;
     private final Scanner scanner = new Scanner(System.in);
-    private final LightGame game;
     private final PlayerColor playerColor;
 
-    public Assembling(LightGame game, PlayerColor playerColor){
-        this.game = game;
+    public Assembling(LightGame game, PlayerColor playerColor, Client client){
+        super(client,game);
         this.playerColor=playerColor;
     }
     @Override

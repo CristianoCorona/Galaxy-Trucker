@@ -20,7 +20,7 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException,IllegalArgumentException, GameAlreadyStartedExc;
 
     @Override
-    void joinGame(String nickname, PlayerColor color) throws RemoteException, NoMoreSpaceExc, InvalidStateExc;
+    void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc;
 
     @Override
     void rejoinGame(String nickname) throws RemoteException, IllegalArgumentException;

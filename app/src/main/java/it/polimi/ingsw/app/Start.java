@@ -17,7 +17,7 @@ import java.util.Arrays;
 public class Start {
     public static void main(String[] args) {
         String[] temp;
-        if(args[0].equals("server")){ //jar _name_ServerJar_ server RmiRegistryPort SocketServerPort
+        if(args[0].equals("server")){ //jar _name_ServerJar_ server RmiRegistryPort SocketServerPort view_type
             try {
                 temp =  Arrays.copyOfRange(args, 1, args.length);
                 args = temp;
@@ -30,7 +30,7 @@ public class Start {
             }
         }
         else if(args[0].equals("client")){
-            if(args[1].equals("rmi")){ //jar _name_ClientJar_ rmi ServerIP RmiRegistryPort
+            if(args[1].equals("rmi")){ //jar _name_ClientJar_ rmi ServerIP RmiRegistryPort view_type
                 try {
                     temp =  Arrays.copyOfRange(args, 2, args.length);
                     args = temp;
@@ -39,7 +39,7 @@ public class Start {
                     throw new RuntimeException(e);
                 }
             }
-            else if(args[1].equals("socket")){//jar _name_ClientJar_ socket ServerIP SocketServerPort
+            else if(args[1].equals("socket")){//jar _name_ClientJar_ socket ServerIP SocketServerPort view_type
                 try {
                     temp = Arrays.copyOfRange(args, 2, args.length);
                     args = temp;

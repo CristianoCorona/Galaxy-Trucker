@@ -6,6 +6,9 @@ import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 
+import java.util.ArrayList;
+import java.util.Optional;
+
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -77,6 +80,13 @@ public abstract class LightComponent {
         throw new MethodNotFoundExc();
     }
 
+    public LightType getType() {
+        return null;
+    }
+
+    public ArrayList<Optional<LightGoodsType>> getGoods() {
+        return null;
+    }
 
 
 }

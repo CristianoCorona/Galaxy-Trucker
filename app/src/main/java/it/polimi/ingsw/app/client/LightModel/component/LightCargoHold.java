@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class LightCargoHold extends LightComponent{
@@ -30,7 +31,7 @@ public class LightCargoHold extends LightComponent{
         cargoArray.set(compartmentIndex, Optional.empty());
     }
 
-    public ArrayList<Optional<LightGoodsType>> getCargoArray() {
+    public ArrayList<Optional<LightGoodsType>> getGoods() {
         return cargoArray;
     }
 

@@ -3,6 +3,8 @@ package it.polimi.ingsw.app.client.TUI.states;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
+import it.polimi.ingsw.app.client.View;
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualServer;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -20,7 +22,10 @@ public class Login extends TUIState {
     private boolean createGame;
     private boolean flight ;
     private boolean done=false;
-    LightGame game;
+
+    public Login(Client client) {
+        super(client);
+    }
 
     @Override
     public void render() {
@@ -91,7 +96,7 @@ public class Login extends TUIState {
         try{
             System.out.print("> ");
             nickname = scanner.nextLine().trim();
-            myClient.connect(myClient,nickname);
+            client.connect(client,nickname);
             getInfo();
         } catch(Exception e){
             System.err.println(e.getMessage());
@@ -134,10 +139,10 @@ public class Login extends TUIState {
        try {
             if (createGame) {
                 if(flight)
-                    myClient.createGame("firstFlight",nickname, color);   //todo
-                else myClient.createGame("IntermediateFlight",nickname,color);    //todo
+                    client.createGame("firstFlight",nickname, color);
+                else client.createGame("IntermediateFlight",nickname,color);
             } else {
-                myClient.joinGame(nickname, color);       //todo
+                client.joinGame(nickname, color);
             }
         } catch (Exception e) {
             System.out.println(e.getMessage());
@@ -146,6 +151,9 @@ public class Login extends TUIState {
 
     @Override
     public void display(){
+        System.out.println(TerminalHelper.ANSI_CYAN +
+                "Game successfully created by " + game.getPlayerFromColor(color).getNickname()+ "!" +
+                TerminalHelper.ANSI_RESET);
         //mostra la lista di giocatori+colori, il tipo di partita,...
     }
 
@@ -163,7 +171,7 @@ public class Login extends TUIState {
     @Override
     public TUIState getNextState() {
        return confirm
-                ? new Assembling(game,color)
+                ? new Assembling(game,color,client)
                 : this;
     }
 }

@@ -64,6 +64,10 @@ public class ModelUpdater implements VirtualClient {
 
     }
 
+    public LightGame getGame(){
+        return game;
+    }
+
 
     @Override
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RuntimeException {

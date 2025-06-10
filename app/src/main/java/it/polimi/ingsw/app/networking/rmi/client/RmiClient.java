@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
+import it.polimi.ingsw.app.client.TUI.states.Login;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.networking.Client;
 
@@ -12,10 +13,20 @@ import java.rmi.server.UnicastRemoteObject;
 
 public class RmiClient extends Client implements VirtualClientRmi{
 
-    public RmiClient(VirtualServerRmi server) throws RemoteException {
+    public RmiClient(VirtualServerRmi server, String view_type) throws RemoteException {
         super();
         UnicastRemoteObject.exportObject(this, 0);
         super.server = server;
+        if(view_type.equals("tui")){
+            super.view = new Login(this);
+        }
+        else if(view_type.equals("gui")){
+            //super.view = new GUIview();
+        }
+        else {
+            throw new RuntimeException("Unrecognized view type");
+        }
+        super.view.start_view();
     }
 
     public static void main(String[] args) throws RemoteException, NotBoundException { //public void setUpClientServer (String nickname);
@@ -24,7 +35,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
         Registry registry = LocateRegistry.getRegistry(args[0], Integer.parseInt(args[1]));
 
         VirtualServerRmi server = (VirtualServerRmi) registry.lookup(serverName);
-
+        Client client = new RmiClient(server,args[2]);
     }
 
 }
