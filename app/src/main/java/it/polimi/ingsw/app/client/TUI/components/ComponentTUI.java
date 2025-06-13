@@ -3,7 +3,6 @@ package it.polimi.ingsw.app.client.TUI.components;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
 import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
-import it.polimi.ingsw.app.client.LightModel.component.LightType;
 
 import java.util.ArrayList;
 import java.util.List;
