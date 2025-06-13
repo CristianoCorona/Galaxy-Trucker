@@ -1,4 +1,61 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
-public class EndGame {
+import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.util.Scanner;
+
+public class EndGame extends TUIState {
+    private final LightGame game;
+    private final PlayerColor color;
+    private int credits;
+
+    private final Scanner scanner = new Scanner(System.in);
+
+    public EndGame(LightGame game, PlayerColor color){
+        this.game = game;
+        this.color = color;
+        credits = game.getPlayerFromColor(color).getCredits();
+    }
+
+    @Override
+    public void render() {
+        clearScreen();
+        printBanner("ENDGAME");
+
+        //reward and penalty
+        System.out.println("Total credits: " + credits);
+        if(credits > 0){
+            System.out.println("You are cool!");
+        }else{
+            System.out.println("You are cool but you lost some credits, better luck next time! :(!");
+        }
+        for(LightPlayer p : game.getActive_players()){      //todo: mi servono active player o altro?
+            System.out.println(">" + p.getColor() + ": " + p.getCredits() + " credits");
+        }
+        System.out.println("Thanks for playing! :D");
+        System.out.println("Press Enter to esc");
+        scanner.nextLine();
+    }
+
+    @Override
+    public void handleInput(String input) {
+    }
+
+    @Override
+    public TUIState getNextState() {
+        return null;
+    }
+    @Override
+    public void display() {
+
+    }
+
+    @Override
+    public void displayException(Exception e) {
+
+    }
+
 }
