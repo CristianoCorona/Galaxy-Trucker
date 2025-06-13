@@ -29,6 +29,7 @@ import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 })
 
 @JsonIgnoreProperties(ignoreUnknown = true)
+
 public abstract class LightCard {
     final protected String name;
     final protected LightGame game;

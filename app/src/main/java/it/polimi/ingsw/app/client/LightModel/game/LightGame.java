@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.LightModel.game;
 
 import it.polimi.ingsw.app.client.LightModel.LightFlightBoard;
+import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -17,7 +18,7 @@ public abstract class LightGame {
     protected String type;
     protected State curr_state;
     private State prev_state;
-    //private Context context;      //todo: when implement card
+    private LightContextType context;
     protected LightHourGlass hourglass;
     protected final HashMap<PlayerColor, LightPlayer> starting_player;
     protected final ArrayList<LightPlayer> active_players;
@@ -216,6 +217,10 @@ public abstract class LightGame {
 
     public LightPlayer getPlayerFromColor(PlayerColor color) {
         return starting_player.get(color);
+    }
+
+    public PlayerColor getLeaderColor() {
+        return active_players.getFirst().getColor();
     }
 
     public LightFlightBoard getFlightboard() {
