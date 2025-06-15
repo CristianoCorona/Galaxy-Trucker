@@ -14,20 +14,18 @@ import it.polimi.ingsw.app.server.model.player.Ship;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
-import java.util.Optional;
 
 public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     final HashMap<String, VirtualClient> clients = new HashMap<>();
     final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
     final Controller controller;
+    private PlayerColor hostColor;
 
     public RmiServer() throws RemoteException {
         super();
@@ -58,7 +56,6 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 this.clients.put(nickname, client);
 
             }
-            //TODO routine che comunica lo stato della lobby al nuovo giocatore
         }
     }
 
@@ -69,6 +66,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
            controller.createGame(gameType);
            controller.getGame().addPlayer(nickname, color);
            colorToNick.put(color,nickname);
+           this.hostColor=color;
            // some method to show the creation of the new game.
            System.out.println("Game successfully created by "+nickname);
            //update success
@@ -80,8 +78,8 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 }
             }
        } 
-       catch (Exception e) {
-                   throw e;
+       catch (RuntimeException e) {
+           throw e;//new IOException(e.getMessage());
        } 
     }
 
@@ -93,15 +91,21 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             // some method to show the creation of the new game.
             System.out.println(nickname+" joined the game");
             //update success
+            //create game for the player who just joined
+            clients.get(nickname).reportGameCreationSuccessfull(controller.getGameType(),colorToNick.get(hostColor),hostColor);
+            Map<String,PlayerColor> players = new HashMap<>();
+            for(PlayerColor c : colorToNick.keySet()){ //reverse the map; clients might have only their nicks
+                players.put(colorToNick.get(c),c);
+            }
             for(VirtualClient client : clients.values()){
                 try {
-                    client.reportJoinedLobby(nickname, color);
+                    client.reportJoinedLobby(players);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }
         }
-        catch (Exception e) {
+        catch (RuntimeException e) {
             throw new IOException(e.getMessage());
         }
     }

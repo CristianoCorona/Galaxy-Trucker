@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
 import java.io.IOException;
+import java.util.Map;
 
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -11,7 +12,7 @@ public interface VirtualClientSocket extends VirtualClient{
     @Override
     void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws IOException;
     @Override
-    void reportJoinedLobby(String nickname, PlayerColor color)throws IOException;
+    void reportJoinedLobby(Map<String,PlayerColor> players)throws IOException;
     @Override
     void reportError(String error_message) throws IOException;
     @Override

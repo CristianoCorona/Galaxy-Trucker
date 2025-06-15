@@ -6,11 +6,12 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Map;
 
 public interface VirtualClient {
     // Common View functions RMI and Socket
     void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws IOException;
-    void reportJoinedLobby(String nickname, PlayerColor color)throws IOException;
+    void reportJoinedLobby(Map<String,PlayerColor> players)throws IOException;
     void reportError(String error_message) throws IOException;
     void reportRejoinedLobby(String nickname) throws IOException;
 

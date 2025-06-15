@@ -14,6 +14,7 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -72,7 +73,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.createGame(gameType, nickname, color);
                 myColor = color;
-            } catch (IOException e) {
+            } catch (Exception e) {
                 view.displayException(e);
             }
         });
@@ -84,7 +85,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.joinGame(nickname, color);
                 myColor = color;
-            } catch (IOException e) {
+            } catch (Exception e) {
                 view.displayException(e);
             }
         });
@@ -95,8 +96,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.rejoinGame(nickname);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -106,8 +107,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.startGame();
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -117,8 +118,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSecretComponent(myColor);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -128,8 +129,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.weldComponent(myColor, x, y, orientation);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -139,8 +140,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.componentToSideboard(myColor);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -150,8 +151,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.componentFromSideboard(myColor, index);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -161,8 +162,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.discartComponent(myColor);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -172,8 +173,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.scryDeck(myColor, index);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -183,8 +184,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.stopScrying(myColor);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -194,8 +195,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.placeRocket(myColor, position);
-            } catch (IOException e) {
-                System.err.println(e.getMessage());
+            } catch (Exception e) {
+                view.displayException(e);
             }
         });
     }
@@ -203,33 +204,33 @@ public abstract class Client implements VirtualClient, VirtualServer {
     // here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        //TODO: chiamata metodo della View (la GUI mostrerà l'errore in maniera figa->forse ha senso passare da remoto l'errore e non solo la stringa per usare polimorfismo nel mostrarsi? )
-        System.out.println("Error: " + error);
+        view.displayException(new Exception(error));
     }
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
         updaterQueue.add(()-> {
             modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor);
-            view.setGame(modelUpdater.getGame());
-            view.display();
+            view.setModelUpdater(modelUpdater);
+            if(this.nickname.equals(host)){
+                myColor=hostColor;
+                modelUpdater.setMyPlayer(hostColor);
+                view.display();
+            }
             }
         );
-        if(this.nickname.equals(host)){
-            myColor=hostColor;
-        }
     }
 
     @Override //il parametro diventa una mappa nick-colore; la routine di stampa può così mostrare il tipo di partita e i giocatori all'interno
-    public void reportJoinedLobby(String nickname, PlayerColor color) throws RemoteException {
+    public void reportJoinedLobby(Map<String,PlayerColor> players) throws RemoteException {
         updaterQueue.add(()-> {
-            modelUpdater.reportJoinedLobby(nickname, color);
+            modelUpdater.reportJoinedLobby(players);
+            if(players.containsKey(this.nickname)){
+                myColor=players.get(this.nickname);
+                modelUpdater.setMyPlayer(players.get(this.nickname));
+            }
             view.display();
         });
-        if(this.nickname.equals(nickname)){
-            myColor=color;
-        }
-        //
     }
 
     @Override

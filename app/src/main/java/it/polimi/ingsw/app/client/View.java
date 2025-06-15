@@ -5,20 +5,18 @@ import it.polimi.ingsw.app.networking.Client;
 
 public abstract class View {
     protected Client client;
-    protected LightGame game;
+    protected ModelUpdater model;
 
     //TODO interfaccia comune GUI-TUI:
     public View(Client client) {
         this.client = client;
     }
-    public View(Client client,LightGame game) {
+    public View(Client client,ModelUpdater model) {
         this.client = client;
-        this.game = game;
+        this.model = model;
     }
     public abstract void start_view();
-    public void setGame(LightGame game){
-        this.game = game;
-    }
+    public void setModelUpdater(ModelUpdater model){ this.model = model;}
     //"routines di stampa"
     public abstract void display(); //in base allo stato, mostra ciò che è sensato mostrare
     public abstract void displayException(Exception e);

@@ -24,10 +24,16 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.rmi.RemoteException;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class ModelUpdater implements VirtualClient {
     LightGame game;
     LightPlayer myPlayer;
+    String gameType;
+    String host;
     JsonNode componentsRoot;
     JsonNode cardsNode;
 
@@ -67,6 +73,9 @@ public class ModelUpdater implements VirtualClient {
     public LightGame getGame(){
         return game;
     }
+    public String getHost(){ return host;}
+    public String getGameType(){ return gameType;}
+    public void setMyPlayer(PlayerColor color){myPlayer = game.getPlayerFromColor(color);}
 
 
     @Override
@@ -74,21 +83,27 @@ public class ModelUpdater implements VirtualClient {
         switch (gameType) {
             case "FirstFlight":
                 game = new LightFirstFlight();
+                this.gameType = "FirstFlight";
                 break;
             case "IntermediateFlight":
                 game = new LightIntermediateFlight();
+                this.gameType = "IntermediateFlight";
                 break;
             default:
                 throw new IllegalArgumentException("Invalid game_type");
         }
         game.addPlayer(host,hostColor);
-        myPlayer = game.getPlayerFromColor(hostColor);
+        this.host = host;
     }
 
     @Override
-    public void reportJoinedLobby(String nickname, PlayerColor color) throws RuntimeException {
-        game.addPlayer(nickname,color);
-        myPlayer = game.getPlayerFromColor(color);
+    public void reportJoinedLobby(Map<String,PlayerColor> players) throws RuntimeException {
+        Set<String> nicks = game.getActive_players().stream().map(LightPlayer::getNickname).collect(Collectors.toSet());
+        for(String nick: players.keySet()){
+            if(!nicks.contains(nick)){
+                game.addPlayer(nick,players.get(nick));
+            }
+        }
     }
 
     @Override

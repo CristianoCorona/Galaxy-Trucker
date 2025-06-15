@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.client.View;
@@ -19,7 +20,7 @@ public class Login extends TUIState {
     private PlayerColor color = null;
     private boolean confirm = false;
     private final Set<String> colors = Set.of("red,green,blue,yellow");
-    private boolean createGame;
+    private boolean createGame = false;
     private boolean flight ;
     private boolean done=false;
 
@@ -32,22 +33,25 @@ public class Login extends TUIState {
         clearScreen();
         printBanner("GALAXY TRUCKER LOGIN");
 
+        /*
         int w = TerminalHelper.getTerminalWidth();
         int h = TerminalHelper.getTerminalHeight();
         int boxW = 50, boxH = 12;
         int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
         int x = x0 + 2, y = y0 + 2;
-
+        */
 
         askNickname();
     }
 
     private void getInfo() {
+        /*
         int w = TerminalHelper.getTerminalWidth();
         int h = TerminalHelper.getTerminalHeight();
         int boxW = 50, boxH = 12;
         int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
         int x = x0 + 2, y = y0 + 2;
+         */
         //color
         System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color ((1) red, (2) green, (3) blue, (4) yellow):  ");
         do {
@@ -108,7 +112,7 @@ public class Login extends TUIState {
     private boolean validate() {
         return !nickname.isEmpty()
                 && nickname.length()<=15
-                && colors.contains(color);
+                && colors.contains(color.toString());
     }
 
     //helper
@@ -151,10 +155,28 @@ public class Login extends TUIState {
 
     @Override
     public void display(){
-        System.out.println(TerminalHelper.ANSI_CYAN +
-                "Game successfully created by " + game.getPlayerFromColor(color).getNickname()+ "!" +
-                TerminalHelper.ANSI_RESET);
-        //mostra la lista di giocatori+colori, il tipo di partita,...
+        if(createGame){
+            if(model.getHost().equals(nickname)){ //TODO prova a togliere
+                System.out.println(TerminalHelper.ANSI_CYAN +
+                        "Game successfully created by " + nickname + "!" +
+                        TerminalHelper.ANSI_RESET);
+            }
+            createGame = false;
+        }
+        else { //Stato della lobby
+            System.out.println(TerminalHelper.ANSI_CYAN +
+                    "GameType: " + model.getGameType() + "!" +
+                    TerminalHelper.ANSI_RESET);
+            System.out.println(TerminalHelper.ANSI_CYAN +
+                    "Players:  " +
+                    TerminalHelper.ANSI_RESET);
+            for(LightPlayer p : model.getGame().getActive_players()){
+                System.out.println(TerminalHelper.ANSI_CYAN +
+                        p.getNickname() +
+                        TerminalHelper.ANSI_RESET);
+            }
+            //mostra la lista di giocatori+colori, il tipo di partita,...
+        }
     }
 
     @Override
@@ -170,8 +192,8 @@ public class Login extends TUIState {
 
     @Override
     public TUIState getNextState() {
-       return confirm
-                ? new Assembling(game,color,client)
+       return confirm //TODO serve come attributo? Quando lo modifichiamo?
+                ? new Assembling(model,color,client)
                 : this;
     }
 }

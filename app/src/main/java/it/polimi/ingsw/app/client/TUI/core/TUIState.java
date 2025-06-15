@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.TUI.core;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 
@@ -9,8 +10,8 @@ public abstract class TUIState extends View {
     public TUIState(Client client) {
         super(client);
     }
-    public TUIState(Client client,LightGame game) {
-        super(client,game);
+    public TUIState(Client client, ModelUpdater model) {
+        super(client,model);
 
     }
     // print current state
