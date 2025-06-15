@@ -20,4 +20,5 @@ public abstract class View {
     //"routines di stampa"
     public abstract void display(); //in base allo stato, mostra ciò che è sensato mostrare
     public abstract void displayException(Exception e);
+    public abstract View advance();
 }

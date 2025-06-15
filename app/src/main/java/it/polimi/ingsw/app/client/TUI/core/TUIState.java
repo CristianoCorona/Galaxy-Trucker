@@ -22,13 +22,27 @@ public abstract class TUIState extends View {
         render();
     }
 
+    @Override
+    public View advance() { //TODO capire se si può gestire così anche la gui
+        View nextState = getNextState();
+        nextState.start_view();
+        return nextState;
+    }
+
     public abstract void handleInput(String input);
 
     public abstract TUIState getNextState();
 
     protected void clearScreen() {
-        System.out.print("\033[H\033[2J");
-        System.out.flush();
+        //TODO:IntelliJ doesn't directly support terminal clearing; remove this section
+            for (int i = 0; i < 50; i++) {
+                System.out.println();
+            }
+
+        //use ANSI instead
+            System.out.print("\033[H\033[2J");
+            System.out.flush();
+
     }
 
     protected void printBanner(String title) {

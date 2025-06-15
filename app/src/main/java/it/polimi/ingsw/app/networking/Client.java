@@ -238,17 +238,19 @@ public abstract class Client implements VirtualClient, VirtualServer {
         System.out.println("Welcome back "+ nickname + "!");
     }
 
+    @Override
+    public void updateState(State newState) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateState(newState);
+            view = view.advance();
+        });
+    }
+
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
         updaterQueue.add(()->modelUpdater.reportPickedComponent(component_id, orientation));
 
-    }
-
-    @Override
-    public void updateState(State newState) throws RemoteException {
-        updaterQueue.add(()->modelUpdater.updateState(newState));
-        //TODO update state per la view (da capire se integrare nella routine di stampa)
     }
 
     @Override

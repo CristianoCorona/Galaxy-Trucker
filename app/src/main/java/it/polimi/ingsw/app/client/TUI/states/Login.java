@@ -57,8 +57,8 @@ public class Login extends TUIState {
         do {
             System.out.print("> ");
             int colorIndex = scanner.nextInt();
-            if (colorIndex >= 0 && colorIndex <= 3) {
-                color = PlayerColor.values()[colorIndex];
+            if (colorIndex > 0 && colorIndex <= 4) {
+                color = PlayerColor.values()[colorIndex-1];
             } else
                 System.err.println("Invalid color index");
         }
@@ -142,8 +142,8 @@ public class Login extends TUIState {
         if (!done) return;
        try {
             if (createGame) {
-                if(flight)
-                    client.createGame("firstFlight",nickname, color);
+                if(!flight)
+                    client.createGame("FirstFlight",nickname, color);
                 else client.createGame("IntermediateFlight",nickname,color);
             } else {
                 client.joinGame(nickname, color);
@@ -154,28 +154,52 @@ public class Login extends TUIState {
     }
 
     @Override
-    public void display(){
-        if(createGame){
-            if(model.getHost().equals(nickname)){ //TODO prova a togliere
-                System.out.println(TerminalHelper.ANSI_CYAN +
-                        "Game successfully created by " + nickname + "!" +
-                        TerminalHelper.ANSI_RESET);
-            }
+    public void display() {
+        clearScreen();
+        if (createGame) {
+            System.out.println(TerminalHelper.ANSI_CYAN +
+                    "Game successfully created by " + nickname + "!" +
+                    TerminalHelper.ANSI_RESET);
             createGame = false;
-        }
-        else { //Stato della lobby
-            System.out.println(TerminalHelper.ANSI_CYAN +
-                    "GameType: " + model.getGameType() + "!" +
+            //Solo l'host può iniziare la partita
+            System.out.println(TerminalHelper.ANSI_MAGENTA +
+                    "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
                     TerminalHelper.ANSI_RESET);
-            System.out.println(TerminalHelper.ANSI_CYAN +
-                    "Players:  " +
-                    TerminalHelper.ANSI_RESET);
-            for(LightPlayer p : model.getGame().getActive_players()){
+            Thread listening = new Thread(() -> {
+                while (true) {
+                    System.out.print("> ");
+                    if (scanner.next().equals("go")) {
+                        try {
+                            client.startGame();
+                        } catch (Exception e) {
+                            e.printStackTrace(); //TODO capire come gestire
+                        }
+                    } else System.err.println("Invalid input");
+                }
+            });
+            listening.start();
+        } else { //Stato della lobby
                 System.out.println(TerminalHelper.ANSI_CYAN +
-                        p.getNickname() +
+                        "GameType: " + model.getGameType() +
+                        TerminalHelper.ANSI_RESET);
+                System.out.println(TerminalHelper.ANSI_CYAN +
+                        "Players:  " +
+                        TerminalHelper.ANSI_RESET);
+                for (LightPlayer p : model.getGame().getActive_players()) {
+                    System.out.println(TerminalHelper.ANSI_CYAN +
+                           "> " + p.getNickname() +
+                            TerminalHelper.ANSI_RESET);
+                }
+            if (model.getHost().equals(nickname)) { //per l'host
+                System.out.println(TerminalHelper.ANSI_MAGENTA +
+                        "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
                         TerminalHelper.ANSI_RESET);
             }
-            //mostra la lista di giocatori+colori, il tipo di partita,...
+            else{ //per gli altri giocatori
+                System.out.println(TerminalHelper.ANSI_MAGENTA +
+                        model.getHost() + " will start the game as soon as everyone's ready!" +
+                        TerminalHelper.ANSI_RESET);
+            }
         }
     }
 
@@ -186,14 +210,13 @@ public class Login extends TUIState {
                 TerminalHelper.ANSI_RESET);
         System.out.println("Press Enter to retry...");
         scanner.nextLine();
+        clearScreen();
         done = false;
         getInfo();
     }
 
     @Override
     public TUIState getNextState() {
-       return confirm //TODO serve come attributo? Quando lo modifichiamo?
-                ? new Assembling(model,color,client)
-                : this;
+        return new Assembling(model,color,client);
     }
 }
