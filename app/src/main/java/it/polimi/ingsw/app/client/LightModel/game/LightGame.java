@@ -1,9 +1,11 @@
 package it.polimi.ingsw.app.client.LightModel.game;
 
 import it.polimi.ingsw.app.client.LightModel.LightFlightBoard;
+import it.polimi.ingsw.app.client.LightModel.card.LightContext;
 import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -18,7 +20,7 @@ public abstract class LightGame {
     protected String type;
     protected State curr_state;
     private State prev_state;
-    private LightContextType context;
+    private LightContext context;
     protected LightHourGlass hourglass;
     protected final HashMap<PlayerColor, LightPlayer> starting_player;
     protected final ArrayList<LightPlayer> active_players;
@@ -33,6 +35,7 @@ public abstract class LightGame {
         active_players = new ArrayList<>();
         secret_components = new ArrayDeque<>();
         seen_components = new ArrayList<>();
+        context = new LightContext(this);
     }
 
     /***COMMON***/
@@ -240,6 +243,10 @@ public abstract class LightGame {
     }
 
     public void addSeenComponent(LightComponent component){seen_components.add(component);}
+
+    public LightContext getContext() {
+        return context;
+    }
 }
 
 

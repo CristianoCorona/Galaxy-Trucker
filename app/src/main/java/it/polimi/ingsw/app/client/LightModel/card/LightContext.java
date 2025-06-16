@@ -1,0 +1,105 @@
+package it.polimi.ingsw.app.client.LightModel.card;
+
+import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
+import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class LightContext {
+    private final LightGame game;
+    private List<LightPlayer> playersInvolved;
+    private List<LightPlanet> availablePlanets;
+    private LightChoice currChoice;
+    private LightHit incomingHit;
+    private LightCriterionType currentCriterion;
+    private LightPenalty currentPenalty;
+    private List<LightGoodsType> currentReward;
+    private LightContextType currentContextType;
+    private LightCard currentCard;
+
+    public LightContext(LightGame game) {
+        this.game = game;
+        playersInvolved = new ArrayList<>();
+        availablePlanets = new ArrayList<>();
+        currChoice = null;
+        incomingHit = null;
+        currentCriterion = null;
+        currentPenalty = null;
+        currentReward = new ArrayList<>();
+        currentContextType = LightContextType.SETUP;
+        currentCard = null;
+    }
+
+    public List<LightPlayer> getPlayersInvolved() {
+        return playersInvolved;
+    }
+
+    public void setPlayersInvolved(List<LightPlayer> playersInvolved) {
+        this.playersInvolved = playersInvolved;
+    }
+
+
+    public List<LightPlanet> getAvailablePlanets() {
+        return availablePlanets;
+    }
+
+    public void setAvailablePlanets(List<LightPlanet> availablePlanets) {
+        this.availablePlanets = availablePlanets;
+    }
+
+    public LightChoice getCurrChoice() {
+        return currChoice;
+    }
+
+    public void setCurrChoice(LightChoice currChoice) {
+        this.currChoice = currChoice;
+    }
+
+    public LightHit getIncomingHit() {
+        return incomingHit;
+    }
+
+    public void setIncomingHit(LightHit incomingHit) {
+        this.incomingHit = incomingHit;
+    }
+
+    public LightCriterionType getCurrentCriterion() {
+        return currentCriterion;
+    }
+
+    public void setCurrentCriterion(LightCriterionType currentCriterion) {
+        this.currentCriterion = currentCriterion;
+    }
+
+    public LightPenalty getCurrentPenalty() {
+        return currentPenalty;
+    }
+
+    public void setCurrentPenalty(LightPenalty currentPenalty) {
+        this.currentPenalty = currentPenalty;
+    }
+
+    public List<LightGoodsType> getCurrentReward() {
+        return currentReward;
+    }
+
+    public void setCurrentReward(List<LightGoodsType> currentReward) {
+        this.currentReward = currentReward;
+    }
+
+    public LightContextType getCurrentContextType() {
+        return currentContextType;
+    }
+
+    public void setCurrentContextType(LightContextType currentContextType) {
+        this.currentContextType = currentContextType;
+    }
+
+    public LightCard getCurrentCard() {
+        return currentCard;
+    }
+
+}
