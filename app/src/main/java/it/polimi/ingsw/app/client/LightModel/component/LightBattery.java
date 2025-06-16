@@ -6,7 +6,7 @@ public class LightBattery extends LightComponent{
 
     public LightBattery (LightConnector north, LightConnector west, LightConnector south, LightConnector east, int maxCapacity){
         super(north, west, south, east);
-        component_code = "BatteryComponent";
+        component_code = "Batt";
         this.currentBatteries = maxCapacity;
     }
 
@@ -19,7 +19,7 @@ public class LightBattery extends LightComponent{
 
     @Override
     public String toString() {
-        return  component_code + '\'' +
-                ", currentBatteries=" + currentBatteries;
+        return  component_code + '\n' +
+                + currentBatteries;
     }
 }

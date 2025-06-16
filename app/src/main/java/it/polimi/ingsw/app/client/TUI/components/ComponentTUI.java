@@ -2,12 +2,8 @@ package it.polimi.ingsw.app.client.TUI.components;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
-import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class ComponentTUI {
 
@@ -35,21 +31,14 @@ public class ComponentTUI {
         matrix[3][5] = eastSym;
 
         //center area 4*4
-        String name = comp.getComponentCode();
-        name = (name + "   ").substring(0, 4);
-        for(int i=0;i<4;i++) matrix[1][1+i] = name.charAt(i);
+        String[] centerLines = comp.toString().split("\n");
+        for (int i = 0; i < Math.min(3, centerLines.length); i++) {
+            String line = (centerLines[i] + "    ").substring(0, 4); // max 4 char
+            for (int j = 0; j < 4; j++) {
+                matrix[1 + i][1 + j] = line.charAt(j);
+            }
+        }
 
-        String info = String.valueOf(comp.getPrimaryInfo());
-        info = (info + "   ").substring(0, 4);
-        for(int i=0;i<4;i++) matrix[2][1+i] = info.charAt(i);   //todo:watch after try view
-        String crewMates = String.valueOf(comp.getType());
-        crewMates = (crewMates + "   ").substring(0, 4);
-        for (int i = 0; i < 4; i++) matrix[3][1 + i] = crewMates.charAt(i);
-
-        ArrayList<Optional<LightGoodsType>> cargoHold = comp.getGoods();
-        String extra = cargoHold.stream().filter(Optional::isPresent).map(opt -> opt.get().name().substring(0,1)).collect(Collectors.joining());
-        extra=(extra + "   ").substring(0, 4);
-        for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
 
         //convert in string[]
         String[] out = new String[6];

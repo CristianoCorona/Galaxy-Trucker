@@ -6,7 +6,7 @@ public class LightLifeSupport extends LightComponent {
 
     public LightLifeSupport(LightConnector north, LightConnector west, LightConnector south, LightConnector east,String color) {
         super(north, west, south, east);
-        component_code = "LifeSupportSystem";
+        component_code = "Life";
         if (color.equals("Orange"))
             type  = LightType.ORANGE_ALIEN;
         else
@@ -21,6 +21,6 @@ public class LightLifeSupport extends LightComponent {
     @Override
     public String toString() {
         return component_code + '\'' +
-                ", type=" + type;
+                type;
     }
 }

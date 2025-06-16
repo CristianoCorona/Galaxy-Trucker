@@ -5,7 +5,7 @@ import it.polimi.ingsw.app.server.model.components.Orientation;
 public class LightDoubleCannon extends LightCannon{
     public LightDoubleCannon(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
         super(north, west, south, east);
-        this.component_code = "DoubleCannon";
+        this.component_code = "2cann";
         strength = 2;
     }
 

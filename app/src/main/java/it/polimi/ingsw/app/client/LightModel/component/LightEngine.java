@@ -5,7 +5,7 @@ public class LightEngine extends LightComponent{
 
     public LightEngine(LightConnector north, LightConnector west, LightConnector south, LightConnector east){
         super(north, west, south, east);
-        component_code = "Engine";
+        component_code = "Eng";
         strength = 1;
     }
 
@@ -16,6 +16,6 @@ public class LightEngine extends LightComponent{
     @Override
     public String toString() {
         return component_code + '\'' +
-                ", strength=" + strength;
+                strength;
     }
 }

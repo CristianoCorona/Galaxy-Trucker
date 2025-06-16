@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.client.LightModel.component;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class LightCargoHold extends LightComponent{
     private final int maxCompartments; // 2 or 3 compartments
@@ -10,7 +11,7 @@ public class LightCargoHold extends LightComponent{
 
     public LightCargoHold (LightConnector north, LightConnector west, LightConnector south, LightConnector east, int maxCompartments){
         super(north, west, south, east);
-        component_code = "CargoHold";
+        component_code = "Carg";
         this.maxCompartments = maxCompartments;
         this.cargoArray = new ArrayList<>(maxCompartments);
         for(int i = 0; i < maxCompartments; i++)
@@ -37,8 +38,19 @@ public class LightCargoHold extends LightComponent{
 
     @Override
     public String toString() {
-        return component_code + '\'' +
-                ", maxCompartments=" + maxCompartments +
-                ", cargoArray=" + cargoArray;
+        StringBuilder sb = new StringBuilder();
+        //1
+        String code=component_code;
+        sb.append(code).append("\n");
+        //2
+        String max=Integer.toString(maxCompartments);
+        sb.append(max).append("\n");
+        //3:goodslist
+        String goods=cargoArray.stream().filter(Optional::isPresent).map(opt -> opt.get().name().substring(0,1)).collect(Collectors.joining());
+        goods=(goods+"  ").substring(0,4);
+        sb.append(goods);
+
+        return sb.toString();
+
     }
 }

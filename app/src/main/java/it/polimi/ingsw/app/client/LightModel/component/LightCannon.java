@@ -5,7 +5,7 @@ public class LightCannon extends LightComponent{
     protected float strength;
     public LightCannon(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
         super(north, west, south, east);
-        component_code = "Cannon";
+        component_code = "Cann";
         strength = 1;
     }
     public void setPrimaryInfo(int info){ // To set strenght on rotation.
@@ -21,7 +21,7 @@ public class LightCannon extends LightComponent{
     @Override
     public String toString() {
         return component_code + '\'' +
-                ", strength=" + strength;
+                strength;
     }
 
 }

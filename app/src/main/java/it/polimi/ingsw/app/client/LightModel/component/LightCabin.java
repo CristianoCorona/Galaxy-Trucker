@@ -5,7 +5,7 @@ public class LightCabin extends LightComponent{
     private LightType type;
     public LightCabin(LightConnector north, LightConnector west, LightConnector south, LightConnector east){
         super(north,west,south,east);
-        component_code = "Cabin";
+        component_code = "Cab";
     }
 
     public void setPrimaryInfo(int type){
@@ -34,7 +34,7 @@ public class LightCabin extends LightComponent{
     @Override
     public String toString() {
         return  component_code + '\'' +
-                ", type=" + type +
-                ", num_crewmates=" + num_crewmates ;
+                 type + '\n'
+                 + num_crewmates ;
     }
 }

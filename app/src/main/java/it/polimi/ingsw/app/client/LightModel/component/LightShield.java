@@ -10,17 +10,19 @@ public class LightShield extends LightComponent {
 
     @Override
     public String toString() {
-        return component_code + '\'' +
-                "Protected:" + getOrientation() + getLeft()
+        return   component_code + '\'' +
+                 getOrientation() +'\n'+
+                getLeft()
                 ;
     }
 
     public Orientation getLeft() {
         return switch (this.getOrientation()) {
-            case NORTH -> Orientation.WEST;
-            case EAST -> Orientation.NORTH;
-            case SOUTH -> Orientation.EAST;
-            case WEST -> Orientation.SOUTH;
+            case Orientation.NORTH -> Orientation.WEST;
+            case Orientation.EAST -> Orientation.NORTH;
+            case Orientation.SOUTH -> Orientation.EAST;
+            case Orientation.WEST -> Orientation.SOUTH;
+            default -> null;
         };
     }
 }
