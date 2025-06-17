@@ -26,7 +26,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
         else {
             throw new RuntimeException("Unrecognized view type");
         }
-        super.view.start_view();
+        super.viewQueue.add(()->view.start_view());
     }
 
     public static void main(String[] args) throws RemoteException, NotBoundException { //public void setUpClientServer (String nickname);

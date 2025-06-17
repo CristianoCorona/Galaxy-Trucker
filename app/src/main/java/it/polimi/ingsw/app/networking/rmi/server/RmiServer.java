@@ -168,13 +168,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw new InvalidStateExc();
             }
             if (!State.SET_UP.canAdvance(controller.getGame())) {
-                throw new InvalidStateExc();
+                throw new InvalidStateExc("Not enough players!");
             }
             State.SET_UP.advanceAndStart(controller.getGame());
             System.out.println("Game started: assembling state");
             for (VirtualClient client : clients.values()) {
                 try {
-                    client.updateState(controller.getGame().getCurr_state());
+                    client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }

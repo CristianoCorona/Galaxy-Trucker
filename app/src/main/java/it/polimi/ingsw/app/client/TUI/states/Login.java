@@ -11,6 +11,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.Scanner;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import static java.lang.Integer.parseInt;
 
@@ -18,15 +20,30 @@ public class Login extends TUIState {
     private final Scanner scanner = new Scanner(System.in);
     private String nickname = "";
     private PlayerColor color = null;
-    private boolean confirm = false;
+    private boolean ready_to_start = false;
     private final Set<String> colors = Set.of("red,green,blue,yellow");
     private boolean createGame = false;
     private boolean first_flight ;
     private boolean done=false;
-    private Thread listening;
+    private ExecutorService listening = Executors.newSingleThreadExecutor();
 
     public Login(Client client) {
         super(client);
+    }
+
+    private void listenHost (){
+        listening.submit(()->{
+            while (!Thread.currentThread().isInterrupted()) {
+                if (scanner.next().equals("go")) {
+                    try {
+                        client.startGame();
+                        return;
+                    } catch (Exception e) {
+                        e.printStackTrace(); //TODO capire come gestire
+                    }
+                } else System.err.println("Invalid input");
+            }
+        });
     }
 
     @Override
@@ -152,20 +169,9 @@ public class Login extends TUIState {
             System.out.println(TerminalHelper.ANSI_MAGENTA +
                     "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
                     TerminalHelper.ANSI_RESET);
-            listening = new Thread(() -> {
-                    while (!Thread.currentThread().isInterrupted()) {
-                        System.out.print("> ");
-                        if (scanner.next().equals("go")) {
-                            try {
-                                client.startGame();
-                                return;
-                            } catch (Exception e) {
-                                e.printStackTrace(); //TODO capire come gestire
-                            }
-                        } else System.err.println("Invalid input");
-                    }
-            });
-            listening.start();
+            System.out.print("> ");
+            ready_to_start = true;
+            listenHost();
         } else { //Stato della lobby
                 System.out.println(TerminalHelper.ANSI_CYAN +
                         "GameType: " + model.getGameType() +
@@ -196,11 +202,20 @@ public class Login extends TUIState {
         System.out.println(TerminalHelper.ANSI_RED +
                 "Error: " + e.getMessage() +
                 TerminalHelper.ANSI_RESET);
-        System.out.println("Press Enter to retry...");
-        scanner.nextLine();
-        clearScreen();
-        done = false;
-        getInfo();
+        if(!ready_to_start){
+            System.out.println("Press Enter to retry...");
+            scanner.nextLine();
+            clearScreen();
+            done = false;
+            getInfo();
+        }
+        else{
+            System.out.println(TerminalHelper.ANSI_MAGENTA +
+                    "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game\n" +
+                    TerminalHelper.ANSI_RESET);
+            System.out.print("> ");
+            listenHost();
+        }
     }
 
     @Override

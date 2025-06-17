@@ -24,6 +24,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected ModelUpdater modelUpdater = new ModelUpdater();
     protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
     protected Thread updaterThread;
+    protected Thread viewThread;
+    protected  BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();
     protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
     protected final BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
     protected Thread serverThread;
@@ -54,6 +56,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
         });
         serverThread.start();
+
+        viewThread = new Thread(()->{
+            while(true) {
+                try {
+                    viewQueue.take().run();
+                } catch (InterruptedException e) {
+                    viewThread.interrupt();
+                }
+            }
+        });
+        viewThread.start();
     }
 
     @Override
@@ -63,7 +76,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             this.nickname = nickname;
         }
         catch(Exception e) {
-            view.displayException(e);
+
         }
     }
 
@@ -76,7 +89,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.createGame(gameType, nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -88,7 +101,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.joinGame(nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));;
             }
         });
     }
@@ -99,7 +112,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.rejoinGame(nickname);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -110,7 +123,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.startGame();
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -121,7 +134,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSecretComponent(myColor);
             } catch (IOException e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -132,7 +145,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSeenComponent(myColor,idx);
             } catch (IOException e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -143,7 +156,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.weldComponent(myColor, x, y, orientation);
             } catch (IOException e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -154,7 +167,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentToSideboard(myColor);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -165,7 +178,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentFromSideboard(myColor, index);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -176,7 +189,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.discartComponent(myColor);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -187,7 +200,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.scryDeck(myColor, index);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -198,7 +211,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.stopScrying(myColor);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -209,7 +222,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.placeRocket(myColor, position);
             } catch (Exception e) {
-                view.displayException(e);
+                viewQueue.add(() -> view.displayException(e));
             }
         });
     }
@@ -217,7 +230,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     // here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        view.displayException(new Exception(error));
+        viewQueue.add(() -> view.displayException(new Exception(error)));
     }
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
@@ -273,7 +286,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 }
             }
             taskCompleted = false;
-            view.start_view();
+            viewQueue.add(()->view.start_view());
         }
     }
 
