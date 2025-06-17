@@ -23,6 +23,7 @@ public class Login extends TUIState {
     private boolean createGame = false;
     private boolean flight ;
     private boolean done=false;
+    private Thread listening;
 
     public Login(Client client) {
         super(client);
@@ -33,25 +34,11 @@ public class Login extends TUIState {
         clearScreen();
         printBanner("GALAXY TRUCKER LOGIN");
 
-        /*
-        int w = TerminalHelper.getTerminalWidth();
-        int h = TerminalHelper.getTerminalHeight();
-        int boxW = 50, boxH = 12;
-        int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
-        int x = x0 + 2, y = y0 + 2;
-        */
-
         askNickname();
     }
 
     private void getInfo() {
-        /*
-        int w = TerminalHelper.getTerminalWidth();
-        int h = TerminalHelper.getTerminalHeight();
-        int boxW = 50, boxH = 12;
-        int x0 = (w - boxW) / 2, y0 = (h - boxH) / 2;
-        int x = x0 + 2, y = y0 + 2;
-         */
+
         //color
         System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color ((1) red, (2) green, (3) blue, (4) yellow):  ");
         do {
@@ -165,17 +152,18 @@ public class Login extends TUIState {
             System.out.println(TerminalHelper.ANSI_MAGENTA +
                     "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
                     TerminalHelper.ANSI_RESET);
-            Thread listening = new Thread(() -> {
-                while (true) {
-                    System.out.print("> ");
-                    if (scanner.next().equals("go")) {
-                        try {
-                            client.startGame();
-                        } catch (Exception e) {
-                            e.printStackTrace(); //TODO capire come gestire
-                        }
-                    } else System.err.println("Invalid input");
-                }
+            listening = new Thread(() -> {
+                    while (!Thread.currentThread().isInterrupted()) {
+                        System.out.print("> ");
+                        if (scanner.next().equals("go")) {
+                            try {
+                                client.startGame();
+                                return;
+                            } catch (Exception e) {
+                                e.printStackTrace(); //TODO capire come gestire
+                            }
+                        } else System.err.println("Invalid input");
+                    }
             });
             listening.start();
         } else { //Stato della lobby

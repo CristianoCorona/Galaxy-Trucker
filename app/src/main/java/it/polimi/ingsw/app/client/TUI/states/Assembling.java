@@ -101,7 +101,11 @@ public class Assembling extends TUIState {
 
         switch (parts[0].toUpperCase()) {
             case "C" -> {
-                game.pickSecretComponent(playerColor);
+                try {
+                    client.pickSecretComponent(playerColor);
+                }catch (Exception e){
+                    displayException(e);
+                }
             }
             case "B" -> {
                 if (parts.length == 2) {

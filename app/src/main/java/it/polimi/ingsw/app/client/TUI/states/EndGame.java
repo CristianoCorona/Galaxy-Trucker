@@ -2,7 +2,9 @@ package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.Scanner;
@@ -14,9 +16,10 @@ public class EndGame extends TUIState {
 
     private final Scanner scanner = new Scanner(System.in);
 
-    public EndGame(LightGame game, PlayerColor color){
-        this.game = game;
+    public EndGame(ModelUpdater model, Client client, PlayerColor color){
+        super(client,model);
         this.color = color;
+        this.game = model.getGame();
         credits = game.getPlayerFromColor(color).getCredits();
     }
 

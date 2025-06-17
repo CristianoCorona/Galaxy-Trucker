@@ -33,8 +33,10 @@ public class LightCabin extends LightComponent{
 
     @Override
     public String toString() {
-        return  component_code + '\'' +
+        if(type!=null)
+            return  component_code + '\n' +
                  type + '\n'
                  + num_crewmates ;
+        else return  component_code + '\n';
     }
 }

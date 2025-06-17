@@ -56,7 +56,7 @@ public abstract class LightCard {
                 ", rewardCredits=" + rewardCredits +
                 '}';
     }
-
+    /*
     public abstract void setUp();
     public abstract void show();
     public abstract void criterion();
@@ -76,5 +76,5 @@ public abstract class LightCard {
     }
     public void handleYesOrNoChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
     }
-
+    */
 }

@@ -41,7 +41,7 @@ public class LightShip { //TODO: sincronizzare su risorsa
         catch (InvalidSpaceExc e){
             System.out.println(e.getMessage());
         }
-        sideboard = new ArrayList<>(Collections.nCopies(2,null));
+        sideboard = new ArrayList<>(Collections.nCopies(2,Optional.empty()));
     }
 
     //place or remove a component
