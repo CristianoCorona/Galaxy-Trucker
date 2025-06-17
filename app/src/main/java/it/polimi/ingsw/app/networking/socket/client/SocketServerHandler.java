@@ -14,7 +14,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -55,8 +57,11 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportGameCreationSuccessfull(params.get(0), params.get(1), color);
                     break;
                 case "report_joinedlobby":
-                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
-                    client.reportJoinedLobby(params.get(0), color);
+                    Map<String, PlayerColor> players = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<String, PlayerColor>>() {}
+                            );
+                    client.reportJoinedLobby(players);
                     break;
                 case "report_rejoin":
                     client.reportRejoinedLobby(params.get(0));

@@ -36,6 +36,7 @@ public class SocketServer implements VirtualServerSocket{
     final ArrayList<SocketClientHandler> clients = new ArrayList<>();
     final HashMap<String, SocketClientHandler> nickToClient = new HashMap<>();
     final HashMap<PlayerColor, String> colorToNick = new HashMap<>();
+    private PlayerColor hostColor;
 
     public SocketServer(ServerSocket listen_socket) {
         super();
@@ -99,6 +100,7 @@ public class SocketServer implements VirtualServerSocket{
             controller.createGame(gameType);
             controller.getGame().addPlayer(nickname, color);
             colorToNick.put(color, nickname);
+            this.hostColor=color;
             System.out.println("Game successfully created by "+nickname);
 
             for (SocketClientHandler client: clients) {
@@ -126,6 +128,16 @@ public class SocketServer implements VirtualServerSocket{
         try {
             controller.getGame().addPlayer(nickname, color);
             colorToNick.put(color, nickname);
+            // some method to show the creation of the new game.
+            System.out.println(nickname+" joined the game");
+            //update success
+            //create game for the player who just joined
+
+            nickToClient.get(nickname).reportGameCreationSuccessfull(controller.getGameType(), colorToNick.get(hostColor),hostColor);
+            Map<String,PlayerColor> players = new HashMap<>();
+            for(PlayerColor c : colorToNick.keySet()){ //reverse the map; clients might have only their nicks
+                players.put(colorToNick.get(c),c);
+            }
 
             for (SocketClientHandler client: clients) {
                 try {

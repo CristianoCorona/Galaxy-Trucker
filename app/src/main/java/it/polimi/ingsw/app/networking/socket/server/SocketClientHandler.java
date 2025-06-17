@@ -11,6 +11,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -149,11 +150,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
+    public void reportJoinedLobby(Map<String, PlayerColor> players) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_joinedlobby");
-        map.put("params", new Object[]{nickname, color.ordinal()});
+        map.put("params", new Object[]{players});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
