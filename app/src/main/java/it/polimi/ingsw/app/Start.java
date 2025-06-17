@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.RmiServer;
 //import it.polimi.ingsw.app.networking.socket.client.SocketClient; TODO decommenta
 //import it.polimi.ingsw.app.networking.socket.server.SocketServer; TODO decommenta
+import it.polimi.ingsw.app.networking.socket.client.SocketClient;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
@@ -39,7 +40,7 @@ public class Start {
                     throw new RuntimeException(e);
                 }
             }
-            /*else if(args[1].equals("socket")){//jar _name_ClientJar_ socket ServerIP SocketServerPort view_type
+            else if(args[1].equals("socket")){//jar _name_ClientJar_ socket ServerIP SocketServerPort view_type
                 try {
                     temp = Arrays.copyOfRange(args, 2, args.length);
                     args = temp;
@@ -47,7 +48,7 @@ public class Start {
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
-            }*/
+            }
         }
         else{
             System.out.println("Invalid arguments");

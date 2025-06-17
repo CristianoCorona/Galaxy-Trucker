@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
+import it.polimi.ingsw.app.client.TUI.states.Login;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.socket.server.SocketServer;
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
@@ -20,11 +21,21 @@ import java.util.Scanner;
 public class SocketClient extends Client implements VirtualClientSocket{
     SocketServerHandler serverHandler;
 
-    protected SocketClient(BufferedReader input, BufferedWriter output) {
+    protected SocketClient(BufferedReader input, BufferedWriter output, String view_type) {
         super();
         serverHandler = new SocketServerHandler(this, input, output);
         super.server = serverHandler;
 
+        if(view_type.equals("tui")){
+            super.view = new Login(this);
+        }
+        else if(view_type.equals("gui")){
+            //super.view = new GUIview();
+        }
+        else {
+            throw new RuntimeException("Unrecognized view type");
+        }
+        super.view.start_view();
     }
 
     private void run() throws IOException {
@@ -48,6 +59,8 @@ public class SocketClient extends Client implements VirtualClientSocket{
         InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
 
-        new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx)).run();
+        /*Client client =*/ new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx), args[2]).run();
+        //cant because its void cannot convert to Client
+
     }
 }
