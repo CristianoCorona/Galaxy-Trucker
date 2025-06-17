@@ -105,7 +105,6 @@ public class Assembling extends TUIState {
                 System.out.println("error");
             }
         }
-        if (!done) render();
     }
 
     @Override
