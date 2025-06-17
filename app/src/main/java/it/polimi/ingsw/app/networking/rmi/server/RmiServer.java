@@ -146,14 +146,31 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
 
     @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws HandFullExc, AlreadyFinishedExc {
+        try{
+            controller.getGame().pickSeenComponent(color,idx);
+            System.out.println(color + " player picked seen component " + idx);
+            Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            try{
+                clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        } catch (Exception e) {
+            throw e;
+        }
+    }
+
+    @Override
     public void startGame() throws RemoteException, InvalidStateExc {
         try {
             if (controller.getGame().getCurr_state() != State.SET_UP) {
                 throw new InvalidStateExc();
             }
-            if (State.SET_UP.canAdvance(controller.getGame())) {
-                State.SET_UP.advanceAndStart(controller.getGame());
+            if (!State.SET_UP.canAdvance(controller.getGame())) {
+                throw new InvalidStateExc();
             }
+            State.SET_UP.advanceAndStart(controller.getGame());
             System.out.println("Game started: assembling state");
             for (VirtualClient client : clients.values()) {
                 try {

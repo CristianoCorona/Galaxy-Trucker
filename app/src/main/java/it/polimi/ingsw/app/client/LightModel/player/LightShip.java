@@ -34,7 +34,12 @@ public class LightShip { //TODO: sincronizzare su risorsa
             grid.add(row);
         }
         this.constraints=constraints;
-        LightComponent starting_cabin=new LightCabin(LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE,LightConnector.UNIVERSAL_PIPE); //TODO use the actual starting cabin code!
+        LightConnector[] conn = new LightConnector[4];
+        for (int i = 0; i < 4; i++) {
+            conn[i] =  LightConnector.UNIVERSAL_PIPE;
+        }
+
+        LightComponent starting_cabin=new LightCabin(conn); //TODO use the actual starting cabin code!
         try{
             setComponent(starting_row,starting_col,starting_cabin);
         }

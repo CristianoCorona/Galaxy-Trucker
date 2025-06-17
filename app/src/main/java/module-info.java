@@ -16,6 +16,11 @@ module it.polimi.ingsw.app {
     opens it.polimi.ingsw.app.server.model.player
             to com.fasterxml.jackson.databind;
 
+    opens it.polimi.ingsw.app.client.LightModel.component
+            to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.app.client.LightModel.player
+            to com.fasterxml.jackson.databind;
+
 
     exports it.polimi.ingsw.app;
     exports it.polimi.ingsw.app.networking.rmi.client to java.rmi;

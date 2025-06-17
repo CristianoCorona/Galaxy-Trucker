@@ -1,9 +1,16 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class LightDoubleEngine extends LightEngine{
-    public LightDoubleEngine(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
-        super(north, west, south, east);
-        component_code = "2eng";
+    @JsonCreator
+    public LightDoubleEngine(
+            @JsonProperty("componentID") int componentID,
+            @JsonProperty("connection") LightConnector[] conn
+    ){
+        super(componentID,conn);
+        component_code = "2ceng";
         strength = 2;
     }
 

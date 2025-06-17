@@ -1,13 +1,22 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 public class LightCannon extends LightComponent{
     protected float strength;
-    public LightCannon(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
-        super(north, west, south, east);
+
+    @JsonCreator
+    public LightCannon(
+            @JsonProperty("componentID") int componentID,
+            @JsonProperty("connection") LightConnector[] conn
+    ){
+        super(componentID,conn[0],conn[1],conn[2],conn[3]);
         component_code = "Cann";
         strength = 1;
     }
+
     public void setPrimaryInfo(int info){ // To set strenght on rotation.
         strength = info;
     }

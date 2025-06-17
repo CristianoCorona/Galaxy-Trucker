@@ -31,67 +31,7 @@ public class Assembling extends TUIState {
     public void render() {
         clearScreen();
         printBanner("GALAXY TRUCKER ASSEMBLING");
-        //ship
-        System.out.println("\nYour ship:");
-        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
-
-        //sideBoard
-        System.out.println("\nYour sideboard:");
-        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
-        if(side.isEmpty()){
-            System.out.println("Empty sideboard");
-        }else{
-            for(int i= 0; i<side.size();i++){
-                System.out.println("  "+i+": ");
-                side.get(i).ifPresent(ComponentTUI::drawComponent);
-                System.out.println();
-            }
-        }
-
-        //Discard Pile
-        System.out.println("\nDiscarded Components:");
-        List<LightComponent> disc = game.getSeen_components();
-        if (disc.isEmpty()) {
-            System.out.println("  (none)");
-        } else {
-            for (int i = 0; i < disc.size(); i++) {
-                System.out.print("  " + i + ": ");
-                ComponentTUI.drawComponent(disc.get(i));
-                System.out.println();
-            }
-        }
-
-        //"buttons"
-        System.out.println();
-        System.out.print(TerminalHelper.ANSI_CYAN
-                + "[D] Draw from deck    [T] Show Time"
-                + TerminalHelper.ANSI_RESET);
-        System.out.println();
-
-        //currentPick
-        System.out.println("\nCurrent Pick:");
-        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
-        if (pick != null) {
-            ComponentTUI.drawComponent(pick);
-        } else {
-            System.out.println("  (none)");
-        }
-
-        //instructions
-        System.out.println("\nCommands:");
-        System.out.println("  C          -> draw next component");
-        System.out.println("  B i        -> draw component from sideboard (index i)");
-        System.out.println("  D i        -> draw component from discard pile (index i)");
-        System.out.println("  R          -> rotate pick right");
-        System.out.println("  L          -> rotate pick left");
-        System.out.println("  P r c      -> place pick at row r, col c");
-        System.out.println("  E          -> discard current pick");
-        System.out.println("  S          -> current pick to sideboard");
-        System.out.println("  T          -> display remaining time");
-        System.out.println("  H          -> flip hourglass");
-        System.out.println("  v color    -> view ship of color");
-        System.out.println("  F          -> finish assembly");
-        System.out.print("\n> ");
+        display();
     }
 
     @Override
@@ -111,7 +51,11 @@ public class Assembling extends TUIState {
                 if (parts.length == 2) {
                     try {
                         int idx = Integer.parseInt(parts[1]);
-                        game.componentFromSideBoard(playerColor,idx);
+                        try {
+                            client.componentFromSideboard(playerColor, idx);
+                        } catch (Exception e) {
+                            displayException(e);
+                        }
                     } catch (NumberFormatException ignored) {}
                 }
             }
@@ -119,7 +63,11 @@ public class Assembling extends TUIState {
                 if (parts.length == 2) {
                     try {
                         int idx = Integer.parseInt(parts[1]);
-                        game.pickSeenComponent(playerColor,idx);
+                        try {
+                            client.pickSeenComponent(playerColor, idx);
+                        }catch(Exception e) {
+                            displayException(e);
+                        }
                     } catch (NumberFormatException ignored) {}
                 }
             }
@@ -167,11 +115,79 @@ public class Assembling extends TUIState {
 
     @Override
     public void display() {
+        //ship
+        System.out.println("\nYour ship:");
+        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
 
+        //sideBoard
+        System.out.println("\nYour sideboard:");
+        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
+        if(side.isEmpty()){
+            System.out.println("Empty sideboard");
+        }else{
+            for(int i= 0; i<side.size();i++){
+                System.out.println("  "+i+": ");
+                side.get(i).ifPresent(ComponentTUI::drawComponent);
+                System.out.println();
+            }
+        }
+
+        //Discard Pile
+        System.out.println("\nDiscarded Components:");
+        List<LightComponent> disc = game.getSeen_components();
+        if (disc.isEmpty()) {
+            System.out.println("  (none)");
+        } else {
+            for (int i = 0; i < disc.size(); i++) {
+                System.out.print("  " + i + ": ");
+                ComponentTUI.drawComponent(disc.get(i));
+                System.out.println();
+            }
+        }
+        /*
+        //"buttons"
+        System.out.println();
+        System.out.print(TerminalHelper.ANSI_CYAN
+                + "[D] Draw from deck    [T] Show Time"
+                + TerminalHelper.ANSI_RESET);
+        System.out.println();
+        */
+        //currentPick
+        System.out.println("\nCurrent Pick:");
+        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
+        if (pick != null) {
+            ComponentTUI.drawComponent(pick);
+        } else {
+            System.out.println("  (none)");
+        }
+
+        //instructions
+        System.out.println("\nCommands:");
+        System.out.println("  C          -> draw next component");
+        System.out.println("  B i        -> draw component from sideboard (index i)");
+        System.out.println("  D i        -> draw component from discard pile (index i)");
+        System.out.println("  R          -> rotate pick right");
+        System.out.println("  L          -> rotate pick left");
+        System.out.println("  P r c      -> place pick at row r, col c");
+        System.out.println("  E          -> discard current pick");
+        System.out.println("  S          -> current pick to sideboard");
+        System.out.println("  T          -> display remaining time");
+        System.out.println("  H          -> flip hourglass");
+        System.out.println("  v color    -> view ship of color");
+        System.out.println("  F          -> finish assembly");
+        System.out.print("\n> ");
+        handleInput(scanner.nextLine());
     }
 
     @Override
     public void displayException(Exception e) {
-
+        System.out.println(TerminalHelper.ANSI_RED +
+                "Error: " + e.getMessage() +
+                TerminalHelper.ANSI_RESET);
+        System.out.println("Press Enter to retry...");
+        scanner.nextLine();
+        clearScreen();
+        done = false;
+        display();
     }
 }

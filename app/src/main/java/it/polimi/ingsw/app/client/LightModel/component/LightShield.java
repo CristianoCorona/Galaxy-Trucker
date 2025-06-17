@@ -1,11 +1,18 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 
 public class LightShield extends LightComponent {
-    public LightShield(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
-        super(north, west, south, east);
-        component_code = "ShieldComponent";
+
+    @JsonCreator
+    public LightShield(
+            @JsonProperty("componentID") int componentID,
+            @JsonProperty("connection") LightConnector[] conn
+    ){
+        super(componentID,conn[0],conn[1],conn[2],conn[3]);
+        component_code = "Shield";
     }
 
     @Override

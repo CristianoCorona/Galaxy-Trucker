@@ -21,7 +21,7 @@ public class Login extends TUIState {
     private boolean confirm = false;
     private final Set<String> colors = Set.of("red,green,blue,yellow");
     private boolean createGame = false;
-    private boolean flight ;
+    private boolean first_flight ;
     private boolean done=false;
     private Thread listening;
 
@@ -72,7 +72,7 @@ public class Login extends TUIState {
                 System.out.print("> ");
                 mode = parseInt(scanner.nextLine(), 1, 2);
             } while (mode < 1 || mode > 2);
-            flight = (mode == 2);
+            first_flight = (mode == 1);
 
         }
         done = true;
@@ -129,7 +129,7 @@ public class Login extends TUIState {
         if (!done) return;
        try {
             if (createGame) {
-                if(!flight)
+                if(first_flight)
                     client.createGame("FirstFlight",nickname, color);
                 else client.createGame("IntermediateFlight",nickname,color);
             } else {

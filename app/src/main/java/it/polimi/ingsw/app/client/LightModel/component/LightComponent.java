@@ -8,9 +8,6 @@ import it.polimi.ingsw.app.server.model.components.Orientation;
 import java.util.ArrayList;
 import java.util.Optional;
 
-import java.util.ArrayList;
-import java.util.Optional;
-
 
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
@@ -32,17 +29,20 @@ import java.util.Optional;
 })
 public abstract class LightComponent {
     protected String component_code;
+    protected int componentID;
     protected int row;
     protected int col;
     protected Orientation orientation;
     protected final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
 
-    public LightComponent(LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
+    public LightComponent(int componentID,LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
         orientation= Orientation.NORTH;
         connection[0] = north;
         connection[1] = west;
         connection[2] = south;
         connection[3] = east;
+
+        this.componentID =  componentID;
     }
 
     public LightConnector[] getConnector() {

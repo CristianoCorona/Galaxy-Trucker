@@ -17,6 +17,7 @@ public interface VirtualServer {
     void startGame() throws IOException;
     //Assembling
     void pickSecretComponent(PlayerColor color) throws IOException;
+    void pickSeenComponent(PlayerColor color, int idx) throws IOException;
     void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException;
     void componentToSideboard(PlayerColor color) throws IOException;
     void componentFromSideboard(PlayerColor color, int index) throws IOException;

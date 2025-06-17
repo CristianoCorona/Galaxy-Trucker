@@ -31,7 +31,7 @@ import java.util.stream.Collectors;
 
 public class ModelUpdater implements VirtualClient {
     LightGame game;
-    LightPlayer myPlayer;
+    LightPlayer myPlayer; //set by Client class
     String gameType;
     String host;
     JsonNode componentsRoot;
@@ -62,7 +62,7 @@ public class ModelUpdater implements VirtualClient {
     private LightComponent buildComponent(int componentID){
         ObjectMapper mapper = new ObjectMapper();
         try {
-            JsonNode componentNode = componentsRoot.get(String.valueOf(componentID));
+            JsonNode componentNode = componentsRoot.get(componentID);
             return mapper.treeToValue(componentNode, LightComponent.class);
         } catch (IOException e) {
             throw new RuntimeException(e);

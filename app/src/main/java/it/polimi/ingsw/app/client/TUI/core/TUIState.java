@@ -24,9 +24,7 @@ public abstract class TUIState extends View {
 
     @Override
     public View advance() { //TODO capire se si può gestire così anche la gui
-        View nextState = getNextState();
-        nextState.start_view();
-        return nextState;
+        return getNextState();
     }
 
     public abstract void handleInput(String input);

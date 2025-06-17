@@ -28,6 +28,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected final BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
     protected Thread serverThread;
     protected VirtualServer server;
+    private boolean taskCompleted = false;
 
     public Client() {
         updaterThread = new Thread(()->{
@@ -54,13 +55,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
         serverThread.start();
     }
+
     @Override
     public void connect(VirtualClient client, String nickname) throws IOException,IllegalArgumentException{
         try {
             this.server.connect(this, nickname);
             this.nickname = nickname;
         }
-        catch(IOException e) {
+        catch(Exception e) {
             view.displayException(e);
         }
     }
@@ -118,7 +120,18 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSecretComponent(myColor);
-            } catch (Exception e) {
+            } catch (IOException e) {
+                view.displayException(e);
+            }
+        });
+    }
+
+    @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.pickSeenComponent(myColor,idx);
+            } catch (IOException e) {
                 view.displayException(e);
             }
         });
@@ -129,7 +142,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.weldComponent(myColor, x, y, orientation);
-            } catch (Exception e) {
+            } catch (IOException e) {
                 view.displayException(e);
             }
         });
@@ -243,13 +256,34 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
             view = view.advance();
+            synchronized (this) {
+                taskCompleted = true;
+                this.notifyAll();
+            }
         });
+        //Sincronizzazione; voglio la view venga avviata nel main thread
+        synchronized (this) {
+            while(!taskCompleted){
+                try {
+                    this.wait();
+                } catch (InterruptedException e) {
+                    System.out.println("Interrupted");
+                    Thread.currentThread().interrupt(); //Se il thread viene interrotto, l'attesa termina silenziosamente.
+                    return;
+                }
+            }
+            taskCompleted = false;
+            view.start_view();
+        }
     }
 
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
-        updaterQueue.add(()->modelUpdater.reportPickedComponent(component_id, orientation));
+        updaterQueue.add(()->{
+            modelUpdater.reportPickedComponent(component_id, orientation);
+            view.display();
+        });
 
     }
 
