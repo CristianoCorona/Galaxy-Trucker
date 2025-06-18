@@ -53,6 +53,8 @@ public abstract class LightComponent {
         return component_code;
     }
 
+    public int getComponentID() { return componentID; }
+
     public Orientation getOrientation() {
         return this.orientation;
     }

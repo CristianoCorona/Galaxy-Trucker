@@ -23,6 +23,9 @@ public abstract class TUIState extends View {
     }
 
     @Override
+    public void waitState(){ return;}
+
+    @Override
     public View advance() { //TODO capire se si può gestire così anche la gui
         return getNextState();
     }

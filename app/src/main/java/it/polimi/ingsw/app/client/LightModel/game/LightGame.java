@@ -149,6 +149,10 @@ public abstract class LightGame {
         seen_components.add(aux);
     }
 
+    public void clearSeenComponentFromID (int component_ID){
+        seen_components.removeIf(c -> c.getComponentID() == component_ID);
+    }
+
     //todo: with card
     /*
     public abstract void scryPrepDeck(PlayerColor color, int index);

@@ -240,10 +240,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
             controller.getGame().discardComponent(color);
             System.out.println(color+" player discarted "+component_id+" from hand");
-            try {
-                clients.get(colorToNick.get(color)).reportDiscart(component_id, color);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            for (VirtualClient client : clients.values()) {
+                try {
+                    client.reportDiscart(component_id, color);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } 
         catch (RuntimeException e) {
@@ -288,6 +290,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         try{
             controller.getGame().placeRocket(color, position);
             System.out.println("Player "+ color + " placed his rocket in "+ position+" position");
+            //TODO se si avanza di stato (ultimo player piazza il razzo) bisogna notificarlo a tutti e andare in verification
             for(VirtualClient client : clients.values()){
                 try {
                     client.reportPlayerPlacedRocket(color, position);

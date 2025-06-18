@@ -113,6 +113,7 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RuntimeException {
+        game.clearSeenComponentFromID(component_id); //if it's a pick from seen, we remove the component from there
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
         myPlayer.setCurrentPick(component);
@@ -128,6 +129,9 @@ public class ModelUpdater implements VirtualClient {
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
         game.getPlayerFromColor(color).getShip().setComponent(x,y,component);
+        if(color.equals(myPlayer.getColor())){ //se è un mio placement, svuoto la mano
+            myPlayer.setCurrentPick(null);
+        }
     }
 
     @Override
@@ -139,7 +143,7 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void reportPickedFromSideboard(int component_id, int index) throws RuntimeException{
-        myPlayer.setCurrentPick(myPlayer.getShip().getSideboard().get(index).get());
+        myPlayer.setCurrentPick(myPlayer.getShip().componentFromSideboard(index));
     }
 
     @Override

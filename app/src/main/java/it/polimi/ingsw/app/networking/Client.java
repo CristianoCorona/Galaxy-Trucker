@@ -321,29 +321,43 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.reportPickedComponent(component_id, orientation);
-            view.display();
+            viewQueue.add(()->view.display());
         });
 
     }
 
     @Override
     public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
-        updaterQueue.add(()->modelUpdater.updateComponent(color, componentID, x, y, orientation));
+        updaterQueue.add(()->{
+            modelUpdater.updateComponent(color, componentID, x, y, orientation);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.display()); //Visualizzo l'update solo se è una mia pick
+        });
     }
 
     @Override
     public void reportInsertionToSideboard(int index) throws RemoteException{
-        updaterQueue.add(()->modelUpdater.reportInsertionToSideboard(index));
+        updaterQueue.add(()->{
+            modelUpdater.reportInsertionToSideboard(index);
+            viewQueue.add(()->view.display());
+        });
     }
 
     @Override
     public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
-        updaterQueue.add(()->modelUpdater.reportPickedFromSideboard(component_id,index));
+        updaterQueue.add(()->{
+            modelUpdater.reportPickedFromSideboard(component_id,index);
+            viewQueue.add(()->view.display());
+        });
     }
 
     @Override
     public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
-        updaterQueue.add(()->modelUpdater.reportDiscart(component_id,color));
+        updaterQueue.add(()->{
+            modelUpdater.reportDiscart(component_id,color);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.display()); //Osservo che lo scarto è andato a buon fine solo se sono io l'autore; altrimenti aggiorno solo il modello e lo vedrò alla mia prossima azione!
+        });
     }
 
     @Override
@@ -358,6 +372,10 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override
     public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
-        updaterQueue.add(()->modelUpdater.reportPlayerPlacedRocket(color, position));
+        updaterQueue.add(()->{
+            modelUpdater.reportPlayerPlacedRocket(color, position);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.waitState()); //stessa logica TODO visualizzazione status degli altri giocatori nella view
+        });
     }
 }

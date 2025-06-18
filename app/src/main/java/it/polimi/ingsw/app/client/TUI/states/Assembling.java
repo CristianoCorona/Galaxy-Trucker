@@ -36,7 +36,7 @@ public class Assembling extends TUIState {
     }
 
     @Override
-    public void handleInput(String input) {
+    public void handleInput(String input) { //TODO rendere solida per input troppo breve (es. solo D)
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
@@ -94,13 +94,19 @@ public class Assembling extends TUIState {
                     displayException(e);
                 }
             }
-            case "S" -> game.componentToSideBoard(playerColor);
-            case "T" -> {
+            case "S" -> {
+                try{
+                    client.componentToSideboard(playerColor);
+                } catch (IOException e) {
+                    displayException(e);
+                }
+            }
+            case "T" -> { //TODO da implementare
                 HourGlassTUI.draw(game.getHourGlass());
                 System.out.println("Press Enter to continue...");
                 scanner.nextLine();
             }
-            case "H" -> game.flipHourGlass(playerColor);
+            case "H" -> game.flipHourGlass(playerColor); //TODO Da implementare
             case "V" -> {
                 if (parts.length == 2) {
                     try {
@@ -108,12 +114,22 @@ public class Assembling extends TUIState {
                         ShipTUI.drawShip(game.getPlayerFromColor(col).getShip());
                         System.out.println("Press Enter to return...");
                         scanner.nextLine();
+                        display();
                     } catch (IllegalArgumentException ignored) {}
                 }
             }
-            case "F" -> done = true;
+            case "F" -> {
+                if (parts.length == 2) {
+                    try{
+                        int idx = Integer.parseInt(parts[1]);
+                        client.placeRocket(playerColor,idx);
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }
+            } //TODO logica cambio stato
             default -> {
-                System.out.println(TerminalHelper.ANSI_RED + "Invalid command");
+                System.out.println(TerminalHelper.ANSI_RED + "Invalid command"+TerminalHelper.ANSI_RESET);
                 System.out.println("> ");
                 handleInput(scanner.nextLine());
             }
@@ -126,7 +142,7 @@ public class Assembling extends TUIState {
     }
 
     @Override
-    public void display() {
+    public void display() { //TODO stampa anche players+colore (e se hanno finito, magari in che posizione hanno piazzato il razzo)
         //ship
         System.out.println("\nYour ship:");
         ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
@@ -173,20 +189,20 @@ public class Assembling extends TUIState {
             System.out.println("  (none)");
         }
 
-        //instructions
+        //instructions                        TODO potremmo aggiungere un comando per refreshare la view di proposito senza fare azioni (ex U per Update)
         System.out.println("\nCommands:");
-        System.out.println("  C          -> draw next component");
-        System.out.println("  B i        -> draw component from sideboard (index i)");
+        System.out.println("  C          -> draw next component"); //ok
+        System.out.println("  B i        -> draw component from sideboard (index i)"); //ok in first (non lo fa)
         System.out.println("  D i        -> draw component from discard pile (index i)");
-        System.out.println("  R          -> rotate pick right");
-        System.out.println("  L          -> rotate pick left");
-        System.out.println("  P r c      -> place pick at row r, col c");
-        System.out.println("  E          -> discard current pick");
-        System.out.println("  S          -> current pick to sideboard");
+        System.out.println("  R          -> rotate pick right"); //ok
+        System.out.println("  L          -> rotate pick left"); //ok
+        System.out.println("  P r c      -> place pick at row r, col c"); //ok
+        System.out.println("  E          -> discard current pick"); //ok
+        System.out.println("  S          -> current pick to sideboard"); //ok in first (non lo fa)
         System.out.println("  T          -> display remaining time");
         System.out.println("  H          -> flip hourglass");
-        System.out.println("  v color    -> view ship of color");
-        System.out.println("  F          -> finish assembly");
+        System.out.println("  v color    -> view ship of color"); //ok
+        System.out.println("  F i        -> finish assembly and place rocket in position i");
         System.out.print("\n> ");
         handleInput(scanner.nextLine());
     }
@@ -201,5 +217,11 @@ public class Assembling extends TUIState {
         clearScreen();
         done = false;
         display();
+    }
+
+    @Override
+    public void waitState(){
+        System.out.println("Wait state"); //TODO: schermata di attesa piazzato il razzo.
+        //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
     }
 }

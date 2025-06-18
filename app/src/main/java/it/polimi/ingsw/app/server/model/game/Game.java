@@ -172,6 +172,7 @@ public abstract class Game{
 
         Component picked = seen_components.get(index);
         target.setCurrentPick(picked);
+        seen_components.set(index,null);
 
     }
 
