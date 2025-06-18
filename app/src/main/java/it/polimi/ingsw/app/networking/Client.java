@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.rmi.client.RmiClient;
@@ -57,7 +58,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
         serverThread.start();
 
-        viewThread = new Thread(()->{
+        viewThread = new Thread(()-> {
             while(true) {
                 try {
                     viewQueue.take().run();
@@ -133,7 +134,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSecretComponent(myColor);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 viewQueue.add(() -> view.displayException(e));
             }
         });
@@ -144,9 +145,35 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSeenComponent(myColor,idx);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 viewQueue.add(() -> view.displayException(e));
             }
+        });
+    }
+
+    public void rotatePickedRight(){
+        updaterQueue.add(()->{
+            LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
+            if (curr == null){
+                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                return;
+            }
+            Orientation[] directions = Orientation.values();
+            curr.setOrientation(directions[(curr.getOrientation().ordinal() + 3) % directions.length]);
+            viewQueue.add(()->view.display());
+        });
+    }
+
+    public void rotatePickedLeft(){
+        updaterQueue.add(()->{
+            LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
+            if (curr == null){
+                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                return;
+            }
+            Orientation[] directions = Orientation.values();
+            curr.setOrientation(directions[(curr.getOrientation().ordinal() + 1) % directions.length]);
+            viewQueue.add(()->view.display());
         });
     }
 
@@ -155,7 +182,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.weldComponent(myColor, x, y, orientation);
-            } catch (IOException e) {
+            } catch (Exception e) {
                 viewQueue.add(() -> view.displayException(e));
             }
         });
@@ -243,8 +270,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 modelUpdater.setMyPlayer(hostColor);
                 view.display();
             }
-            }
-        );
+        });
     }
 
     @Override //il parametro diventa una mappa nick-colore; la routine di stampa può così mostrare il tipo di partita e i giocatori all'interno

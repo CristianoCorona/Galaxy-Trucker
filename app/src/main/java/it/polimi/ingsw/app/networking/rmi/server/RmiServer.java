@@ -77,10 +77,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-       } 
+       }
        catch (RuntimeException e) {
-           throw e;//new IOException(e.getMessage());
-       } 
+           throw e;
+       }
     }
 
     @Override
@@ -106,7 +106,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             }
         }
         catch (RuntimeException e) {
-            throw new IOException(e.getMessage());
+            throw e;
         }
     }
 
@@ -123,9 +123,8 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
-
         }
     }
 
@@ -140,7 +139,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        }catch (Exception e) {
+        }catch (RuntimeException e) {
             throw e;
         }
     }
@@ -156,7 +155,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }
@@ -179,7 +178,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }
@@ -197,7 +196,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }
@@ -214,7 +213,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        } catch(Exception e) {
+        } catch(RuntimeException e) {
             throw e;
 
         }
@@ -231,7 +230,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw new RuntimeException(e);
             }
         } 
-        catch (Exception e) {
+        catch (RuntimeException e) {
             throw e;
         }
     }
@@ -247,7 +246,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 throw new RuntimeException(e);
             }
         } 
-        catch (Exception e) {
+        catch (RuntimeException e) {
             throw e;
         }
     }
@@ -263,7 +262,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }
@@ -280,7 +279,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }
@@ -296,7 +295,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (Exception e) {
+        } catch (RuntimeException e) {
             throw e;
         }
     }

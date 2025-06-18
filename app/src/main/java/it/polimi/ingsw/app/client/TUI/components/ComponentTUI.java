@@ -11,10 +11,14 @@ public class ComponentTUI {
         //connectors
         LightConnector[] conn = comp.getConnector(); // [N, W, S, E]
 
-        char northSym = symbol(conn[0], true);
-        char westSym = symbol(conn[1], false);
-        char southSym = symbol(conn[2], true);
-        char eastSym = symbol(conn[3], false);
+        int offset = (4 - comp.getOrientation().ordinal()) % 4; //north offset
+        char northSym = symbol(conn[offset], true);
+        offset = (5 - comp.getOrientation().ordinal()) % 4; //west offset
+        char westSym = symbol(conn[offset], false);
+        offset = (6 - comp.getOrientation().ordinal()) % 4; //south offset
+        char southSym = symbol(conn[offset], true);
+        offset = (7 - comp.getOrientation().ordinal()) % 4; //east offset
+        char eastSym = symbol(conn[offset], false);
 
         //matrix 6*6
         char[][] matrix = new char[6][6];

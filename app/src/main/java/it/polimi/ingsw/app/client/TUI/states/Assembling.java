@@ -11,6 +11,7 @@ import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -71,18 +72,28 @@ public class Assembling extends TUIState {
                     } catch (NumberFormatException ignored) {}
                 }
             }
-            case "R" -> game.rotatePickedRight(playerColor);
-            case "L" -> game.rotatePickedLeft(playerColor);
+            case "R" -> client.rotatePickedRight();
+            case "L" -> client.rotatePickedLeft();
             case "P" -> {
                 if (parts.length == 3) {
                     try {
                         int r = Integer.parseInt(parts[1]);
                         int c = Integer.parseInt(parts[2]);
-                        game.weldComponent(playerColor, r, c);
+                        try {
+                            client.weldComponent(playerColor, r, c, model.getGame().getPlayerFromColor(playerColor).getCurrentPick().getOrientation());
+                        } catch (IOException e) {
+                            displayException(e);
+                        }
                     } catch (NumberFormatException ignored) {}
                 }
             }
-            case "E" -> game.discardComponent(playerColor);
+            case "E" -> {
+                try {
+                    client.discartComponent(playerColor);
+                } catch (IOException e) {
+                    displayException(e);
+                }
+            }
             case "S" -> game.componentToSideBoard(playerColor);
             case "T" -> {
                 HourGlassTUI.draw(game.getHourGlass());
@@ -102,7 +113,9 @@ public class Assembling extends TUIState {
             }
             case "F" -> done = true;
             default -> {
-                System.out.println("error");
+                System.out.println(TerminalHelper.ANSI_RED + "Invalid command");
+                System.out.println("> ");
+                handleInput(scanner.nextLine());
             }
         }
     }

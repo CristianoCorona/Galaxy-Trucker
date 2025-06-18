@@ -30,12 +30,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 public class ModelUpdater implements VirtualClient {
-    LightGame game;
-    LightPlayer myPlayer; //set by Client class
-    String gameType;
-    String host;
-    JsonNode componentsRoot;
-    JsonNode cardsNode;
+    private LightGame game;
+    private LightPlayer myPlayer; //set by Client class
+    private String gameType;
+    private String host;
+    private JsonNode componentsRoot;
+    private JsonNode cardsNode;
 
     public ModelUpdater() {
         try {
