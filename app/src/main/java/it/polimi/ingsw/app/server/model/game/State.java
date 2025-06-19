@@ -77,19 +77,19 @@ public enum State{
             game.setState(State.PREPARING_FLIGHT);
             for(Player player : game.active_players){
                 player.setShipReady(false); // Represents the decision of the player to finish placing or not
-                                            // isValidShip represent the fact that all the cabin are full
             }
-            //TODO da dire agli altri
-            if(game.curr_state.canAdvance(game)) //
-                game.curr_state.advanceAndStart(game); //
+            if(game.curr_state.canAdvance(game))
+                game.curr_state.advanceAndStart(game);
         }
     }, 
     PREPARING_FLIGHT{
         @Override
         public boolean canAdvance(Game game){
             if (game.isFirstFlight()){//
-                 //TODO automatically every ship fill with humans
-                return true; //automatically fill
+                for (Player player : game.active_players){
+                    player.getShip().equipeWithHumans(); //automatically fill the ship with humans
+                }
+                return true;
             }
            for (Player player : game.active_players){ 
                if(!player.getShipReady())
