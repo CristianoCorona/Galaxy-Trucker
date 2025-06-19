@@ -26,4 +26,7 @@ public interface VirtualServer {
     void stopScrying(PlayerColor color) throws IOException;
     // TODO: fliphourglass
     void placeRocket(PlayerColor color, int position) throws IOException;
+
+    //Validation
+    void destroyComponent(PlayerColor color, int x, int y) throws IOException;
 }

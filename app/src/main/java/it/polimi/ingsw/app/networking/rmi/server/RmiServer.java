@@ -294,17 +294,65 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
             for(VirtualClient client : clients.values()){
                 try {
-                    if(controller.getGame().getCurr_state().equals(State.VALIDATION)){
-                        client.updateState(State.VALIDATION);
+                    State curr = controller.getGame().getCurr_state();
+                    switch(curr){
+                        case VALIDATION -> { //qualche nave non va
+                            HashMap<PlayerColor,Boolean> valid = new HashMap<>();
+                            for (PlayerColor col : colorToNick.keySet()){
+                                valid.put(col,controller.getGame().getPlayerFromColor(col).isValidShip());
+                            }
+                            client.reportValidShips(valid);
+                            client.updateState(curr);
+                            break;
+                        }
+                        case PREPARING_FLIGHT -> { //tutte le navi vanno && IntermediateFlight
+
+                        }
+                        case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
+
+                        }
+                        default -> { //still in ASSEMBLING
+                            client.reportPlayerPlacedRocket(color, position);
+                            break;
+                        }
                     }
-                    else
-                        client.reportPlayerPlacedRocket(color, position);
+
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
             }
         } catch (RuntimeException e) {
             throw e;
+        }
+    }
+
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y) throws RemoteException {
+        try{
+            controller.getGame().destroyComponent(color,x,y);
+            System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
+            for(VirtualClient client : clients.values()){
+                try{
+                    if(controller.getGame().getPlayerFromColor(color).isValidShip()){
+                        Map<PlayerColor,Boolean> valid  = new HashMap<>();
+                        valid.put(color,true);
+                        client.reportValidShips(valid); //Player's ship is now valid
+                    }
+                    client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
+                    State currState = controller.getGame().getCurr_state();
+                    if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
+                        //TODO aggiorna stato
+                        client.updateState(currState);
+                    } else if (currState.equals(State.FLIGHT)){ //FirstFlight
+                        //TODO aggiorna stato
+                        client.updateState(currState);
+                    }
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        } catch (RuntimeException e) {
+            throw new RuntimeException(e);
         }
     }
 }

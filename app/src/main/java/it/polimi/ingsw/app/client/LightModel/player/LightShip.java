@@ -51,6 +51,10 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
     //place or remove a component
     public void setComponent(int row, int col,LightComponent component) {
+        if(component==null){
+            grid.get(row).set(col, Optional.empty());
+            return;
+        }
         grid.get(row).set(col, Optional.of(component));
     }
 

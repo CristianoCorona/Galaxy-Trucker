@@ -14,11 +14,14 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 
 public abstract class LightGame {
     protected String type;
     protected State curr_state;
+    protected final Lock stateLock = new ReentrantLock();
     private State prev_state;
     private LightContext context;
     protected LightHourGlass hourglass;
@@ -40,7 +43,15 @@ public abstract class LightGame {
 
     /***COMMON***/
     public void setState(State next_state) {
-        this.curr_state = next_state;
+        synchronized (stateLock) {
+            this.curr_state = next_state;
+        }
+    }
+
+    public State getState() {
+        synchronized (stateLock) {
+            return curr_state;
+        }
     }
 
     public void updatePreviousState() {

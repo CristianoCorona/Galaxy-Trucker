@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 public interface VirtualClient {
@@ -26,4 +27,7 @@ public interface VirtualClient {
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
+
+    //Validation
+    void reportValidShips(Map<PlayerColor,Boolean> valid) throws IOException;
 }

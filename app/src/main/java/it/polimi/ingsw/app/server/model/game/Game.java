@@ -346,6 +346,8 @@ public abstract class Game{
 
     //getter
 
+    public abstract boolean isFirstFlight(); //TODO da dire agli altri
+
     public State getCurr_state(){return curr_state;}
 
     public Player getPlayerFromColor(PlayerColor color){

@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.server.model.player;
 
-public enum PlayerColor {
+import java.io.Serializable;
+
+public enum PlayerColor implements Serializable {
     RED{
         @Override
         public String toString(){

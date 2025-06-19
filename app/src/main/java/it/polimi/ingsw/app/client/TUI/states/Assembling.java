@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
 import it.polimi.ingsw.app.client.TUI.components.HourGlassTUI;
@@ -144,7 +145,18 @@ public class Assembling extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return new Validation(model,playerColor,client);
+        switch (game.getState()){
+            case VALIDATION -> {
+                return new Validation(model,playerColor,client);
+            }
+            case PREPARING_FLIGHT -> {
+                return new PreparingFlight(model,playerColor,client);
+            }
+            case FLIGHT ->  {
+                return new Flight(model,playerColor,client);
+            }
+            default -> {return new Validation(model,playerColor,client);} //TODO Shouldn't happen
+        }
     }
 
     @Override
@@ -227,18 +239,22 @@ public class Assembling extends TUIState {
 
     @Override
     public void waitState() {
-        while (!Thread.currentThread().isInterrupted()) {
+        System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
+        int count = 0;
+        while (game.getState().equals(State.ASSEMBLING)) {
             try {
-                System.out.println("Wait state"); //TODO: schermata di attesa piazzato il razzo.
                 //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
                 //Inserendo un'interazione con l'utente (che sceglie ad esempio quale nave guardare) diventa molto più difficile l'interruzione. Potremmo forse
                 //evitare, stampando semplicemente ad intervalli regolari le navi dei giocatori.
-                Thread.sleep(10000);
-                for (LightPlayer p:game.getActive_players()){
-                    if (p.isShipReadyOrSafe()){
-                        System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
-                        ShipTUI.drawShip(p.getShip());
-                        System.out.print("\n\n\n");
+                Thread.sleep(10); //TODO abbassare il tempo e inserire una clearscreen per dare l'impressione di refresh ? o qualcosa di simile
+                if(count++ == 1000) { //stampiamo ogni 10 secondi ma siamo sempre in ascolto sullo stato...tanto sono letture (?)
+                    count = 0;
+                    for (LightPlayer p : game.getActive_players()) {
+                        if (!p.getShipReady()) {
+                            System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
+                            ShipTUI.drawShip(p.getShip());
+                            System.out.print("\n\n\n");
+                        }
                     }
                 }
             } catch (InterruptedException e) {

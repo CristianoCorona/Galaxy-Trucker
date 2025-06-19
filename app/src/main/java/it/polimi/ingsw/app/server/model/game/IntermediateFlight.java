@@ -219,6 +219,11 @@ public class IntermediateFlight extends Game {
        }
    }
 
+    @Override
+    public boolean isFirstFlight() {
+        return false;
+    }
+
    @Override
    public void assignBestShipBonus() throws IllegalStateException {
        if(curr_state != State.ENDGAME)

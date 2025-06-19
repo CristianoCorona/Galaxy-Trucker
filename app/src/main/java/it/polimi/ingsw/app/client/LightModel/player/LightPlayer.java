@@ -16,7 +16,9 @@ public class LightPlayer {
     private int credits;
     private int destroyedComponents;
     private LightShip ship;
-    private boolean shipReadyOrSafe;
+    private boolean shipReady = false;
+    private boolean shipSafe = true;
+    private boolean validShip = true;
 
 
     private LightComponent currentPick;
@@ -33,7 +35,6 @@ public class LightPlayer {
         this.destroyedComponents = 0;
         this.rocket = new LightRocket(this, color);
         this.ship = new LightShip(constraints);
-        this.shipReadyOrSafe = false;
     }
 
     public LightRocket getRocket() {
@@ -96,11 +97,19 @@ public class LightPlayer {
         ship = null;
     }
 
-    public void setShipReady(boolean shipReadyOrSafe) {
-        this.shipReadyOrSafe = shipReadyOrSafe;
+    public void setShipReady(boolean shipReady) {
+        this.shipReady = shipReady;
     }
 
-    public boolean isShipReadyOrSafe() { return shipReadyOrSafe;}
+    public boolean getShipReady() { return shipReady;}
+
+    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe;}
+
+    public boolean getShipSafe() { return this.shipSafe;}
+
+    public void setValidShip(boolean validShip) { this.validShip = validShip;}
+
+    public boolean getValidShip() { return this.validShip; }
 
     public void payPenalty(){
         removeCredits(destroyedComponents);

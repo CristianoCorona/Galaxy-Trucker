@@ -15,6 +15,7 @@ import java.rmi.NotBoundException;
 import java.rmi.RemoteException;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -254,7 +255,18 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
-    // here client methods (from VirtualClient interface)
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.destroyComponent(color, x, y);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
         viewQueue.add(() -> view.displayException(new Exception(error)));
@@ -294,7 +306,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updateState(State newState) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
-            //TODO lancia interrupt al task della view
             view = view.advance();
             synchronized (this) {
                 taskCompleted = true;
@@ -377,6 +388,13 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.reportPlayerPlacedRocket(color, position);
             if(color.equals(myColor))
                 viewQueue.add(()->view.waitState()); //stessa logica TODO visualizzazione status degli altri giocatori nella view
+        });
+    }
+
+    @Override
+    public void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportValidShips(valid);
         });
     }
 }

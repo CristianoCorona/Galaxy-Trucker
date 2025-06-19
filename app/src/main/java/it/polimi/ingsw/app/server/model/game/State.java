@@ -55,7 +55,7 @@ public enum State{
             game.secret_components.clear();
             game.seen_components.clear();
             for(Player player : game.active_players){
-                player.emptySideBoard();
+                player.emptySideBoard(); //TODO e le penalità?
                 player.checkShip();
             }
             if(game.curr_state.canAdvance(game))
@@ -79,11 +79,18 @@ public enum State{
                 player.setShipReady(false); // Represents the decision of the player to finish placing or not
                                             // isValidShip represent the fact that all the cabin are full
             }
+            //TODO da dire agli altri
+            if(game.curr_state.canAdvance(game)) //
+                game.curr_state.advanceAndStart(game); //
         }
     }, 
     PREPARING_FLIGHT{
         @Override
         public boolean canAdvance(Game game){
+            if (game.isFirstFlight()){//
+                 //TODO automatically every ship fill with humans
+                return true; //automatically fill
+            }
            for (Player player : game.active_players){ 
                if(!player.getShipReady())
                    return false;
@@ -95,6 +102,7 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
+            game.orderActivePlayers();
             game.shufflePlayDeck();
             game.updatePreviousState();
             game.setState(State.FLIGHT);

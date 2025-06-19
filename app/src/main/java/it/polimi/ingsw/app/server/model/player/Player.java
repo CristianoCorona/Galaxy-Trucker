@@ -48,7 +48,6 @@ public class Player {
         this.rocket = new Rocket(this, color);
     }
 
-
     public boolean getFullHand(){
         return handFull;
     }

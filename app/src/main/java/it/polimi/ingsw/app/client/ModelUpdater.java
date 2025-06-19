@@ -24,6 +24,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.rmi.RemoteException;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
@@ -126,6 +127,11 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void updateComponent(PlayerColor color, int component_id, int x, int y, Orientation orientation) throws RuntimeException{
+        if(component_id ==-1){ //distruzione
+            game.getPlayerFromColor(color).getShip().setComponent(x,y,null);
+            return;
+        }
+        //altrimenti, piazzamento
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
         game.getPlayerFromColor(color).getShip().setComponent(x,y,component);
@@ -172,6 +178,13 @@ public class ModelUpdater implements VirtualClient {
         LightPlayer finished = game.getPlayerFromColor(color);
         finished.setShipReady(true);
         game.getFlightboard().setRocket(finished.getRocket(),position);
+    }
+
+    @Override
+    public void reportValidShips(Map<PlayerColor, Boolean> valid) throws RuntimeException {
+        for(PlayerColor color : valid.keySet()){
+            game.getPlayerFromColor(color).setValidShip(valid.get(color));
+        }
     }
 
     @Override
