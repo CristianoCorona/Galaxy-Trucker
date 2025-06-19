@@ -294,6 +294,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updateState(State newState) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
+            //TODO lancia interrupt al task della view
             view = view.advance();
             synchronized (this) {
                 taskCompleted = true;
@@ -312,7 +313,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 }
             }
             taskCompleted = false;
-            viewQueue.add(()->view.start_view());
+            viewQueue.add(()->view.start_view()); //TODO non riusciamo a interrompere in maniera asincrona il thread (credo) se è bloccato sulla nextLine; tuttavia possiamo pensare di far fare l'ultimo comando ma bloccare il suo invio al server tramite un flag che viene attivato se lo stato non è più "valido"
         }
     }
 

@@ -19,14 +19,14 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class FirstFlightTest {
-    private Game tested_game;
+    /*private Game tested_game;
 
     @BeforeEach
     public void setUp(){
         tested_game = new FirstFlight();
     }
 
-    /*@Nested
+    @Nested
     class SetSecretPileTest {
         @Test
         void testShouldInitializeSingleComponent(){

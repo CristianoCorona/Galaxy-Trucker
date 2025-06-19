@@ -48,12 +48,12 @@ public class Pirates extends Card {
         context.solveChoice(player, choice, row_battery, col_battery, row_target, col_target, num);
         if(choiceForHit){
             if(!choice){
-                player.setShipReady(false);
+                player.setShipSafe(false);
                 player.setChoiceNeeded(false);
                 return;
             }
             else{
-                player.setShipReady(true);
+                player.setShipSafe(true);
                 player.setChoiceNeeded(false);
             }
             List<Player> playersInvolved = context.getPlayersInvolved();
@@ -186,7 +186,7 @@ public class Pirates extends Card {
             int dices_result = context.getPlayersInvolved().getFirst().rollDices();
             for (Player player : context.getPlayersInvolved()) { //todo: might be synchronized
                 Optional<Component> target = currentHit.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
-                if(target.isEmpty()) player.setShipReady(true); //if the hit missed, the player is safe
+                if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
                 else{
                     targets.put(player.getNickname(),target.get());
                     if(currentHit.requiresChoice(player,target.get())) {

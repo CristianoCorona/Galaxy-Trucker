@@ -40,8 +40,11 @@ public enum State{
         @Override
         public boolean canAdvance(Game game) {
             for (Player player: game.active_players){
-                if(!player.isShipReady()) 
+                if(!player.getShipReady())
                     return false;
+            }
+            for (Player player: game.active_players){
+                player.setShipReady(false);
             }
             return true;
         }
@@ -82,9 +85,12 @@ public enum State{
         @Override
         public boolean canAdvance(Game game){
            for (Player player : game.active_players){ 
-               if(!player.isShipReady() || !player.isValidShip()) //todo: it should always be and remain Valid in this phase (?)
+               if(!player.getShipReady())
                    return false;
-           } 
+           }
+           for (Player player: game.active_players){
+               player.setShipReady(false);
+           }
            return true;
         }
         @Override

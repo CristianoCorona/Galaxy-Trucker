@@ -232,7 +232,7 @@ public abstract class Game{
         Player target = starting_player.get(color);
         
         int remaining_flip = hourglass.getRemainingFlips();
-        if(remaining_flip == 1 && !target.isShipReady())
+        if(remaining_flip == 1 && !target.getShipReady())
             throw new CannotFlipHourglassExc();
         hourglass.flipHourglass();
 
@@ -244,7 +244,7 @@ public abstract class Game{
 
         if(target.getFullHand())
             throw new HandFullExc();
-        if(target.isShipReady())
+        if(target.getShipReady())
             throw new AlreadyFinishedExc();
 
 
@@ -282,27 +282,12 @@ public abstract class Game{
 
         target.addCrewmate(row, col, type);
 
+        if (target.isShipEquipped()){
+            target.setShipReady(true);
+            if(curr_state.canAdvance(this))
+                curr_state.advanceAndStart(this);
+        }
     }
-
-    public void finishPreparing(PlayerColor color) throws InvalidStateExc, AlreadyFinishedExc, CannotAdvanceExc{
-        if (curr_state != State.PREPARING_FLIGHT)
-            throw new InvalidStateExc();
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
-
-        // check if already ready
-        if(target.isShipReady())
-            throw new AlreadyFinishedExc();
-        // check if ship is valid (has placed all the token required)
-        if(!target.isValidShip()) //todo->Player method has to check the condition above and set isValidShip!
-            throw new CannotAdvanceExc();
-
-        target.setShipReady(true);
-
-        if(curr_state.canAdvance(this))
-            curr_state.advanceAndStart(this);
-    }
-
 
     /**FLIGHT**/
     public void drawCard(PlayerColor color) throws InvalidStateExc{

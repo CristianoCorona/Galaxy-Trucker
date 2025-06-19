@@ -291,9 +291,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             controller.getGame().placeRocket(color, position);
             System.out.println("Player "+ color + " placed his rocket in "+ position+" position");
             //TODO se si avanza di stato (ultimo player piazza il razzo) bisogna notificarlo a tutti e andare in verification
+
             for(VirtualClient client : clients.values()){
                 try {
-                    client.reportPlayerPlacedRocket(color, position);
+                    if(controller.getGame().getCurr_state().equals(State.VALIDATION)){
+                        client.updateState(State.VALIDATION);
+                    }
+                    else
+                        client.reportPlayerPlacedRocket(color, position);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }

@@ -100,6 +100,8 @@ public class LightPlayer {
         this.shipReadyOrSafe = shipReadyOrSafe;
     }
 
+    public boolean isShipReadyOrSafe() { return shipReadyOrSafe;}
+
     public void payPenalty(){
         removeCredits(destroyedComponents);
         destroyedComponents = 0;

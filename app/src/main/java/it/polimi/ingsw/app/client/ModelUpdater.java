@@ -170,6 +170,7 @@ public class ModelUpdater implements VirtualClient {
     @Override
     public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RuntimeException{
         LightPlayer finished = game.getPlayerFromColor(color);
+        finished.setShipReady(true);
         game.getFlightboard().setRocket(finished.getRocket(),position);
     }
 

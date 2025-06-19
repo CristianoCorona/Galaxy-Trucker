@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -18,16 +19,17 @@ import java.util.Optional;
 import java.util.Scanner;
 
 public class Assembling extends TUIState {
-    private  boolean done = false;
+    private boolean done = false;
     private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
 
-    public Assembling(ModelUpdater model, PlayerColor playerColor, Client client){
-        super(client,model);
-        this.playerColor=playerColor;
+    public Assembling(ModelUpdater model, PlayerColor playerColor, Client client) {
+        super(client, model);
+        this.playerColor = playerColor;
         this.game = model.getGame();
     }
+
     @Override
     public void render() {
         clearScreen();
@@ -44,7 +46,7 @@ public class Assembling extends TUIState {
             case "C" -> {
                 try {
                     client.pickSecretComponent(playerColor);
-                }catch (Exception e){
+                } catch (Exception e) {
                     displayException(e);
                 }
             }
@@ -57,7 +59,8 @@ public class Assembling extends TUIState {
                         } catch (Exception e) {
                             displayException(e);
                         }
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
             }
             case "D" -> {
@@ -66,10 +69,11 @@ public class Assembling extends TUIState {
                         int idx = Integer.parseInt(parts[1]);
                         try {
                             client.pickSeenComponent(playerColor, idx);
-                        }catch(Exception e) {
+                        } catch (Exception e) {
                             displayException(e);
                         }
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
             }
             case "R" -> client.rotatePickedRight();
@@ -84,7 +88,8 @@ public class Assembling extends TUIState {
                         } catch (IOException e) {
                             displayException(e);
                         }
-                    } catch (NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                 }
             }
             case "E" -> {
@@ -95,7 +100,7 @@ public class Assembling extends TUIState {
                 }
             }
             case "S" -> {
-                try{
+                try {
                     client.componentToSideboard(playerColor);
                 } catch (IOException e) {
                     displayException(e);
@@ -115,21 +120,22 @@ public class Assembling extends TUIState {
                         System.out.println("Press Enter to return...");
                         scanner.nextLine();
                         display();
-                    } catch (IllegalArgumentException ignored) {}
+                    } catch (IllegalArgumentException ignored) {
+                    }
                 }
             }
             case "F" -> {
                 if (parts.length == 2) {
-                    try{
+                    try {
                         int idx = Integer.parseInt(parts[1]);
-                        client.placeRocket(playerColor,idx);
+                        client.placeRocket(playerColor, idx);
                     } catch (IOException e) {
                         displayException(e);
                     }
                 }
-            } //TODO logica cambio stato
+            }
             default -> {
-                System.out.println(TerminalHelper.ANSI_RED + "Invalid command"+TerminalHelper.ANSI_RESET);
+                System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
                 System.out.println("> ");
                 handleInput(scanner.nextLine());
             }
@@ -138,7 +144,7 @@ public class Assembling extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return null;
+        return new Validation(model,playerColor,client);
     }
 
     @Override
@@ -150,11 +156,11 @@ public class Assembling extends TUIState {
         //sideBoard
         System.out.println("\nYour sideboard:");
         ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
-        if(side.isEmpty()){
+        if (side.isEmpty()) {
             System.out.println("Empty sideboard");
-        }else{
-            for(int i= 0; i<side.size();i++){
-                System.out.println("  "+i+": ");
+        } else {
+            for (int i = 0; i < side.size(); i++) {
+                System.out.println("  " + i + ": ");
                 side.get(i).ifPresent(ComponentTUI::drawComponent);
                 System.out.println();
             }
@@ -220,8 +226,26 @@ public class Assembling extends TUIState {
     }
 
     @Override
-    public void waitState(){
-        System.out.println("Wait state"); //TODO: schermata di attesa piazzato il razzo.
-        //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
+    public void waitState() {
+        while (!Thread.currentThread().isInterrupted()) {
+            try {
+                System.out.println("Wait state"); //TODO: schermata di attesa piazzato il razzo.
+                //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
+                //Inserendo un'interazione con l'utente (che sceglie ad esempio quale nave guardare) diventa molto più difficile l'interruzione. Potremmo forse
+                //evitare, stampando semplicemente ad intervalli regolari le navi dei giocatori.
+                Thread.sleep(10000);
+                for (LightPlayer p:game.getActive_players()){
+                    if (p.isShipReadyOrSafe()){
+                        System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
+                        ShipTUI.drawShip(p.getShip());
+                        System.out.print("\n\n\n");
+                    }
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 }
+

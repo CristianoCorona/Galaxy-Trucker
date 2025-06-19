@@ -53,7 +53,7 @@ public enum PenaltyType {
         @Override
         public void apply(Game game, List<Player> penalized, HashMap<String, Component> targets) {
             for (Player player : penalized) {
-                if (!player.isShipReady()) {
+                if (!player.getShipSafe()) {
                     Component target = targets.get(player.getNickname());
                     player.getShip().destroyComponent(target.getRow(), target.getCol());
                 }

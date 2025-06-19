@@ -163,7 +163,7 @@ public class IntermediateFlight extends Game {
 
        if(target.getFullHand())
            throw new HandFullExc();
-       if(target.isShipReady())
+       if(target.getShipReady())
            throw new AlreadyFinishedExc();
 
        ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
