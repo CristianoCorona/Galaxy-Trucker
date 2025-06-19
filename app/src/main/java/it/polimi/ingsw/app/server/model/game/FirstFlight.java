@@ -27,8 +27,9 @@ import java.util.Deque;
 
 public class FirstFlight extends Game {
     private final int hourglass_flips = 1;
-    private final int tracksize = 24;
-    private final int[] starting_positions = {0, 1, 3, 6};
+    private final int tracksize = 18;
+    private final int[] starting_positions = {0, 1, 2, 4};
+
     public FirstFlight(){
         super();
         this.type = "FirstFlight";
@@ -113,7 +114,7 @@ public class FirstFlight extends Game {
                MeteorSwarm.class,
                OpenSpace.class,
                Pirates.class,
-               Planet.class,
+               Planets.class,
                Sabotage.class,
                Slavers.class,
                Smugglers.class,
