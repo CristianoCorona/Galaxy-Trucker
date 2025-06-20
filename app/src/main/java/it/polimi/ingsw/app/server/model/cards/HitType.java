@@ -28,7 +28,7 @@ public enum HitType {
                 }
             }
             if(!shielded||(!player.hasBatteries())) {
-                player.setShipReady(false);
+                player.setShipSafe(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
