@@ -170,16 +170,13 @@ public class Ship {
         return result;
     }
 
-    public int countExposedConnectors(){
-        int count=0;
-        for(String s :  components_map.keySet()){
-            //for each component in the list, I compute exposed connectors and sum them
-            count+=components_map.get(s).stream()
-                    .map(c->c.countExposedConnectors(this))
-                    .reduce(count,Integer::sum);
-        }
-        return count;
+    public int countExposedConnectors() {
+        return components_map.values().stream()
+                .flatMap(List::stream)
+                .mapToInt(c -> c.countExposedConnectors(this))
+                .sum();
     }
+
 
     public void equipeWithHumans(){
         for (Component c: components_map.get("Cabin")){
