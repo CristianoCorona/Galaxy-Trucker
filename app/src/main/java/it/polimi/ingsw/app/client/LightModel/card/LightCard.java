@@ -33,13 +33,14 @@ import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 public abstract class LightCard {
     final protected String name;
     final protected LightGame game;
-    final protected LightContextType context;
+    final protected LightContext context;
     final protected int level;
     final protected int lostDays;
     final protected int rewardCredits;
     final protected int lostThings;
+    final protected String image;
 
-    public LightCard(String name, LightGame game, LightContextType context, int level, int lostDays, int rewardCredits, int lostThings) {
+    public LightCard(String name, LightGame game, LightContext context, int level, int lostDays, int rewardCredits, int lostThings, String image) {
         this.name = name;
         this.game = game;
         this.context = context;
@@ -47,6 +48,7 @@ public abstract class LightCard {
         this.lostDays = lostDays;
         this.rewardCredits = rewardCredits;
         this.lostThings = lostThings;
+        this.image = image;
     }
     public String toString() {
         return "Card{" +
@@ -56,6 +58,15 @@ public abstract class LightCard {
                 ", rewardCredits=" + rewardCredits +
                 '}';
     }
+    //TODO per debugging, poi astratti
+    public void setUp(){return;}
+    public void show(){return;}
+    public void criterion(){return;}
+    public void attack(){return;}
+    public void choice(){return;}
+    public void penalty(){return;}
+    public void reward(){return;}
+    public void end(){return;}
     /*
     public abstract void setUp();
     public abstract void show();
@@ -75,6 +86,6 @@ public abstract class LightCard {
     public void handleLandingPlanetChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
     }
     public void handleYesOrNoChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }
-    */
+    }*/
+
 }

@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.rmi.client.RmiClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -266,6 +267,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void drawCard(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try{
+                server.drawCard(color);
+            } catch (IOException e) {
+                viewQueue.add(()->view.displayException(e));
+            }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
@@ -395,6 +407,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException{
         updaterQueue.add(()->{
             modelUpdater.reportValidShips(valid);
+        });
+    }
+
+    @Override
+    public void updateContext(DTOContext context) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateContext(context);
+            viewQueue.add(()->view.display()); //TODO rifletti su questo passaggio; il server potrebbe aver notificato un cambio di stato (flight->resolving card). Cosa far notificare prima? Come gestire la visualizzazione? 
         });
     }
 }

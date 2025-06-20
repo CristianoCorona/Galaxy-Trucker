@@ -1,10 +1,12 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -352,7 +354,27 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                 }
             }
         } catch (RuntimeException e) {
-            throw new RuntimeException(e);
+            throw e;
         }
     }
+
+    @Override
+    public void drawCard(PlayerColor color) throws RemoteException,InvalidStateExc {
+        try{
+            controller.getGame().drawCard(color);
+            for(VirtualClient client : clients.values()){
+                try{
+                    Context context = controller.getGame().getContext();
+                    client.updateContext(new DTOContext(context));
+                }
+                catch(IOException e){
+                    throw new RuntimeException(e);
+                }
+            }
+        } catch (RuntimeException e) {
+            throw e;
+        }
+    }
+
+
 }

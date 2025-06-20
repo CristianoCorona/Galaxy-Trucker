@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -30,4 +31,7 @@ public interface VirtualClient {
 
     //Validation
     void reportValidShips(Map<PlayerColor,Boolean> valid) throws IOException;
+
+    //Flight
+    void updateContext(DTOContext context) throws IOException;
 }

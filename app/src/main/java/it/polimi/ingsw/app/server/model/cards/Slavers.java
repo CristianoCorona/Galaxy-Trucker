@@ -23,16 +23,16 @@ public class Slavers extends Card{
 
     @JsonCreator
     public Slavers(
-            //@JsonProperty("name") String name,
             @JacksonInject Game game,
             @JacksonInject Context context,
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings, 
-            @JsonProperty("strength") int strength
+            @JsonProperty("strength") int strength,
+            @JsonProperty("image") String image
             ){
-        super("Slavers", game, context, level, lostDays, rewardCredits, lostThings);
+        super("Slavers", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.strength = strength;
     }
 

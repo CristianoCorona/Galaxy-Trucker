@@ -30,17 +30,17 @@ public class CombatZone extends Card{
 
     @JsonCreator
     public CombatZone(
-            //@JsonProperty("name") String name,
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings, 
             @JsonProperty("criterion") List<CriterionType> criterion, 
-            @JsonProperty("penalties") List<Penalty> penalties
+            @JsonProperty("penalties") List<Penalty> penalties,
+            @JsonProperty("image") String image
             ){
-        super("CombatZone", game, context, level, lostDays, rewardCredits, lostThings);
+        super("CombatZone", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.criterion = criterion;
         this.penalties = penalties;
     }

@@ -29,4 +29,7 @@ public interface VirtualServer {
 
     //Validation
     void destroyComponent(PlayerColor color, int x, int y) throws IOException;
+
+    //Flight
+    void drawCard(PlayerColor color) throws IOException;
 }

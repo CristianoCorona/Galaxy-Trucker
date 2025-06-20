@@ -18,15 +18,15 @@ public class Sabotage extends Card{
 
     @JsonCreator
     public Sabotage(
-           //@JsonProperty("name") String name,
-           @JacksonInject Game game, 
+           @JacksonInject Game game,
            @JacksonInject Context context, 
            @JsonProperty("level") int level, 
            @JsonProperty("lostDays") int lostDays, 
            @JsonProperty("rewardCredits") int rewardCredits, 
-           @JsonProperty("lostThings") int lostThings
+           @JsonProperty("lostThings") int lostThings,
+           @JsonProperty("image") String image
             ){
-        super("Sabotage", game, context, level, lostDays, rewardCredits, lostThings);
+        super("Sabotage", game, context, level, lostDays, rewardCredits, lostThings, image);
     }
 
     @Override

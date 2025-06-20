@@ -21,16 +21,16 @@ public class MeteorSwarm extends Card {
 
     @JsonCreator
     public MeteorSwarm(
-            //@JsonProperty("name") String name,
             @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings,  
-            @JsonProperty("incomingMeteors") List<Hit> incomingMeteors
+            @JsonProperty("incomingMeteors") List<Hit> incomingMeteors,
+            @JsonProperty("image") String image
             ){
-        super("MeteorSwarm", game, context, level, lostDays, rewardCredits, lostThings);
+        super("MeteorSwarm", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.incomingMeteors = incomingMeteors;
         currentMeteor = null;
         count =0;

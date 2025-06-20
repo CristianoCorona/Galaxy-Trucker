@@ -102,4 +102,6 @@ public class LightContext {
         return currentCard;
     }
 
+    public void setCurrentCard(LightCard currentCard) {this.currentCard=currentCard; }
+
 }

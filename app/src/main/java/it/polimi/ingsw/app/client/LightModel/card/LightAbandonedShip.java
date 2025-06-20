@@ -14,14 +14,14 @@ public class LightAbandonedShip extends LightCard{
     private Player currPlayer=null;
 
     public LightAbandonedShip(
-            //@JsonProperty("name") String name,
             @JacksonInject LightGame game,
-            @JacksonInject LightContextType context,
+            @JacksonInject LightContext context,
             @JsonProperty("level") int level,
             @JsonProperty("lostDays") int lostDays,
             @JsonProperty("rewardCredits") int rewardCredits,
-            @JsonProperty("lostThings") int lostThings
+            @JsonProperty("lostThings") int lostThings,
+            @JsonProperty("image") String image
     ){
-        super("AbandonedShip",game , context, level, lostDays, rewardCredits, lostThings);
+        super("AbandonedShip",game , context, level, lostDays, rewardCredits, lostThings, image);
     }
 }

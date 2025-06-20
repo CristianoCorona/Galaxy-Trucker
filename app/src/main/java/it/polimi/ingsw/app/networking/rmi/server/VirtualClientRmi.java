@@ -1,11 +1,14 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.File;
+import java.io.IOException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.HashMap;
@@ -20,8 +23,6 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportRejoinedLobby(String nickname) throws RemoteException;
     @Override
     void reportError(String error_message) throws RemoteException;
-
-
     @Override
     void updateState(State newState) throws RemoteException;
     //Assembling
@@ -43,4 +44,6 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException;
     @Override
     void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException;
+    @Override
+    void updateContext(DTOContext context) throws RemoteException;
 }

@@ -28,9 +28,10 @@ public class AbandonedShip extends Card{
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
-            @JsonProperty("lostThings") int lostThings
+            @JsonProperty("lostThings") int lostThings,
+            @JsonProperty("image") String image
             ){
-        super("AbandonedShip", game, context, level, lostDays, rewardCredits, lostThings);
+        super("AbandonedShip", game, context, level, lostDays, rewardCredits, lostThings,image);
             }
 
     @Override

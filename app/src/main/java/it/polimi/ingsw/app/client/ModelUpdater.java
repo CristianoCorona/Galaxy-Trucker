@@ -4,12 +4,18 @@ import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import it.polimi.ingsw.app.client.LightModel.card.*;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
 import it.polimi.ingsw.app.client.LightModel.game.LightFirstFlight;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.game.LightIntermediateFlight;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.model.cards.Context;
+import it.polimi.ingsw.app.server.model.cards.Hit;
+import it.polimi.ingsw.app.server.model.cards.Planet;
 import it.polimi.ingsw.app.server.model.components.Cabin;
 import it.polimi.ingsw.app.server.model.components.LifeSupportSystem;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -19,15 +25,13 @@ import it.polimi.ingsw.app.server.model.components.connectors.SmoothSide;
 import it.polimi.ingsw.app.server.model.components.connectors.TwoPipe;
 import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
 import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.rmi.RemoteException;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ModelUpdater implements VirtualClient {
@@ -36,7 +40,7 @@ public class ModelUpdater implements VirtualClient {
     private String gameType;
     private String host;
     private JsonNode componentsRoot;
-    private JsonNode cardsNode;
+    private JsonNode cardsRoot;
 
     public ModelUpdater() {
         try {
@@ -44,7 +48,7 @@ public class ModelUpdater implements VirtualClient {
             InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
             ObjectMapper mapper = new ObjectMapper();
             componentsRoot = mapper.readTree(componentsFile);
-            cardsNode = mapper.readTree(cardsFile);
+            cardsRoot = mapper.readTree(cardsFile);
             if (componentsFile == null) {
                 throw new RuntimeException("File components.json non trovato nel classpath");
 
@@ -68,7 +72,16 @@ public class ModelUpdater implements VirtualClient {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+    }
 
+    private LightCard buildCard(String image) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            JsonNode cardNode = cardsRoot.get(image);
+            return mapper.treeToValue(cardNode, LightCard.class);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public LightGame getGame(){
@@ -185,6 +198,40 @@ public class ModelUpdater implements VirtualClient {
         for(PlayerColor color : valid.keySet()){
             game.getPlayerFromColor(color).setValidShip(valid.get(color));
         }
+    }
+
+    @Override
+    public void updateContext(DTOContext context) throws RuntimeException {
+        LightContext lightCont = game.getContext();
+        // 1) ContextType
+        lightCont.setCurrentContextType(LightContextType.values()[context.getCurrentContextType()]);
+        //2) PlayersInvolved
+        List<LightPlayer> invPlayers = new ArrayList<>();
+        for(PlayerColor col: context.getPlayersInvolved()){
+            LightPlayer p = game.getPlayerFromColor(col);
+            invPlayers.add(p);
+        }
+        lightCont.setPlayersInvolved(invPlayers);
+        //3) AvailablePlanets
+        List<LightPlanet> lightPlans = new ArrayList<>();
+        LightPlanet lightPlan;
+        for (Planet planet : context.getAvailablePlanets()){
+            lightPlan = new LightPlanet(planet); //TODO da fare con le cards
+        }
+        //4) Choice
+        lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
+        //5) Hit
+        LightHit lightHit = new LightHit(context.getIncomingHit()); //TODO
+        //6) CriterionType
+        lightCont.setCurrentCriterion(LightCriterionType.values()[context.getCurrentCriterion()]);
+        //7) Penalty
+        lightCont.setCurrentPenalty(new LightPenalty(context.getCurrentPenalty())); //TODO serve la classe LightPenalty o basta il type?
+        //8) Reward
+        List<LightGoodsType> lightRews = context.getCurrentReward().stream().map(idx->LightGoodsType.values()[idx]).toList();
+        lightCont.setCurrentReward(lightRews);
+        //9) Card
+        lightCont.setCurrentCard(buildCard(context.getCurrentCard()));
+
     }
 
     @Override

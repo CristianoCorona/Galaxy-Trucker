@@ -48,5 +48,7 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     @Override
     void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
     @Override
-    void destroyComponent(PlayerColor color, int x, int y) throws RemoteException;
+    void destroyComponent(PlayerColor color, int x, int y) throws RemoteException,EmptyExc, InvalidSpaceExc, AlreadyFinishedExc;
+    @Override
+    void drawCard(PlayerColor color) throws RemoteException;
 }

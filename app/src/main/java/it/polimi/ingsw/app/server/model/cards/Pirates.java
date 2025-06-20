@@ -28,17 +28,17 @@ public class Pirates extends Card {
 
     @JsonCreator
     public Pirates(
-           //@JsonProperty("name") String name,
-           @JacksonInject Game game, 
+           @JacksonInject Game game,
            @JacksonInject Context context, 
            @JsonProperty("level") int level, 
            @JsonProperty("lostDays") int lostDays, 
            @JsonProperty("rewardCredits") int rewardCredits, 
            @JsonProperty("lostThings") int lostThings, 
            @JsonProperty("hitPenalties") List<Hit> hitPenalties, 
-           @JsonProperty("strength") int strength
+           @JsonProperty("strength") int strength,
+           @JsonProperty("image") String image
             ){
-        super("Pirates", game, context, level, lostDays, rewardCredits, lostThings);
+        super("Pirates", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.hitPenalties = hitPenalties;
         this.strength = strength;
     }
