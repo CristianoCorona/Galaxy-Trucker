@@ -161,6 +161,9 @@ public abstract class Game{
 
     /**ASSEMBLING**/
     public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         if (secret_components.isEmpty())
             throw new EmptyExc();
         checkInputPlayer(color);
@@ -172,30 +175,38 @@ public abstract class Game{
     }
 
     public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, AlreadyFinishedExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         if (seen_components.isEmpty())
             throw new EmptyExc();
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
-        Component picked = seen_components.get(index);
+        Component picked = seen_components.remove(index);
         target.setCurrentPick(picked);
-        seen_components.set(index,null);
 
     }
 
     public void weldComponent(PlayerColor color, int row, int col, Orientation orientation) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
+            if(curr_state != State.ASSEMBLING){
+                throw new InvalidStateExc();
+            }
+            checkInputPlayer(color);
+            Player target = starting_player.get(color);
         while(!target.getCurrentPick().getOrientation().equals(orientation)){ //TODO might be improved using a setter for orientation
             target.getCurrentPick().leftRotate();
         }
         target.weldComponent(row, col);
 
     }
-    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc;
+    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discardComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -210,6 +221,9 @@ public abstract class Game{
     }
 
     public void rightRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -220,6 +234,9 @@ public abstract class Game{
         target.getCurrentPick().rightRotate();
     }
     public void leftRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -235,6 +252,9 @@ public abstract class Game{
     public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
     public void flipHourGlass(PlayerColor color){
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
         
@@ -246,6 +266,9 @@ public abstract class Game{
     }
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -267,6 +290,9 @@ public abstract class Game{
         
     /**VALIDATION**/
     public void checkLegal(PlayerColor color){
+        if(curr_state != State.VALIDATION){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -288,13 +314,13 @@ public abstract class Game{
         Player target = starting_player.get(color);
 
         target.addCrewmate(row, col, type);
-
-        if (target.isShipEquipped()){
+        if(target.isShipEquipped()){
             target.setShipReady(true);
             if(curr_state.canAdvance(this))
                 curr_state.advanceAndStart(this);
         }
     }
+
 
     /**FLIGHT**/
     public void drawCard(PlayerColor color) throws InvalidStateExc{
@@ -320,6 +346,7 @@ public abstract class Game{
         curr_card.effect();
     }
 
+    //TODO: TESTING
     public void effect(PlayerColor color) throws IllegalArgumentException, InvalidStateExc{
         checkInputPlayer(color);
         Player target =  starting_player.get(color);
@@ -361,12 +388,12 @@ public abstract class Game{
     public void orderByCredits(){
         if(curr_state != State.ENDGAME)
             throw new InvalidStateExc();
-        active_players.sort(Comparator.comparingInt(Player::getCredits));
+        active_players.sort(Comparator.comparingInt(Player::getCredits).reversed());
     }
 
     //getter
 
-    public abstract boolean isFirstFlight(); //TODO da dire agli altri
+    public abstract boolean isFirstFlight();
 
     public State getCurr_state(){return curr_state;}
 
@@ -394,6 +421,13 @@ public abstract class Game{
     public HashMap<PlayerColor, Player> getStarting_player() {
         return starting_player;
     }
+
+    public ArrayList<Component> getSeen_components(){
+        return new ArrayList<>(seen_components);
+    }
+
+
+
 }
 
 
