@@ -20,8 +20,7 @@ import java.util.Optional;
 import java.util.Scanner;
 
 public class Assembling extends TUIState {
-    private boolean done = false;
-    private final Scanner scanner = new Scanner(System.in);
+    //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
 
@@ -110,7 +109,7 @@ public class Assembling extends TUIState {
             case "T" -> { //TODO da implementare
                 HourGlassTUI.draw(game.getHourGlass());
                 System.out.println("Press Enter to continue...");
-                scanner.nextLine();
+                break;
             }
             case "H" -> game.flipHourGlass(playerColor); //TODO Da implementare
             case "V" -> {
@@ -119,8 +118,7 @@ public class Assembling extends TUIState {
                         PlayerColor col = PlayerColor.valueOf(parts[1].toUpperCase());
                         ShipTUI.drawShip(game.getPlayerFromColor(col).getShip());
                         System.out.println("Press Enter to return...");
-                        scanner.nextLine();
-                        display();
+                        break;
                     } catch (IllegalArgumentException ignored) {
                     }
                 }
@@ -138,7 +136,7 @@ public class Assembling extends TUIState {
             default -> {
                 System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
                 System.out.println("> ");
-                handleInput(scanner.nextLine());
+                break;
             }
         }
     }
@@ -222,7 +220,6 @@ public class Assembling extends TUIState {
         System.out.println("  v color    -> view ship of color"); //ok
         System.out.println("  F i        -> finish assembly and place rocket in position i");
         System.out.print("\n> ");
-        handleInput(scanner.nextLine());
     }
 
     @Override
@@ -231,10 +228,6 @@ public class Assembling extends TUIState {
                 "Error: " + e.getMessage() +
                 TerminalHelper.ANSI_RESET);
         System.out.println("Press Enter to retry...");
-        scanner.nextLine();
-        clearScreen();
-        done = false;
-        display();
     }
 
     @Override

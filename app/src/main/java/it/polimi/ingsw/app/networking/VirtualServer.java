@@ -13,7 +13,6 @@ public interface VirtualServer {
     void createGame(String gameType, String nickname, PlayerColor color) throws IOException;
     void joinGame(String nickname, PlayerColor color) throws IOException;
     void rejoinGame(String nickname) throws IOException; //to handle disconnections
-
     void startGame() throws IOException;
     //Assembling
     void pickSecretComponent(PlayerColor color) throws IOException;
@@ -26,13 +25,10 @@ public interface VirtualServer {
     void stopScrying(PlayerColor color) throws IOException;
     // TODO: fliphourglass
     void placeRocket(PlayerColor color, int position) throws IOException;
-
     //Validation
     void destroyComponent(PlayerColor color, int x, int y) throws IOException;
-
     //Flight
     void drawCard(PlayerColor color) throws IOException;
-
     //ResolvingCard
     void effect(PlayerColor color) throws IOException;
 }

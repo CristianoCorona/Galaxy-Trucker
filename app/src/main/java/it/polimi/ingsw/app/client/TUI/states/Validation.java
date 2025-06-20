@@ -11,10 +11,10 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
-import java.util.Scanner;
+
 
 public class Validation extends TUIState {
-    private final Scanner scanner = new Scanner(System.in);
+    private boolean done = false;
     private final PlayerColor playerColor;
     private final LightGame game;
 
@@ -45,40 +45,34 @@ public class Validation extends TUIState {
             }
         } catch(NumberFormatException e){
             System.out.println(TerminalHelper.ANSI_RED + "Please type two integer numbers" + TerminalHelper.ANSI_RESET);
-            handleInput(scanner.nextLine());
         }
     }
 
     @Override
     public void display() {
-        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
-        System.out.print(TerminalHelper.ANSI_MAGENTA + "Your ship is " + TerminalHelper.ANSI_RESET);
-            if(game.getPlayerFromColor(playerColor).getValidShip()){ //Nave valida
-                System.out.println(TerminalHelper.ANSI_GREEN + "valid" );
+        if(done){
+            System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait for your fellas to make their ship compliant with the law" + TerminalHelper.ANSI_RESET);
+            System.out.println("  v color    -> view ship of color");
+        }
+        else {
+            ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
+            System.out.print(TerminalHelper.ANSI_MAGENTA + "Your ship is " + TerminalHelper.ANSI_RESET);
+            if (game.getPlayerFromColor(playerColor).getValidShip()) { //Nave valida
+                System.out.println(TerminalHelper.ANSI_GREEN + "valid");
                 System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait for your fellas to make their ship compliant with the law");
                 waitState();
-            }
-            else{
+            } else {
                 System.out.println(TerminalHelper.ANSI_RED + " not valid" + TerminalHelper.ANSI_RESET);
                 System.out.println(TerminalHelper.ANSI_MAGENTA + "Destroy components in order to make the ship valid! (Type \"r c\" and press enter:)"); //TODO magari stampiamo in breve le regole
                 System.out.print("\n> ");
-                handleInput(scanner.nextLine());
             }
-    }
-
-    @Override
-    public void displayException(Exception e) {
-        System.out.println(TerminalHelper.ANSI_RED +
-                "Error: " + e.getMessage() +
-                TerminalHelper.ANSI_RESET);
-        System.out.println("Press Enter to retry...");
-        scanner.nextLine();
-        clearScreen();
-        display();
+        }
     }
 
     @Override
     public void waitState() {
+        done = true;
+        //display();
         System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
         int count = 0;
         while (game.getState().equals(State.VALIDATION)) {

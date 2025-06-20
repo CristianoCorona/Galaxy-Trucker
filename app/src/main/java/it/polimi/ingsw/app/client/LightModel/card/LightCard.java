@@ -68,7 +68,7 @@ public abstract class LightCard {
         System.out.println("setUp");
     }
     public void show(){
-        System.out.println("show");
+        System.out.println("show: " + this);
     }
     public void criterion(){
         System.out.println("criterion");

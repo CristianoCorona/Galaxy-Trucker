@@ -22,4 +22,5 @@ public abstract class View {
     public abstract void displayException(Exception e);
     public abstract void waitState();
     public abstract View advance();
+    public abstract void handleInput(String input);
 }

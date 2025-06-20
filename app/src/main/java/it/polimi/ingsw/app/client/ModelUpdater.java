@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client;
 
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.app.client.LightModel.card.*;
@@ -25,6 +26,7 @@ import it.polimi.ingsw.app.server.model.components.connectors.OnePipe;
 import it.polimi.ingsw.app.server.model.components.connectors.SmoothSide;
 import it.polimi.ingsw.app.server.model.components.connectors.TwoPipe;
 import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
+import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -77,9 +79,15 @@ public class ModelUpdater implements VirtualClient {
 
     private LightCard buildCard(String image) {
         ObjectMapper mapper = new ObjectMapper();
+        mapper.setInjectableValues(new InjectableValues.Std()
+                .addValue(LightGame.class, game)
+                .addValue(LightContext.class, game.getContext()) // Assicurati che sia disponibile
+        );
         try {
-            JsonNode cardNode = cardsRoot.get(image);
-            return mapper.treeToValue(cardNode, LightCard.class);
+            for(JsonNode cardNode : cardsRoot)
+                if (image.equals(cardNode.get("image").asText()))
+                    return mapper.treeToValue(cardNode, LightCard.class);
+            throw new RemoteException("Card not present");
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -136,6 +144,7 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void updateState(State newState) throws RuntimeException {
+        game.setPrevState(game.getState());
         game.setState(newState);
     }
 

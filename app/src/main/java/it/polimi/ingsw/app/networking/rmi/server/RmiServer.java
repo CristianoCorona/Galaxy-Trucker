@@ -374,7 +374,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } catch (RuntimeException e) {
+        } catch (RuntimeException e) { //TODO pensa alla transizione a ENDGAME
             throw e;
         }
     }
@@ -388,7 +388,7 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
                     Context context = controller.getGame().getContext();
                     DTOContext dto = new DTOContext(context);
                     client.updateContext(dto);
-                    client.updateState(State.RESOLVING_CARD);
+                    client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
                 }
                 catch(IOException e){
                     throw new RuntimeException(e);

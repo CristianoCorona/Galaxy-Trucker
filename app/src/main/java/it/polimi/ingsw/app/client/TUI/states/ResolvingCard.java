@@ -15,7 +15,7 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class ResolvingCard extends TUIState {
-    private final Scanner scanner = new Scanner(System.in);
+    //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightPlayer myPlayer;
     private final LightGame game;
@@ -34,13 +34,7 @@ public class ResolvingCard extends TUIState {
         game.getContext().getCurrentCard().display();
 
         if (game.getContext().getPlayersInvolved().contains(myPlayer)){
-            System.out.println("Premi invio");
-            scanner.nextLine();
-            try {
-                client.effect(playerColor);
-            } catch (IOException e) {
-                displayException(e);
-            }
+            System.out.println("Scrivi n: ");
             //sono attivo -> handle input relativo alla fase (polimorfismo handleInput su carta?)
         }
         else {
@@ -50,18 +44,12 @@ public class ResolvingCard extends TUIState {
 
     @Override
     public void display() {
-
-    }
-
-    @Override
-    public void displayException(Exception e) {
-        System.out.println(TerminalHelper.ANSI_RED +
-                "Error: " + e.getMessage() +
-                TerminalHelper.ANSI_RESET);
-        System.out.println("Press Enter to retry...");
-        scanner.nextLine();
-        clearScreen();
-        display();
+        //if choice needed
+            //if i'm involved
+                //currChoice.displayChoice()
+        //else
+            //waitState
+        render();
     }
 
     @Override
@@ -90,13 +78,12 @@ public class ResolvingCard extends TUIState {
     }
 
     @Override
-    public View advance() {
-        return null;
-    }
-
-    @Override
     public void handleInput(String input) {
-
+        try {
+            client.effect(playerColor);
+        } catch (IOException e) {
+            displayException(e);
+        }
     }
 
     @Override

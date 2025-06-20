@@ -60,7 +60,7 @@ public class Login extends TUIState {
         System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color ((1) red, (2) green, (3) blue, (4) yellow):  ");
         do {
             System.out.print("> ");
-            int colorIndex = scanner.nextInt();
+            int colorIndex = parseInt(scanner.nextLine(),1,4);
             if (colorIndex > 0 && colorIndex <= 4) {
                 color = PlayerColor.values()[colorIndex-1];
             } else

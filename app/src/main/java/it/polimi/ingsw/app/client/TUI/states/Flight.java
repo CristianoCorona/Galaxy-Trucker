@@ -3,7 +3,6 @@ package it.polimi.ingsw.app.client.TUI.states;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
-import it.polimi.ingsw.app.client.TUI.components.CardTUI;
 import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
@@ -13,10 +12,9 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
-import java.util.Scanner;
 
 public class Flight extends TUIState {
-    private final Scanner scanner = new Scanner(System.in);
+    //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
 
@@ -30,27 +28,7 @@ public class Flight extends TUIState {
     public void render() {
         clearScreen();
         printBanner("FLIGHT");
-
-        //show flightboard
-        System.out.println("\n--- FLIGHTBOARD  ---");
-        FlightBoardTUI.draw(game.getFlightboard());
-
-        //show your ship
-        System.out.println("\n--- YOUR SHIP ---");
-        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
-
-
-        //show leader
-        PlayerColor leader = game.getLeaderColor();
-        System.out.println("Leader: " + leader);
-
-        //draw if you are the leader
-        if (playerColor == leader) {
-            System.out.println("you are the leader, draw a card (type D)");
-            handleInput(scanner.nextLine());
-        } else {
-            System.out.println("waiting for leader (" + leader + ") to draw a card");
-        }
+        display();
     }
 
 
@@ -107,7 +85,25 @@ public class Flight extends TUIState {
 
     @Override
     public void display() {
+        //show flightboard
+        System.out.println("\n--- FLIGHTBOARD  ---");
+        FlightBoardTUI.draw(game.getFlightboard());
 
+        //show your ship
+        System.out.println("\n--- YOUR SHIP ---");
+        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
+
+
+        //show leader
+        PlayerColor leader = game.getLeaderColor();
+        System.out.println("Leader: " + leader);
+
+        //draw if you are the leader
+        if (playerColor == leader) {
+            System.out.println("you are the leader, draw a card (type D)");
+        } else {
+            System.out.println("waiting for leader (" + leader + ") to draw a card");
+        }
     }
 
     @Override

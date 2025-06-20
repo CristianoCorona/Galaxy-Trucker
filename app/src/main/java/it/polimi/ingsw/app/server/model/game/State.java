@@ -17,7 +17,7 @@ public enum State{
 
             try {
                 InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
-                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
+                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
 

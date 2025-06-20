@@ -1,11 +1,12 @@
 package it.polimi.ingsw.app.client.TUI.core;
 
-import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 
 public abstract class TUIState extends View {
+    //static protected Scanner scanner = new Scanner(System.in);
 
     public TUIState(Client client) {
         super(client);
@@ -30,6 +31,15 @@ public abstract class TUIState extends View {
         return getNextState();
     }
 
+    @Override
+    public void displayException(Exception e) {
+        System.out.println(TerminalHelper.ANSI_RED +
+                "Error: " + e.getMessage() +
+                TerminalHelper.ANSI_RESET);
+        System.out.println("Press Enter to retry...");
+    }
+
+    @Override
     public abstract void handleInput(String input);
 
     public abstract TUIState getNextState();

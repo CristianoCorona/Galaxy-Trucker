@@ -14,7 +14,7 @@ public class EndGame extends TUIState {
     private final PlayerColor color;
     private int credits;
 
-    private final Scanner scanner = new Scanner(System.in);
+    //private final Scanner scanner = new Scanner(System.in);
 
     public EndGame(ModelUpdater model, PlayerColor color,Client client){
         super(client,model);
@@ -40,7 +40,7 @@ public class EndGame extends TUIState {
         }
         System.out.println("Thanks for playing! :D");
         System.out.println("Press Enter to esc");
-        scanner.nextLine();
+        //TODO da rivedere
     }
 
     @Override
@@ -49,7 +49,8 @@ public class EndGame extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return null;
+        System.out.println("Partita finita!");
+        throw new RuntimeException("FINITAAA");
     }
     @Override
     public void display() {

@@ -6,10 +6,8 @@ import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.util.Scanner;
-
 public class PreparingFlight extends TUIState {
-    private final Scanner scanner = new Scanner(System.in);
+    //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
 

@@ -54,6 +54,18 @@ public abstract class LightGame {
         }
     }
 
+    public State getPrev_state(){
+        synchronized (stateLock) {
+            return prev_state;
+        }
+    }
+
+    public void setPrevState(State state){
+        synchronized (stateLock) {
+            this.prev_state = state;
+        }
+    }
+
     public void updatePreviousState() {
         if (curr_state != prev_state)
             prev_state = curr_state;

@@ -18,6 +18,7 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Scanner;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -25,15 +26,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected String nickname;
     protected PlayerColor myColor;
     protected ModelUpdater modelUpdater = new ModelUpdater();
-    protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    static protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
     protected Thread updaterThread;
     protected Thread viewThread;
-    protected  BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();
+    static protected BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();
     protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
     protected final BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
     protected Thread serverThread;
     protected VirtualServer server;
     private boolean taskCompleted = false;
+    Thread inputThread;
 
     public Client() {
         updaterThread = new Thread(()->{
@@ -70,6 +72,22 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
         });
         viewThread.start();
+
+        inputThread = new  Thread(()-> {
+            Scanner scanner = new Scanner(System.in);
+            while(!Thread.interrupted()){
+                String command = scanner.nextLine();
+                if(command.isBlank()){ //
+                    Client.viewQueue.add(()->{
+                        Client.view.display();
+                    });
+                }
+                else
+                    Client.viewQueue.add(()->{
+                        Client.view.handleInput(command);
+                    });
+            }
+        });
     }
 
     @Override
@@ -330,6 +348,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
             view = view.advance();
+            if(newState.equals(State.ASSEMBLING))
+                inputThread.start();
             synchronized (this) {
                 taskCompleted = true;
                 this.notifyAll();
@@ -425,7 +445,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updateContext(DTOContext context) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateContext(context);
-            //viewQueue.add(()->view.display()); //TODO rifletti su questo passaggio; il server potrebbe aver notificato un cambio di stato (flight->resolving card). Cosa far notificare prima? Come gestire la visualizzazione?
         });
     }
 }

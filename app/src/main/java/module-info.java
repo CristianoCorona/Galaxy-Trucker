@@ -20,6 +20,8 @@ module it.polimi.ingsw.app {
             to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.app.client.LightModel.player
             to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.app.client.LightModel.card
+            to com.fasterxml.jackson.databind;
 
 
     exports it.polimi.ingsw.app;
