@@ -5,13 +5,18 @@ import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.Serial;
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
-public class DTOContext {
+public class DTOContext implements Serializable {
+    @Serial
+    private static final long serialVersionUID = 1L;
     final int contextType;
     final String currentCard; //immagine della carta, la identifica
     final List<PlayerColor> involved;
-    final List<Planet> availablePlanets;
+    final List<DTOPlanet> availablePlanets;
     final int currChoice;
     final Hit incomingHit;
     final int currentCriterionType;
@@ -22,19 +27,40 @@ public class DTOContext {
         contextType = context.getCurrentContextType().ordinal();
         currentCard = context.getCurrentCard().getImage();
         involved = context.getPlayersInvolved().stream().map(p -> p.getRocket().getColor()).toList();
-        availablePlanets = context.getAvailablePlanets();
-        currChoice = context.getChoice().ordinal();
+
+        availablePlanets = new ArrayList<>();
+        for (Planet planet : context.getAvailablePlanets()){
+            availablePlanets.add(new DTOPlanet(planet));
+        }
+
+        if(context.getChoice()!=null)
+            currChoice = context.getChoice().ordinal();
+        else
+            currChoice = -1;
+
         incomingHit = context.getIncomingHit();
-        currentCriterionType = context.getCurrentCriterion().ordinal();
-        currentPenaltyType = context.getCurrentPenalty().getPenaltyType().ordinal();
-        currentReward = context.getCurrentReward().stream().map(Enum::ordinal).toList();
+
+        if(context.getCurrentCriterion()!=null)
+            currentCriterionType = context.getCurrentCriterion().ordinal();
+        else
+            currentCriterionType = -1;
+
+        if(context.getCurrentPenalty()!=null)
+            currentPenaltyType = context.getCurrentPenalty().getPenaltyType().ordinal();
+        else
+            currentPenaltyType = -1;
+
+        if(context.getCurrentReward()!=null)
+            currentReward = context.getCurrentReward().stream().map(Enum::ordinal).toList();
+        else
+            currentReward = null;
     }
 
     public List<PlayerColor> getPlayersInvolved() {
         return involved;
     }
 
-    public List<Planet> getAvailablePlanets() {
+    public List<DTOPlanet> getAvailablePlanets() {
         return availablePlanets;
     }
 

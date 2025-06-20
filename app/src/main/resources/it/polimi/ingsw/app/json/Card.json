@@ -300,6 +300,15 @@
     "image": "GT-cards-I-IT_0117.jpg"
   },
   {
+    "name": "AbandonedShip",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 4,
+    "lostThings": 3,
+    "image": "GT-cards-I-IT_0118.jpg"
+  },
+  {
     "name": "AbandonedStation",
     "firstFlight": true,
     "level": 1,
@@ -661,6 +670,6 @@
     "rewardCredits": 0,
     "lostThings": 8,
     "goods": ["YELLOW","YELLOW","GREEN"],
-    "image": "GT-cards-II-IT_0119.jpg"
+    "image": "GT-cards-II-IT_0120.jpg"
   }
 ]

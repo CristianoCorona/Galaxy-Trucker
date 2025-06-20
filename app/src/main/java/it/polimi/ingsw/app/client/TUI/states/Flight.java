@@ -43,10 +43,6 @@ public class Flight extends TUIState {
         //show leader
         PlayerColor leader = game.getLeaderColor();
         System.out.println("Leader: " + leader);
-        if (game.getFlightboard().getPlayDeck().isEmpty()) {
-            System.out.println("ENDGAME");
-            return;
-        }
 
         //draw if you are the leader
         if (playerColor == leader) {
@@ -54,12 +50,7 @@ public class Flight extends TUIState {
             handleInput(scanner.nextLine());
         } else {
             System.out.println("waiting for leader (" + leader + ") to draw a card");
-            return;
         }
-        /*
-        //show others ship if wanted to
-        System.out.println("\nType 'V <color>' to see another player's ship.");
-        System.out.println("Available player:" + game.getActive_players());*/
     }
 
 
@@ -91,7 +82,7 @@ public class Flight extends TUIState {
                     CardTUI.drawCard(drawn);
                 }*/
                 break;
-            case "v":
+            /*case "v":
                 if(parts.length < 2){
                     System.out.println("Invalid command! Type V <color>. example: V red");
                 }else{
@@ -107,7 +98,7 @@ public class Flight extends TUIState {
                         System.out.println("Invalid color! Type V <color>. example: V red");
                     }
                 }
-                break;
+                break;*/
             default:
                 System.out.println("Invalid command!");
 
@@ -126,7 +117,11 @@ public class Flight extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return null;
+        if(game.getState().equals(State.RESOLVING_CARD))
+            return new ResolvingCard(model,playerColor,client);
+        else if(game.getState().equals(State.ENDGAME))
+            return new EndGame(model,playerColor,client);
+        else throw new RuntimeException("Invalid state!"); //should never happen
     }
 
     @Override

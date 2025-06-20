@@ -12,6 +12,7 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.game.LightIntermediateFlight;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.networking.DTOContext;
+import it.polimi.ingsw.app.networking.DTOPlanet;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.cards.Hit;
@@ -215,17 +216,26 @@ public class ModelUpdater implements VirtualClient {
         //3) AvailablePlanets
         List<LightPlanet> lightPlans = new ArrayList<>();
         LightPlanet lightPlan;
-        for (Planet planet : context.getAvailablePlanets()){
+        for (DTOPlanet planet : context.getAvailablePlanets()){
             lightPlan = new LightPlanet(planet); //TODO da fare con le cards
         }
         //4) Choice
-        lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
+        if(context.getChoice()<0)
+            lightCont.setCurrChoice(LightChoice.NO_CHOICE);
+        else
+            lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
         //5) Hit
         LightHit lightHit = new LightHit(context.getIncomingHit()); //TODO
         //6) CriterionType
-        lightCont.setCurrentCriterion(LightCriterionType.values()[context.getCurrentCriterion()]);
+        if (context.getCurrentCriterion()<0)
+            lightCont.setCurrentCriterion(LightCriterionType.NO_CRITERION);
+        else
+            lightCont.setCurrentCriterion(LightCriterionType.values()[context.getCurrentCriterion()]);
         //7) Penalty
-        lightCont.setCurrentPenalty(new LightPenalty(context.getCurrentPenalty())); //TODO serve la classe LightPenalty o basta il type?
+        if (context.getCurrentPenalty()<0)
+            lightCont.setCurrentPenalty(LightPenaltyType.NO_PENALTY);
+        else
+            lightCont.setCurrentPenalty(LightPenaltyType.values()[context.getCurrentPenalty()]); //TODO serve la classe LightPenalty o basta il type?
         //8) Reward
         List<LightGoodsType> lightRews = context.getCurrentReward().stream().map(idx->LightGoodsType.values()[idx]).toList();
         lightCont.setCurrentReward(lightRews);

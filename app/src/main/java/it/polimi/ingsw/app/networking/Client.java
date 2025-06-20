@@ -399,7 +399,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.reportPlayerPlacedRocket(color, position);
             if(color.equals(myColor))
-                viewQueue.add(()->view.waitState()); //stessa logica TODO visualizzazione status degli altri giocatori nella view
+                viewQueue.add(()->view.waitState());
         });
     }
 
@@ -414,7 +414,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updateContext(DTOContext context) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateContext(context);
-            viewQueue.add(()->view.display()); //TODO rifletti su questo passaggio; il server potrebbe aver notificato un cambio di stato (flight->resolving card). Cosa far notificare prima? Come gestire la visualizzazione? 
+            //viewQueue.add(()->view.display()); //TODO rifletti su questo passaggio; il server potrebbe aver notificato un cambio di stato (flight->resolving card). Cosa far notificare prima? Come gestire la visualizzazione?
         });
     }
 }

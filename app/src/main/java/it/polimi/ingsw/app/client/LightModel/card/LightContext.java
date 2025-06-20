@@ -15,7 +15,7 @@ public class LightContext {
     private LightChoice currChoice;
     private LightHit incomingHit;
     private LightCriterionType currentCriterion;
-    private LightPenalty currentPenalty;
+    private LightPenaltyType currentPenaltyType;
     private List<LightGoodsType> currentReward;
     private LightContextType currentContextType;
     private LightCard currentCard;
@@ -27,7 +27,7 @@ public class LightContext {
         currChoice = null;
         incomingHit = null;
         currentCriterion = null;
-        currentPenalty = null;
+        currentPenaltyType = null;
         currentReward = new ArrayList<>();
         currentContextType = LightContextType.SETUP;
         currentCard = null;
@@ -74,12 +74,12 @@ public class LightContext {
         this.currentCriterion = currentCriterion;
     }
 
-    public LightPenalty getCurrentPenalty() {
-        return currentPenalty;
+    public LightPenaltyType getCurrentPenalty() {
+        return currentPenaltyType;
     }
 
-    public void setCurrentPenalty(LightPenalty currentPenalty) {
-        this.currentPenalty = currentPenalty;
+    public void setCurrentPenalty(LightPenaltyType currentPenalty) {
+        this.currentPenaltyType = currentPenalty;
     }
 
     public List<LightGoodsType> getCurrentReward() {

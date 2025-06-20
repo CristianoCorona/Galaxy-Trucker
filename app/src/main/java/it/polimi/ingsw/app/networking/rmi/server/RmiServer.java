@@ -311,7 +311,8 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
                         }
                         case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
-
+                            client.reportPlayerPlacedRocket(color,position);
+                            client.updateState(curr);
                         }
                         default -> { //still in ASSEMBLING
                             client.reportPlayerPlacedRocket(color, position);
@@ -365,7 +366,9 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
             for(VirtualClient client : clients.values()){
                 try{
                     Context context = controller.getGame().getContext();
-                    client.updateContext(new DTOContext(context));
+                    DTOContext dto = new DTOContext(context);
+                    client.updateContext(dto);
+                    client.updateState(State.RESOLVING_CARD);
                 }
                 catch(IOException e){
                     throw new RuntimeException(e);

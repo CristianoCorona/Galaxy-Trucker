@@ -16,7 +16,7 @@ public class EndGame extends TUIState {
 
     private final Scanner scanner = new Scanner(System.in);
 
-    public EndGame(ModelUpdater model, Client client, PlayerColor color){
+    public EndGame(ModelUpdater model, PlayerColor color,Client client){
         super(client,model);
         this.color = color;
         this.game = model.getGame();
