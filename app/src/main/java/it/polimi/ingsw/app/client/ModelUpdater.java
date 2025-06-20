@@ -218,7 +218,9 @@ public class ModelUpdater implements VirtualClient {
         LightPlanet lightPlan;
         for (DTOPlanet planet : context.getAvailablePlanets()){
             lightPlan = new LightPlanet(planet); //TODO da fare con le cards
+            lightPlans.add(lightPlan);
         }
+        lightCont.setAvailablePlanets(lightPlans);
         //4) Choice
         if(context.getChoice()<0)
             lightCont.setCurrChoice(LightChoice.NO_CHOICE);
@@ -226,6 +228,7 @@ public class ModelUpdater implements VirtualClient {
             lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
         //5) Hit
         LightHit lightHit = new LightHit(context.getIncomingHit()); //TODO
+        lightCont.setIncomingHit(lightHit);
         //6) CriterionType
         if (context.getCurrentCriterion()<0)
             lightCont.setCurrentCriterion(LightCriterionType.NO_CRITERION);
@@ -237,11 +240,13 @@ public class ModelUpdater implements VirtualClient {
         else
             lightCont.setCurrentPenalty(LightPenaltyType.values()[context.getCurrentPenalty()]); //TODO serve la classe LightPenalty o basta il type?
         //8) Reward
-        List<LightGoodsType> lightRews = context.getCurrentReward().stream().map(idx->LightGoodsType.values()[idx]).toList();
-        lightCont.setCurrentReward(lightRews);
+        if (context.getCurrentReward()!=null) {
+            List<LightGoodsType> lightRews = context.getCurrentReward().stream().map(idx -> LightGoodsType.values()[idx]).toList();
+            lightCont.setCurrentReward(lightRews);
+        } else
+            lightCont.setCurrentReward(null);
         //9) Card
         lightCont.setCurrentCard(buildCard(context.getCurrentCard()));
-
     }
 
     @Override

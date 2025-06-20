@@ -313,6 +313,19 @@ public abstract class Game{
         curr_card.effect();
     }
 
+    public void effect(PlayerColor color) throws IllegalArgumentException, InvalidStateExc{
+        checkInputPlayer(color);
+        Player target =  starting_player.get(color);
+
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        if(!context.getPlayersInvolved().contains(target))
+            throw new IllegalArgumentException("This player is not involved");
+
+        context.getCurrentCard().effect();
+    }
+
 
     /**ENDGAME**/
     public abstract void assignPodiumBonus() throws InvalidStateExc; 

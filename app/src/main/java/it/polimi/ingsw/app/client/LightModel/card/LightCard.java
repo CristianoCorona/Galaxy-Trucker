@@ -58,15 +58,36 @@ public abstract class LightCard {
                 ", rewardCredits=" + rewardCredits +
                 '}';
     }
+
+    public void display(){ //TODO ragionare sulla necessità del visitor o di overridare in ogni carta
+        context.getCurrentContextType().display(context);
+    }
+
     //TODO per debugging, poi astratti
-    public void setUp(){return;}
-    public void show(){return;}
-    public void criterion(){return;}
-    public void attack(){return;}
-    public void choice(){return;}
-    public void penalty(){return;}
-    public void reward(){return;}
-    public void end(){return;}
+    public void setUp(){
+        System.out.println("setUp");
+    }
+    public void show(){
+        System.out.println("show");
+    }
+    public void criterion(){
+        System.out.println("criterion");
+    }
+    public void attack(){
+
+    }
+    public void choice(){
+        System.out.println("choice");
+    }
+    public void penalty(){
+        System.out.println("penalty");
+    }
+    public void reward(){
+        System.out.println("reward");
+    }
+    public void end(){
+        System.out.println("end");
+    }
     /*
     public abstract void setUp();
     public abstract void show();

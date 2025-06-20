@@ -379,5 +379,24 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
         }
     }
 
-
+    @Override
+    public void effect(PlayerColor color) throws RemoteException, InvalidStateExc, IllegalArgumentException {
+        try{
+            controller.getGame().effect(color);
+            for(VirtualClient client : clients.values()){
+                try{
+                    Context context = controller.getGame().getContext();
+                    DTOContext dto = new DTOContext(context);
+                    client.updateContext(dto);
+                    client.updateState(State.RESOLVING_CARD);
+                }
+                catch(IOException e){
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        catch(RuntimeException e){
+            throw e;
+        }
+    }
 }

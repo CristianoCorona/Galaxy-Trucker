@@ -32,4 +32,7 @@ public interface VirtualServer {
 
     //Flight
     void drawCard(PlayerColor color) throws IOException;
+
+    //ResolvingCard
+    void effect(PlayerColor color) throws IOException;
 }

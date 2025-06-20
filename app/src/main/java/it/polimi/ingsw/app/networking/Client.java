@@ -278,6 +278,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void effect(PlayerColor color) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.effect(color);
+            } catch (IOException e) {
+                viewQueue.add(()->view.displayException(e));
+            }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
@@ -336,7 +347,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 }
             }
             taskCompleted = false;
-            viewQueue.add(()->view.start_view()); //TODO non riusciamo a interrompere in maniera asincrona il thread (credo) se è bloccato sulla nextLine; tuttavia possiamo pensare di far fare l'ultimo comando ma bloccare il suo invio al server tramite un flag che viene attivato se lo stato non è più "valido"
+            viewQueue.add(()->view.start_view());
         }
     }
 

@@ -34,6 +34,7 @@ public abstract class TUIState extends View {
 
     public abstract TUIState getNextState();
 
+
     protected void clearScreen() {
         //TODO:IntelliJ doesn't directly support terminal clearing; remove this section
             for (int i = 0; i < 50; i++) {

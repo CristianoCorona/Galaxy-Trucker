@@ -1,46 +1,59 @@
 package it.polimi.ingsw.app.client.LightModel.card;
 
 
+import it.polimi.ingsw.app.server.model.cards.Context;
 
-public enum LightContextType {
+public enum LightContextType { //TODO si potrebbe usare il ContextType normale, è solo un visitor
     SETUP{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().setUp();
         }
     },
     SHOW{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().show();
         }
     },
     CRITERION{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().criterion();
         }
     },
     ATTACK{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().attack();
         }
     },
     CHOICE{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().choice();
         }
     },
     PENALTY{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().penalty();
         }
     },
     REWARD{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().reward();
         }
     },
     END{
-        public void action(LightContext context) {
+        @Override
+        public void display(LightContext context) {
             context.getCurrentCard().end();
         }
     };
+
+
+
+    public abstract void display(LightContext context);
 }
