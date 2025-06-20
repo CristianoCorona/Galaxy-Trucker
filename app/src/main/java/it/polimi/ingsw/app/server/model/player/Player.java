@@ -48,6 +48,7 @@ public class Player {
         this.rocket = new Rocket(this, color);
     }
 
+
     public boolean getFullHand(){
         return handFull;
     }
@@ -91,13 +92,16 @@ public class Player {
         this.shipReady = shipReady;
     }
 
-    public boolean getShipReady() {return this.shipReady;}
+    public boolean getShipReady(){
+        return shipReady;
+    }
 
-    public boolean getShipSafe() {return this.shipSafe;}
+    public boolean getShipSafe(){ return this.shipSafe; }
 
-    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe;}
+    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe; }
 
-    public boolean isShipEquipped() { //da usare in PreparingFlight
+
+    public boolean isShipEquipped() {
         ArrayList<Component> cabins = ship.getComponents_map().getOrDefault("Cabin", new ArrayList<>());
         shipReady = true;
 
@@ -258,6 +262,8 @@ public class Player {
         int credits = 0;
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         ArrayList<Component> cargoHolds = componentsMap.get(cargoHoldType);
+        if(cargoHolds == null) return 0; //in case there is no CargoHold or SpecialCargoHold (or neither)
+
         for(Component c : cargoHolds) {
             credits += c.getPrimaryInfo();
             //actual cleaning of cargoHold
