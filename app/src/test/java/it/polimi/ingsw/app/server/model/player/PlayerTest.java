@@ -202,17 +202,17 @@ class PlayerTest {
     }
 
     @Test
-    void test_ShipIsReady(){
-        assertFalse(player.getShipReady()); //all cabins start empty, so ship isnt ready
+    void test_isShipEquipped(){
+        assertFalse(player.isShipEquipped()); //all cabins start empty, so ship isnt ready
 
         player.addCrewmate(3,1,0); //2 humans to LB_cabin
         player.addCrewmate(2,2,1); //purple alien to TopLeft_Cabin
         player.addCrewmate(2,3,0); //2 humans to starting cabin
 
-        assertFalse(player.getShipReady()); //still, not all the cabins are full
+        assertFalse(player.isShipEquipped()); //still, not all the cabins are full
 
         player.addCrewmate(3,5,2); //orange alien to RB_Cabin
-        assertTrue(player.getShipReady()); //now all cabins are full so  ship is ready
+        assertTrue(player.isShipEquipped()); //now all cabins are full so  ship is ready
 
     }
 
@@ -275,9 +275,14 @@ class PlayerTest {
 
     }
 
-    //TODO: da sistemare il problema di checkShip() -> checkConnections && checkIslands -> checkLegal -> getNeighbour
     @Test
     void test_checkShip(){
+        player.addCrewmate(3,1,0);
+        player.addCrewmate(2,2,1);
+        player.addCrewmate(2,3,0);
+        player.addCrewmate(3,5,2);
+
+        assertTrue(player.isShipEquipped());
         assertTrue(player.isValidShip());
     }
 
