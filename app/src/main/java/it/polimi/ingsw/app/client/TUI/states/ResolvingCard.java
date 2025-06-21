@@ -1,5 +1,8 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
+import it.polimi.ingsw.app.client.LightModel.card.LightContext;
+import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
@@ -16,6 +19,7 @@ public class ResolvingCard extends TUIState {
     private final PlayerColor playerColor;
     private final LightPlayer myPlayer;
     private final LightGame game;
+    private boolean choiceNeeded = false;
 
     public ResolvingCard(ModelUpdater model, PlayerColor playerColor, Client client) {
         super(client,model);
@@ -25,27 +29,31 @@ public class ResolvingCard extends TUIState {
     }
 
     @Override
-    public void render() {
+    public void render() { //visitor
         clearScreen();
-        printBanner("RESOLVING CARD");
-        game.getContext().getCurrentCard().display(); //to leverage Visitor
-
-        if (game.getContext().getPlayersInvolved().contains(myPlayer)){
-            System.out.println("Type \"done\": when you are ready");
-            //sono attivo -> handle input relativo alla fase (polimorfismo handleInput su carta?)
-        }
-        else {
-            //Stesso ragionamento per wait state
-        }
+        display();
     }
 
     @Override
     public void display() {
-        render();
+        LightContext context = game.getContext();
+        LightCard card = context.getCurrentCard();
+        printBanner("RESOLVING CARD");
+        if(context.getCurrentContextType().equals(LightContextType.CHOICE)){
+            if(context.getPlayersInvolved().contains(myPlayer)){
+                choiceNeeded = true;
+                card.displayChoice();
+            } else
+                waitState();
+        }
+        else { //No choice needed
+            game.getContext().getCurrentCard().display();
+        }
     }
 
     @Override
     public void waitState() {
+        //TODO ragionare se serve visitor o è comune a tutte la carte
     }
 
     @Override
@@ -53,7 +61,7 @@ public class ResolvingCard extends TUIState {
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
-        if (parts[0].equalsIgnoreCase("v")) { //View Ship
+        if (parts[0].equalsIgnoreCase("v")) { //Always possible to view the ship
             if(parts.length < 2){
                 System.out.println("Invalid command! Type V <color>. example: V red");
             }else{
@@ -67,10 +75,12 @@ public class ResolvingCard extends TUIState {
             }
             return;
         }
-        try { //TODO potremmo sfruttare visitor+polimorfismo su carta
-            client.effect(playerColor);
-        } catch (IOException e) {
-            displayException(e);
+        else if(choiceNeeded){ //If there's a pending choice and I'm involved
+                game.getContext().getCurrentCard().handleChoice(input);
+                choiceNeeded = false;
+        }
+        else {
+            System.out.println(TerminalHelper.ANSI_RED + "Invalid command! Type V <color>. example: V red" + TerminalHelper.ANSI_RESET);
         }
     }
 

@@ -100,7 +100,6 @@ public class IntermediateFlight extends Game {
 
        try {
            JsonNode aux = mapper.readTree(jsonfile);
-
            if (aux.isArray()){
                for (JsonNode node : aux){
                    JsonNode levelNode = node.get("level");

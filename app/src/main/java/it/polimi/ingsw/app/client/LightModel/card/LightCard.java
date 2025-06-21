@@ -62,7 +62,13 @@ public abstract class LightCard {
     public void display(){ //TODO ragionare sulla necessità del visitor o di overridare in ogni carta
         context.getCurrentContextType().display(context);
     }
-
+    public void displayChoice() { context.getCurrChoice().displayChoice(this);}
+    public void displayBatteryChoice(){}
+    public void displayCrewChoice(){}
+    public void displayGoodsChoice(){}
+    public void displayLandingPlanetChoice(){}
+    public void displayYesOrNoChoice(){}
+    
     //TODO per debugging, poi astratti
     public void setUp(){
         System.out.println("setUp");
@@ -88,25 +94,17 @@ public abstract class LightCard {
     public void end(){
         System.out.println("end");
     }
-    /*
-    public abstract void setUp();
-    public abstract void show();
-    public abstract void criterion();
-    public abstract void attack();
-    public abstract void choice();
-    public abstract void penalty();
-    public abstract void reward();
-    public abstract void end();
-
-    public void handleBatteryChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    
+    public void handleChoice(String input){ context.getCurrChoice().handle(this, input);}
+    public void handleBatteryChoice(String input){
     }
-    public void handleCrewChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    public void handleCrewChoice(String input){
     }
-    public void handleGoodsChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    public void handleGoodsChoice(String input){
     }
-    public void handleLandingPlanetChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
+    public void handleLandingPlanetChoice(String input){
     }
-    public void handleYesOrNoChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }*/
+    public void handleYesOrNoChoice(String input){
+    }
 
 }
