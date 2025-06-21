@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.networking.rmi.EffectUpdater;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.*;
@@ -78,14 +79,15 @@ public class OpenSpace extends Card {
 
     @Override
     public void criterion() {
-        context.evaluateCriterion();
-        if (currentPlayer.getChoiceNeeded()){
+        super.criterion();
+        HashMap <PlayerColor ,Integer> results = context.evaluateCriterion();
+        EffectUpdater.setCriterionResult(results);
+        if (currentPlayer.getChoiceNeeded()){ //TODO it has to be set in the player method (if the Criterion is improvable)
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);
         }
         else{
             context.setCurrentContextType(ContextType.REWARD);
-            effect();
         }
     }
 

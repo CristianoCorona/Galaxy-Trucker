@@ -86,6 +86,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
         viewQueue.add(r);
     }
 
+    public PlayerColor getMyColor() { return myColor;}
+
+    public void displayException(Exception e){
+        viewQueue.add(() -> view.displayException(e));
+    }
+
     @Override
     public void connect(VirtualClient client, String nickname) throws IOException,IllegalArgumentException{
         try {
@@ -96,7 +102,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
         }
     }
-
 
     //TODO: il working thread è anche lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
     @Override

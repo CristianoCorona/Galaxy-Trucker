@@ -118,10 +118,10 @@ public class Context {
         currentCard = null;
     }
 
-    public HashMap<String,Integer> evaluateCriterion(){
-        HashMap<String,Integer> results = new HashMap<>();
+    public HashMap<PlayerColor,Integer> evaluateCriterion(){
+        HashMap<PlayerColor,Integer> results = new HashMap<>();
         for(Player player : playersInvolved){
-            results.put(player.getNickname(),player.computeCriterion(currentCriterion));
+            results.put(player.getRocket().getColor(), player.computeCriterion(currentCriterion));
         }
         return results;
     }

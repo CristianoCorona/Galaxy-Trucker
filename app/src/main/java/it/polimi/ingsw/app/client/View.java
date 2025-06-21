@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public abstract class View {
     protected Client client;
@@ -23,5 +24,6 @@ public abstract class View {
     public abstract void waitState();
     public abstract View advance();
     public abstract void handleInput(String input);
+    public Client getClient() { return client;}
     public abstract void handleException(Exception e);
 }

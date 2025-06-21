@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.client.View;
 
 
 @JsonTypeInfo(
@@ -39,6 +41,9 @@ public abstract class LightCard {
     final protected int rewardCredits;
     final protected int lostThings;
     final protected String image;
+    static protected View view;
+
+    public static void setView(View setView) { view = setView;}
 
     public LightCard(String name, LightGame game, LightContext context, int level, int lostDays, int rewardCredits, int lostThings, String image) {
         this.name = name;
@@ -74,7 +79,7 @@ public abstract class LightCard {
         System.out.println("setUp");
     }
     public void show(){
-        System.out.println("show: " + this);
+        System.out.println("show");
     }
     public void criterion(){
         System.out.println("criterion");

@@ -1,20 +1,19 @@
 package it.polimi.ingsw.app.networking.rmi;
 
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.util.ArrayDeque;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Queue;
+import java.util.*;
 
 public class EffectUpdater {
     private final List<VirtualClient> clients; //TODO devono essere i client sia RMI che Socket
     private final Game game;
     private static final Queue<ContextType> happened = new ArrayDeque<>();
+    private static HashMap<PlayerColor,Integer> criterionResult = new HashMap<>();
 
 
     public EffectUpdater(List<VirtualClient> clients,Game game) {
@@ -25,6 +24,8 @@ public class EffectUpdater {
     public static void enqueueContextType(ContextType contextType){
         happened.add(contextType);
     }
+
+    public static void setCriterionResult(HashMap<PlayerColor,Integer> results){ criterionResult = results;}
 
     public void updateEffect(){
         while(!happened.isEmpty()) {
@@ -40,12 +41,14 @@ public class EffectUpdater {
     }
 
     public void updateCriterion(){
-
+        for (VirtualClient client : clients) {
+            client.reportCriterion(criterionResult); //it will update the LightModel with these results, computed during this phase in the Card; Observer-Like behavior
+        }
     }
 
     public void updateAttack(){ //TODO forse non è necessario
         //aggiorna situazione delle shipSafe
-        HashMap<PlayerColor, Boolean> safety = new HashMap<>();
+        Map<PlayerColor, Boolean> safety = new HashMap<>();
         for (PlayerColor col : game.getActive_players().stream().map(p->p.getRocket().getColor()).toList()) {
             safety.put(col, game.getPlayerFromColor(col).getShipSafe());
         }
@@ -74,7 +77,8 @@ public class EffectUpdater {
     public void updateReward(){ //TODO aggiorna dando la ricompensa
         for(VirtualClient client : clients){
             client.updateFlightboard(); //TODO
-
+            client.updateCredits(); //TODO
+            //TODO ragiona con i goods! In teoria c'è la goods choice di mezzo -> l'update arriva a seguito di quello
         }
     }
 
