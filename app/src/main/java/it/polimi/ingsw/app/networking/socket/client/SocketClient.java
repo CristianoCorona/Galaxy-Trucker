@@ -27,7 +27,7 @@ public class SocketClient extends Client implements VirtualClientSocket{
         super.server = serverHandler;
 
         if(view_type.equals("tui")){
-            super.view = new Login(this);
+            view = new Login(this);
         }
         else if(view_type.equals("gui")){
             //super.view = new GUIview();
@@ -35,7 +35,7 @@ public class SocketClient extends Client implements VirtualClientSocket{
         else {
             throw new RuntimeException("Unrecognized view type");
         }
-        super.view.start_view();
+        view.start_view();
     }
 
     private void run() throws IOException {

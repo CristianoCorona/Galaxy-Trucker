@@ -1,7 +1,6 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
-import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
@@ -43,10 +42,12 @@ public class Validation extends TUIState {
                 try{
                     PlayerColor color = PlayerColor.valueOf(parts[1].toUpperCase());
                     viewShip(game,color);
+
                 }catch(IllegalArgumentException e){
                     System.out.println("Invalid color! Type V <color>. example: V red");
                 }
             }
+            return;
         }
 
         try{

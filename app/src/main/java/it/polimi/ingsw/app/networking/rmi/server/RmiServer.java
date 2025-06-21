@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.DTOContext;
+import it.polimi.ingsw.app.networking.Server;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
@@ -23,15 +24,17 @@ import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
 import java.rmi.server.UnicastRemoteObject;
 
-public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
-    final HashMap<String, VirtualClient> clients = new HashMap<>();
-    final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
-    final Controller controller;
-    private PlayerColor hostColor;
+
+public class RmiServer extends Server implements VirtualServerRmi{
+    //final HashMap<String, VirtualClient> clients = new HashMap<>();
+    //final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
+    //final Controller controller;
+    //private PlayerColor hostColor;
 
     public RmiServer() throws RemoteException {
         super();
-        this.controller = new Controller();
+        UnicastRemoteObject.exportObject(this,0);
+        //this.controller = new Controller();
     }
 
     public static void main(String[] args) throws RemoteException {
@@ -48,14 +51,14 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
     @Override
     public void connect(VirtualClient client, String nickname) throws RemoteException,IllegalNicknameExc{
-        synchronized (this.clients) {
-            if(this.clients.containsKey(nickname)){
+        synchronized (clients) {
+            if(clients.containsKey(nickname)){
                 throw new IllegalNicknameExc();
             }
             else {
                 System.out.println("Client " + nickname + " connected");
 
-                this.clients.put(nickname, client);
+                clients.put(nickname, client);
 
             }
         }
@@ -65,10 +68,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws IllegalArgumentException, GameAlreadyStartedExc {
        try {
-           controller.createGame(gameType);
-           controller.getGame().addPlayer(nickname, color);
-           colorToNick.put(color,nickname);
-           this.hostColor=color;
+           synchronized (controller) {
+               controller.createGame(gameType);
+               controller.getGame().addPlayer(nickname, color);
+               colorToNick.put(color, nickname);
+               this.hostColor = color;
+           }
            // some method to show the creation of the new game.
            System.out.println("Game successfully created by "+nickname);
            //update success
@@ -88,8 +93,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, IOException {
         try {
-            controller.getGame().addPlayer(nickname, color);
-            colorToNick.put(color,nickname);
+            synchronized (controller) {
+                controller.getGame().addPlayer(nickname, color);
+                colorToNick.put(color, nickname);
+            }
             // some method to show the creation of the new game.
             System.out.println(nickname+" joined the game");
             //update success
@@ -115,8 +122,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void rejoinGame(String nickname) throws IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
         try{
-            controller.getGame().restoreActivePlayer(nickname);
-            //TODO if we removed from clients and colorToNick we should add back
+            synchronized (controller) {
+                controller.getGame().restoreActivePlayer(nickname);
+                //TODO if we removed from clients and colorToNick we should add back
+            }
             System.out.println("Player "+nickname+"successfully rejoined the game");
             for (VirtualClient client : clients.values()){
                 try {
@@ -132,10 +141,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
     @Override
     public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc {
+        Component picked;
         try{
-            controller.getGame().pickSecretComponent(color);
-            System.out.println(color + " player picked a component");
-            Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            synchronized (controller) {
+                controller.getGame().pickSecretComponent(color);
+                System.out.println(color + " player picked a component");
+                picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            }
             try {
                 clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
             } catch (IOException e) {
@@ -148,10 +160,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
     @Override
     public void pickSeenComponent(PlayerColor color, int idx) throws HandFullExc, AlreadyFinishedExc {
+        Component picked;
         try{
-            controller.getGame().pickSeenComponent(color,idx);
-            System.out.println(color + " player picked seen component " + idx);
-            Component picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            synchronized (controller) {
+                controller.getGame().pickSeenComponent(color, idx);
+                System.out.println(color + " player picked seen component " + idx);
+                picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+            }
             try{
                 clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
             } catch (IOException e) {
@@ -164,33 +179,38 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
 
     @Override
     public void startGame() throws RemoteException, InvalidStateExc {
-        try {
-            if (controller.getGame().getCurr_state() != State.SET_UP) {
-                throw new InvalidStateExc();
-            }
-            if (!State.SET_UP.canAdvance(controller.getGame())) {
-                throw new InvalidStateExc("Not enough players!");
-            }
-            State.SET_UP.advanceAndStart(controller.getGame());
-            System.out.println("Game started: assembling state");
-            for (VirtualClient client : clients.values()) {
-                try {
-                    client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
+        synchronized (controller) {
+            try {
+                if (controller.getGame().getCurr_state() != State.SET_UP) {
+                    throw new InvalidStateExc();
                 }
+                if (!State.SET_UP.canAdvance(controller.getGame())) {
+                    throw new InvalidStateExc("Not enough players!");
+                }
+                State.SET_UP.advanceAndStart(controller.getGame());
+                System.out.println("Game started: assembling state");
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                throw e;
             }
-        } catch (RuntimeException e) {
-            throw e;
         }
     }
 
     @Override
     public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws RemoteException,InvalidSpaceExc, HandEmptyExc, WrongItemExc{
+        Component welding;
         try{
-            Component welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
-            controller.getGame().weldComponent(color, x, y,orientation);
-            System.out.println("Player "+ color + " placed Component "+ welding.getComponentID() + " in position "+x+", "+y);
+            synchronized (controller) {
+                welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+                controller.getGame().weldComponent(color, x, y, orientation);
+                System.out.println("Player " + color + " placed Component " + welding.getComponentID() + " in position " + x + ", " + y);
+            }
             for(VirtualClient client : clients.values()){
                 try {
                     client.updateComponent(color, welding.getComponentID(), x, y, orientation);
@@ -206,14 +226,16 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void componentToSideboard(PlayerColor color) throws RemoteException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc{
         try{
-            Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
-            controller.getGame().componentToSideBoard(color);
-            System.out.println(color+"player stored a component to Sideboard");
-            Ship ship = controller.getGame().getPlayerFromColor(color).getShip();
-            try {
-                clients.get(colorToNick.get(color)).reportInsertionToSideboard(ship.getSideboard().indexOf(Optional.of(component))); //TODO not sure it works with Optional
-            } catch (IOException e) {
-                throw new RuntimeException(e);
+            synchronized (controller) {
+                Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
+                controller.getGame().componentToSideBoard(color);
+                System.out.println(color + "player stored a component to Sideboard");
+                Ship ship = controller.getGame().getPlayerFromColor(color).getShip();
+                try {
+                    clients.get(colorToNick.get(color)).reportInsertionToSideboard(ship.getSideboard().indexOf(Optional.of(component))); //TODO not sure it works with Optional
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
             }
         } catch(RuntimeException e) {
             throw e;
@@ -222,10 +244,13 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
     @Override
     public void componentFromSideboard(PlayerColor color, int index) throws RemoteException, EmptyExc, HandFullExc, AlreadyFinishedExc {
+        int component_id;
         try {
-            controller.getGame().componentFromSideBoard(color, index);
-            System.out.println(color+"player took component from Sideboard position "+(index+1));
-            int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+            synchronized (controller) {
+                controller.getGame().componentFromSideBoard(color, index);
+                System.out.println(color + "player took component from Sideboard position " + (index + 1));
+                component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+            }
             try {
                 clients.get(colorToNick.get(color)).reportPickedFromSideboard(component_id, index);
             } catch (IOException e) {
@@ -238,9 +263,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
     @Override
     public void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
+        int component_id;
         try {
-            int component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
-            controller.getGame().discardComponent(color);
+            synchronized (controller) {
+                component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
+                controller.getGame().discardComponent(color);
+            }
             System.out.println(color+" player discarted "+component_id+" from hand");
             for (VirtualClient client : clients.values()) {
                 try {
@@ -257,8 +285,10 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     @Override
     public void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
         try{
-            controller.getGame().scryPrepDeck(color, index);
-            System.out.println("Player "+ color + " took deck in position"+ (index+1));
+            synchronized (controller) {
+                controller.getGame().scryPrepDeck(color, index);
+                System.out.println("Player " + color + " took deck in position" + (index + 1));
+            }
             for(VirtualClient client : clients.values()){
                 try {
                     client.reportDeckTaken(color, index);
@@ -272,9 +302,12 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
     @Override
     public void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
+        int deck_index;
         try{
-            int deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+            synchronized (controller) {
+            deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
             controller.getGame().stopScrying(color);
+            }
             System.out.println("Player "+ color + " returned deck in position"+ (deck_index+1));
             for(VirtualClient client : clients.values()){
                 try {
@@ -289,114 +322,119 @@ public class RmiServer extends UnicastRemoteObject implements VirtualServerRmi{
     }
     @Override
     public void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
-        try{
-            controller.getGame().placeRocket(color, position);
-            System.out.println("Player "+ color + " placed his rocket in "+ position+" position");
-            //TODO se si avanza di stato (ultimo player piazza il razzo) bisogna notificarlo a tutti e andare in verification
+        synchronized (controller) {
+            try {
+                controller.getGame().placeRocket(color, position);
+                System.out.println("Player " + color + " placed his rocket in " + position + " position");
+                //TODO se si avanza di stato (ultimo player piazza il razzo) bisogna notificarlo a tutti e andare in verification
 
-            for(VirtualClient client : clients.values()){
-                try {
-                    State curr = controller.getGame().getCurr_state();
-                    switch(curr){
-                        case VALIDATION -> { //qualche nave non va
-                            HashMap<PlayerColor,Boolean> valid = new HashMap<>();
-                            for (PlayerColor col : colorToNick.keySet()){
-                                valid.put(col,controller.getGame().getPlayerFromColor(col).isValidShip());
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        State curr = controller.getGame().getCurr_state();
+                        switch (curr) {
+                            case VALIDATION -> { //qualche nave non va
+                                HashMap<PlayerColor, Boolean> valid = new HashMap<>();
+                                for (PlayerColor col : colorToNick.keySet()) {
+                                    valid.put(col, controller.getGame().getPlayerFromColor(col).isValidShip());
+                                }
+                                client.reportValidShips(valid);
+                                client.updateState(curr);
+                                break;
                             }
-                            client.reportValidShips(valid);
-                            client.updateState(curr);
-                            break;
-                        }
-                        case PREPARING_FLIGHT -> { //tutte le navi vanno && IntermediateFlight
+                            case PREPARING_FLIGHT -> { //tutte le navi vanno && IntermediateFlight
 
+                            }
+                            case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
+                                client.reportPlayerPlacedRocket(color, position);
+                                client.updateState(curr);
+                            }
+                            default -> { //still in ASSEMBLING
+                                client.reportPlayerPlacedRocket(color, position);
+                                break;
+                            }
                         }
-                        case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
-                            client.reportPlayerPlacedRocket(color,position);
-                            client.updateState(curr);
-                        }
-                        default -> { //still in ASSEMBLING
-                            client.reportPlayerPlacedRocket(color, position);
-                            break;
-                        }
+
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
                     }
-
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
                 }
+            } catch (RuntimeException e) {
+                throw e;
             }
-        } catch (RuntimeException e) {
-            throw e;
         }
     }
 
     @Override
     public void destroyComponent(PlayerColor color, int x, int y) throws RemoteException {
-        try{
-            controller.getGame().destroyComponent(color,x,y);
-            System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
-            for(VirtualClient client : clients.values()){
-                try{
-                    if(controller.getGame().getPlayerFromColor(color).isValidShip()){
-                        Map<PlayerColor,Boolean> valid  = new HashMap<>();
-                        valid.put(color,true);
-                        client.reportValidShips(valid); //Player's ship is now valid
+        synchronized (controller) {
+            try{
+                controller.getGame().destroyComponent(color,x,y);
+                System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
+                for(VirtualClient client : clients.values()){
+                    try{
+                        if(controller.getGame().getPlayerFromColor(color).isValidShip()){
+                            Map<PlayerColor,Boolean> valid  = new HashMap<>();
+                            valid.put(color,true);
+                            client.reportValidShips(valid); //Player's ship is now valid
+                        }
+                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
+                        State currState = controller.getGame().getCurr_state();
+                        if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
+                            //TODO aggiorna stato
+                            client.updateState(currState);
+                        } else if (currState.equals(State.FLIGHT)){ //FirstFlight
+                            //TODO aggiorna stato
+                            client.updateState(currState);
+                        }
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
                     }
-                    client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
-                    State currState = controller.getGame().getCurr_state();
-                    if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
-                        //TODO aggiorna stato
-                        client.updateState(currState);
-                    } else if (currState.equals(State.FLIGHT)){ //FirstFlight
-                        //TODO aggiorna stato
-                        client.updateState(currState);
-                    }
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
                 }
+            } catch (RuntimeException e) {
+                throw e;
             }
-        } catch (RuntimeException e) {
-            throw e;
         }
     }
 
     @Override
     public void drawCard(PlayerColor color) throws RemoteException,InvalidStateExc {
-        try{
-            controller.getGame().drawCard(color);
-            for(VirtualClient client : clients.values()){
-                try{
-                    Context context = controller.getGame().getContext();
-                    DTOContext dto = new DTOContext(context);
-                    client.updateContext(dto);
-                    client.updateState(State.RESOLVING_CARD);
+        synchronized (controller) {
+            try {
+                controller.getGame().drawCard(color);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        Context context = controller.getGame().getContext();
+                        DTOContext dto = new DTOContext(context);
+                        client.updateContext(dto);
+                        client.updateState(State.RESOLVING_CARD);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
-                catch(IOException e){
-                    throw new RuntimeException(e);
-                }
+            } catch (RuntimeException e) { //TODO pensa alla transizione a ENDGAME
+                throw e;
             }
-        } catch (RuntimeException e) { //TODO pensa alla transizione a ENDGAME
-            throw e;
         }
     }
 
     @Override
     public void effect(PlayerColor color) throws RemoteException, InvalidStateExc, IllegalArgumentException {
-        try{
-            controller.getGame().effect(color);
-            for(VirtualClient client : clients.values()){
-                try{
-                    Context context = controller.getGame().getContext();
-                    DTOContext dto = new DTOContext(context);
-                    client.updateContext(dto);
-                    client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
+        synchronized (controller) {
+            try {
+                controller.getGame().effect(color);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        Context context = controller.getGame().getContext();
+                        DTOContext dto = new DTOContext(context);
+                        client.updateContext(dto);
+                        client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
-                catch(IOException e){
-                    throw new RuntimeException(e);
-                }
+            } catch (RuntimeException e) {
+                throw e;
             }
-        }
-        catch(RuntimeException e){
-            throw e;
         }
     }
 }

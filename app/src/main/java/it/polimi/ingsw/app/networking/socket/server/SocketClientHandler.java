@@ -19,13 +19,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 public class SocketClientHandler implements VirtualClientSocket{
-    final Controller controller;
     final SocketServer server;
     final BufferedReader input;
     final PrintWriter output;
 
-    public SocketClientHandler(Controller controller, SocketServer server, BufferedReader input, PrintWriter output) {
-        this.controller = controller;
+    public SocketClientHandler(SocketServer server, BufferedReader input, PrintWriter output) {
         this.server = server;
         this.input = input;
         this.output = output;
