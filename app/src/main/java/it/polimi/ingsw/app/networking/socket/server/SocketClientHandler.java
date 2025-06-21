@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -268,5 +269,17 @@ public class SocketClientHandler implements VirtualClientSocket{
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
+    }
+
+    @Override
+    public void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void updateContext(DTOContext context) throws IOException {
+        // TODO Auto-generated method stub
+        
     }
 }

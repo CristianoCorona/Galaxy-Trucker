@@ -240,6 +240,12 @@ public class SocketServer implements VirtualServerSocket{
     }
 
     @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
     public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
         try {
             int componentID = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
@@ -364,6 +370,7 @@ public class SocketServer implements VirtualServerSocket{
     public void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc {
         try {
             int index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+            controller.getGame().stopScrying(color);
 
             for (SocketClientHandler client: clients) {
                 try {
@@ -407,4 +414,24 @@ public class SocketServer implements VirtualServerSocket{
             }
         }
     }
+
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y)
+            throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void drawCard(PlayerColor color) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void effect(PlayerColor color) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
 }

@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.networking.socket.server;
 import java.io.IOException;
 import java.util.Map;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -38,5 +39,9 @@ public interface VirtualClientSocket extends VirtualClient{
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     @Override
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
+    @Override
+    void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException;
+    @Override
+    void updateContext(DTOContext context) throws IOException;
     
 }

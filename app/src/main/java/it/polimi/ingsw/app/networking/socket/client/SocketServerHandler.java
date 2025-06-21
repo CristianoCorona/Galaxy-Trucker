@@ -172,6 +172,12 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
     public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException, InvalidSpaceExc, HandEmptyExc, WrongItemExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
@@ -247,5 +253,24 @@ public class SocketServerHandler implements VirtualServerSocket{
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
+    }
+
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y)
+            throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void drawCard(PlayerColor color) throws IOException {
+        // TODO Auto-generated method stub
+        
+    }
+
+    @Override
+    public void effect(PlayerColor color) throws IOException {
+        // TODO Auto-generated method stub
+        
     }
 }

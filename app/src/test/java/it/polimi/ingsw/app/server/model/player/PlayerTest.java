@@ -203,16 +203,16 @@ class PlayerTest {
 
     @Test
     void test_ShipIsReady(){
-        assertFalse(player.isShipReady()); //all cabins start empty, so ship isnt ready
+        assertFalse(player.getShipReady()); //all cabins start empty, so ship isnt ready
 
         player.addCrewmate(3,1,0); //2 humans to LB_cabin
         player.addCrewmate(2,2,1); //purple alien to TopLeft_Cabin
         player.addCrewmate(2,3,0); //2 humans to starting cabin
 
-        assertFalse(player.isShipReady()); //still, not all the cabins are full
+        assertFalse(player.getShipReady()); //still, not all the cabins are full
 
         player.addCrewmate(3,5,2); //orange alien to RB_Cabin
-        assertTrue(player.isShipReady()); //now all cabins are full so  ship is ready
+        assertTrue(player.getShipReady()); //now all cabins are full so  ship is ready
 
     }
 

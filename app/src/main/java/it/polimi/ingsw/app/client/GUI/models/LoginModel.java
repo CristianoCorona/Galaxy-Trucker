@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.client.GUI.models;
 
 import javafx.beans.property.*;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
 
 public class LoginModel {
     private final StringProperty nickname = new SimpleStringProperty();

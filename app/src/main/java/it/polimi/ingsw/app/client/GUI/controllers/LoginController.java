@@ -57,9 +57,9 @@ public class LoginController extends PhaseController{
 
         try {
             if (create) {
-                createGame(inter,nick,col);   //todo
+                //createGame(inter,nick,col);   // TODO
             } else {
-                joinGame(inter,nick,col);        //todo
+                //joinGame(inter,nick,col);        // TODO per qualche ragione i metodi sono usati ma non sono mai stati definiti da nessuna parte... (╯°□°)╯︵ ┻━┻ 
             }
             changePhase("/views/phases/Assembling.fxml");
         } catch (Exception e) {
