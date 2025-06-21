@@ -7,6 +7,7 @@ import it.polimi.ingsw.app.networking.rmi.server.RmiServer;
 //import it.polimi.ingsw.app.networking.socket.client.SocketClient; TODO decommenta
 //import it.polimi.ingsw.app.networking.socket.server.SocketServer; TODO decommenta
 import it.polimi.ingsw.app.networking.socket.client.SocketClient;
+import it.polimi.ingsw.app.networking.socket.server.SocketServer;
 
 import java.io.IOException;
 import java.rmi.NotBoundException;
@@ -18,14 +19,14 @@ import java.util.Arrays;
 public class Start {
     public static void main(String[] args) {
         String[] temp;
-        if(args[0].equals("server")){ //jar _name_ServerJar_ server RmiRegistryPort SocketServerPort view_type
+        if(args[0].equals("server")){ //jar _name_ServerJar_ server RmiRegistryPort SocketServerPort (view_type)
             try {
                 temp =  Arrays.copyOfRange(args, 1, args.length);
                 args = temp;
                 RmiServer.main(args);
                 temp =  Arrays.copyOfRange(args, 1, args.length);
                 args = temp;
-                //SocketServer.main(args);
+                SocketServer.main(args);
             } catch (RemoteException e) {
                 throw new RuntimeException(e);
             }
