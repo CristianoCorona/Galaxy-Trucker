@@ -49,6 +49,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void setUp() {
+        super.setUp(); //TODO inserire ovunque
         //setting players
         try{
             currentPlayer = game.getActive_players().get(count); //starting from the first player
@@ -69,6 +70,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void show() {
+        super.show();
         context.setCurrentContextType(ContextType.CRITERION);
         effect();
     }

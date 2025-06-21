@@ -247,7 +247,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        } 
+        }
         catch (RuntimeException e) {
             throw e;
         }
@@ -268,7 +268,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-        } 
+        }
         catch (RuntimeException e) {
             throw e;
         }

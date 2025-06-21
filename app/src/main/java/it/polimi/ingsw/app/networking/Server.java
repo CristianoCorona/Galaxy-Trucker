@@ -1,8 +1,10 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.networking.rmi.EffectUpdater;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;
+import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -16,9 +18,10 @@ import java.util.Optional;
 
 public abstract class Server implements VirtualServer{
     static protected final Controller controller = new Controller();
-    static protected final HashMap<String,VirtualClient>  clients = new HashMap<>();
+    static protected final HashMap<String,VirtualClient> clients = new HashMap<>();
     static protected PlayerColor hostColor;
     static protected final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
+    static protected EffectUpdater effectUpdater;
 
     @Override
     public void connect(VirtualClient client, String nickname) throws IOException, IllegalNicknameExc {
@@ -343,18 +346,19 @@ public abstract class Server implements VirtualServer{
                 System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
                 for(VirtualClient client : clients.values()){
                     try{
+                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
                         if(controller.getGame().getPlayerFromColor(color).isValidShip()){
                             Map<PlayerColor,Boolean> valid  = new HashMap<>();
                             valid.put(color,true);
                             client.reportValidShips(valid); //Player's ship is now valid
                         }
-                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
                         State currState = controller.getGame().getCurr_state();
                         if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
                             //TODO aggiorna stato
                             client.updateState(currState);
                         } else if (currState.equals(State.FLIGHT)){ //FirstFlight
                             //TODO aggiorna stato
+                            effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
                             client.updateState(currState);
                         }
                     } catch (IOException e) {
@@ -395,9 +399,12 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().effect(color);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        //Context update
                         Context context = controller.getGame().getContext();
                         DTOContext dto = new DTOContext(context);
                         client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
                         client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
                     } catch (IOException e) {
                         throw new RuntimeException(e);
@@ -408,5 +415,4 @@ public abstract class Server implements VirtualServer{
             }
         }
     }
-
 }
