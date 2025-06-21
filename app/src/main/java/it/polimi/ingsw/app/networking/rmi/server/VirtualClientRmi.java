@@ -2,16 +2,12 @@ package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
-import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.io.File;
-import java.io.IOException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
-import java.util.HashMap;
 import java.util.Map;
 
 public interface VirtualClientRmi extends Remote, VirtualClient{

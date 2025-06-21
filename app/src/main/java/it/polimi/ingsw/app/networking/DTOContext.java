@@ -1,8 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.server.model.cards.*;
-import it.polimi.ingsw.app.server.model.components.GoodsType;
-import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.Serial;

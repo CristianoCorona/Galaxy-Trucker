@@ -1,8 +1,7 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
-import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
-import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -98,6 +97,17 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
                     client.reportPlayerPlacedRocket(color, Integer.parseInt(params.get(1)));
                     break;
+                case "report_valid_ship":
+                    Map<PlayerColor, Boolean> valid = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Boolean>>() {}
+                            );
+                    client.reportValidShips(valid);
+                    break;
+                case "update_context":
+                    DTOContext context = mapper.convertValue(paramNode.get(0), new TypeReference<DTOContext>(){});
+                    client.updateContext(context);
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -173,8 +183,13 @@ public class SocketServerHandler implements VirtualServerSocket{
 
     @Override
     public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
-        // TODO Auto-generated method stub
-        
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "pick_seen_component");
+        map.put("params", new Object[]{color.ordinal(), idx});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 
     @Override
@@ -256,21 +271,35 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
-    public void destroyComponent(PlayerColor color, int x, int y)
-            throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc {
-        // TODO Auto-generated method stub
-        
+    public void destroyComponent(PlayerColor color, int x, int y) throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "destroy_component");
+        map.put("params", new Object[]{color.ordinal(), x, y});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 
     @Override
     public void drawCard(PlayerColor color) throws IOException {
-        // TODO Auto-generated method stub
-        
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "draw_card");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 
     @Override
     public void effect(PlayerColor color) throws IOException {
-        // TODO Auto-generated method stub
-        
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "effect");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 }

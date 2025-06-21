@@ -4,18 +4,14 @@ import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.Server;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
-import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
-import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
-import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.player.Ship;
 
-import java.io.File;
 import java.io.IOException;
 import java.util.*;
 
@@ -26,15 +22,10 @@ import java.rmi.server.UnicastRemoteObject;
 
 
 public class RmiServer extends Server implements VirtualServerRmi{
-    //final HashMap<String, VirtualClient> clients = new HashMap<>();
-    //final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
-    //final Controller controller;
-    //private PlayerColor hostColor;
 
     public RmiServer() throws RemoteException {
         super();
         UnicastRemoteObject.exportObject(this,0);
-        //this.controller = new Controller();
     }
 
     public static void main(String[] args) throws RemoteException {

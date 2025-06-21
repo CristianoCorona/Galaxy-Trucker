@@ -2,7 +2,6 @@ package it.polimi.ingsw.app.networking.rmi.client;
 
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.VirtualServer;
-import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;

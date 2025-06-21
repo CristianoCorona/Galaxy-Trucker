@@ -1,8 +1,6 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
 import it.polimi.ingsw.app.networking.DTOContext;
-import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
-import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -68,6 +66,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.pickSecretComponent(color);
                      break;
+                 case "pick_seen_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.pickSeenComponent(color, Integer.parseInt(params.get(1)));
+                     break;
                  case "weld_component":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      orientation = Orientation.values()[Integer.parseInt(params.get(3))];
@@ -97,34 +99,24 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.placeRocket(color, Integer.parseInt(params.get(1)));
                      break;
+                 case "destroy_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.destroyComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)));
+                     break;
+                 case "draw_card":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.drawCard(color);
+                     break;
+                 case "effect":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.effect(color);
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
 
         }
     }
-    /*
-    @Override
-    public void askNickName() throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "ask");
-        map.put("params", new Object[]{});
-        String json = mapper.writeValueAsString(map);
-        output.println(json);
-        output.flush();
-    }
-
-    @Override
-    public void reportSetNickNameSuccessfull(String nickname) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "report_nickname");
-        map.put("params", new Object[]{nickname});
-        String json = mapper.writeValueAsString(map);
-        output.println(json);
-        output.flush();
-    }*/
 
     @Override
     public void reportError(String error_message) throws IOException {
@@ -271,13 +263,23 @@ public class SocketClientHandler implements VirtualClientSocket{
 
     @Override
     public void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException {
-        // TODO Auto-generated method stub
-        
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_valid_ship");
+        map.put("params", new Object[]{valid});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 
     @Override
     public void updateContext(DTOContext context) throws IOException {
-        // TODO Auto-generated method stub
-        
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_context");
+        map.put("params", new Object[]{context});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
     }
 }
