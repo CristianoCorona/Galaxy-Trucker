@@ -37,6 +37,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        super.choice();
         if(player.getShip().getFromGrid(row_target,col_target).isEmpty() || !player.getShip().getFromGrid(row_target,col_target).get().getComponentCode().equals("DoubleEngine")) throw new InvalidComponentExc("Not a DoubleEngine");
 
         context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
@@ -77,7 +78,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void criterion() {
-        HashMap<String,Integer> results = context.evaluateCriterion();
+        context.evaluateCriterion();
         if (currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);
@@ -98,6 +99,7 @@ public class OpenSpace extends Card {
 
     @Override
     public void reward() {
+        super.reward();
         //moves rocket of the current player forward and skip to the next player
         game.getFlightboard().moveForward(currentPlayer.getEnginePower(),currentPlayer.getRocket());
         count++; //time to process the next player (if necessary)

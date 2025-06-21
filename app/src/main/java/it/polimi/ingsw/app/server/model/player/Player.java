@@ -161,7 +161,7 @@ public class Player {
         return (random.nextInt(6) + 1) + (random.nextInt(6) + 1);
     }
 
-    public int computeCriterion(CriterionType criterion) {
+    public int computeCriterion(CriterionType criterion) { //TODO deve settare il booleano choiceNeeded se il criterio è migliorabile
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         ArrayList<Component> components = componentsMap.getOrDefault(criterion.getComponentKey(), new ArrayList<>());
 
@@ -307,7 +307,7 @@ public class Player {
         return ship;
     }
 
-    public void improveCriterion(int row_improve, int col_improve, int row_battery, int col_battery) throws NoMoreToRemoveExc {
+    public void improveCriterion(int row_improve, int col_improve, int row_battery, int col_battery) throws NoMoreToRemoveExc { //TODO deve settare il booleano choiceNeeded se il criterio non è più migliorabile
         Optional<Component> batteryComponent = ship.getFromGrid(row_battery, col_battery);
         int numBatteries = batteryComponent.get().getPrimaryInfo();
         Optional<Component> activatedComponent = ship.getFromGrid(row_improve, col_improve);

@@ -41,11 +41,6 @@ public class ResolvingCard extends TUIState {
 
     @Override
     public void display() {
-        //if choice needed
-            //if i'm involved
-                //currChoice.displayChoice()
-        //else
-            //waitState
         render();
     }
 

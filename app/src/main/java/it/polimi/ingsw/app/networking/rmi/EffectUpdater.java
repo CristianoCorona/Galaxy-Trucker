@@ -3,8 +3,11 @@ package it.polimi.ingsw.app.networking.rmi;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.game.Game;
+import it.polimi.ingsw.app.server.model.player.Player;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Queue;
 
@@ -40,12 +43,28 @@ public class EffectUpdater {
 
     }
 
-    public void updateAttack(){
+    public void updateAttack(){ //TODO forse non è necessario
         //aggiorna situazione delle shipSafe
+        HashMap<PlayerColor, Boolean> safety = new HashMap<>();
+        for (PlayerColor col : game.getActive_players().stream().map(p->p.getRocket().getColor()).toList()) {
+            safety.put(col, game.getPlayerFromColor(col).getShipSafe());
+        }
+        for(VirtualClient client : clients){
+            client.updateSafety(safety);  //TODO
+        }
     }
-
+    //updateChoiceResult(PlayerColor color, int result, int row_, )
     public void updateChoice(){ //TODO aggiorna applicando l'effetto della scelta
-
+        switch(game.getContext().getChoice()){
+            case BATTERY_CHOICE -> {
+                for (Player p: game.getContext().getPlayersInvolved()){
+                    for(VirtualClient client : clients){
+                        if(game.getContext().getCurrentCriterion())
+                            client.updateChoiceResult()
+                    }
+                }
+            }
+        }
     }
 
     public void updatePenalty(){ //TODO aggiorna applicando la penalità
@@ -53,10 +72,15 @@ public class EffectUpdater {
     }
 
     public void updateReward(){ //TODO aggiorna dando la ricompensa
+        for(VirtualClient client : clients){
+            client.updateFlightboard(); //TODO
 
+        }
     }
 
     public void updateEnd(){ //TODO aggiorna con i giocatori che hanno perso
-
+        for(VirtualClient client : clients){
+            client.updatePlayers(game.getActive_players());
+        }
     }
 }
