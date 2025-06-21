@@ -22,15 +22,15 @@ public class AbandonedShip extends Card{
 
     @JsonCreator
     public AbandonedShip(
-            //@JsonProperty("name") String name,
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
-            @JsonProperty("lostThings") int lostThings
+            @JsonProperty("lostThings") int lostThings,
+            @JsonProperty("image") String image
             ){
-        super("AbandonedShip", game, context, level, lostDays, rewardCredits, lostThings);
+        super("AbandonedShip", game, context, level, lostDays, rewardCredits, lostThings,image);
             }
 
     @Override

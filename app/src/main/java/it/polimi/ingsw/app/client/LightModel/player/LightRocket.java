@@ -10,6 +10,8 @@ public class LightRocket {
     private LightPlayer player;
 
     public LightRocket(LightPlayer player, PlayerColor color) {
+        this.player = player;
+        this.color = color;
     }
 
 

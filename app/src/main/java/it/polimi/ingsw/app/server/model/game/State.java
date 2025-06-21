@@ -17,7 +17,7 @@ public enum State{
 
             try {
                 InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
-                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
+                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
 
@@ -40,8 +40,11 @@ public enum State{
         @Override
         public boolean canAdvance(Game game) {
             for (Player player: game.active_players){
-                if(!player.isShipReady()) 
+                if(!player.getShipReady())
                     return false;
+            }
+            for (Player player: game.active_players){
+                player.setShipReady(false);
             }
             return true;
         }
@@ -52,7 +55,7 @@ public enum State{
             game.secret_components.clear();
             game.seen_components.clear();
             for(Player player : game.active_players){
-                player.emptySideBoard();
+                player.emptySideBoard(); //TODO e le penalità?
                 player.checkShip();
             }
             if(game.curr_state.canAdvance(game))
@@ -74,21 +77,32 @@ public enum State{
             game.setState(State.PREPARING_FLIGHT);
             for(Player player : game.active_players){
                 player.setShipReady(false); // Represents the decision of the player to finish placing or not
-                                            // isValidShip represent the fact that all the cabin are full
             }
+            if(game.curr_state.canAdvance(game))
+                game.curr_state.advanceAndStart(game);
         }
     }, 
     PREPARING_FLIGHT{
         @Override
         public boolean canAdvance(Game game){
+            if (game.isFirstFlight()){//
+                for (Player player : game.active_players){
+                    player.getShip().equipeWithHumans(); //automatically fill the ship with humans
+                }
+                return true;
+            }
            for (Player player : game.active_players){ 
-               if(!player.isShipReady() || !player.isValidShip()) //todo: it should always be and remain Valid in this phase (?)
+               if(!player.getShipReady())
                    return false;
-           } 
+           }
+           for (Player player: game.active_players){
+               player.setShipReady(false);
+           }
            return true;
         }
         @Override
         public void advanceAndStart(Game game){
+            game.orderActivePlayers();
             game.shufflePlayDeck();
             game.updatePreviousState();
             game.setState(State.FLIGHT);

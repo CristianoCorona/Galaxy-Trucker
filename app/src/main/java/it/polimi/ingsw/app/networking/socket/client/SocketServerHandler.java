@@ -1,16 +1,8 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
-import it.polimi.ingsw.app.networking.socket.client.VirtualServerSocket;
-import it.polimi.ingsw.app.server.exceptions.AlreadyFinishedExc;
-import it.polimi.ingsw.app.server.exceptions.DeckAlreadyTakenExc;
-import it.polimi.ingsw.app.server.exceptions.EmptyExc;
-import it.polimi.ingsw.app.server.exceptions.GameAlreadyStartedExc;
-import it.polimi.ingsw.app.server.exceptions.HandEmptyExc;
-import it.polimi.ingsw.app.server.exceptions.HandFullExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
-import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
-import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
-import it.polimi.ingsw.app.server.exceptions.WrongItemExc;
+import it.polimi.ingsw.app.networking.DTOContext;
+import it.polimi.ingsw.app.networking.VirtualClient;
+import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -21,7 +13,9 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -54,12 +48,6 @@ public class SocketServerHandler implements VirtualServerSocket{
             PlayerColor color;
 
             switch (method) {
-                case "ask":
-                    client.askNickName();
-                    break;
-                case "report_nickname":
-                    client.reportSetNickNameSuccessfull(params.get(0));
-                    break;
                 case "error":
                     client.reportError(params.get(0));
                     break;
@@ -68,8 +56,11 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportGameCreationSuccessfull(params.get(0), params.get(1), color);
                     break;
                 case "report_joinedlobby":
-                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
-                    client.reportJoinedLobby(params.get(0), color);
+                    Map<String, PlayerColor> players = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<String, PlayerColor>>() {}
+                            );
+                    client.reportJoinedLobby(players);
                     break;
                 case "report_rejoin":
                     client.reportRejoinedLobby(params.get(0));
@@ -78,7 +69,7 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
                     break;
                 case "report_pickedComponent":
-                    client.reportPickedComponent(Integer.parseInt(params.get(0)));
+                    client.reportPickedComponent(Integer.parseInt(params.get(0)), Orientation.values()[Integer.parseInt(params.get(1))]);
                     break;
                 case "update_component":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
@@ -88,10 +79,11 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportInsertionToSideboard(Integer.parseInt(params.get(0)));
                     break;
                 case "report_fromSideboard":
-                    client.reportPickedFromSideboard(params.get(0), Integer.parseInt(params.get(1)));
+                    client.reportPickedFromSideboard(Integer.parseInt(params.get(0)), Integer.parseInt(params.get(1)));
                     break;
                 case "report_discart":
-                    client.reportDiscart(params.get(0));
+                    color = PlayerColor.values()[Integer.parseInt(params.get(1))];
+                    client.reportDiscart(Integer.parseInt(params.get(0)), color);
                     break;
                 case "report_deckTaken":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
@@ -105,6 +97,17 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
                     client.reportPlayerPlacedRocket(color, Integer.parseInt(params.get(1)));
                     break;
+                case "report_valid_ship":
+                    Map<PlayerColor, Boolean> valid = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Boolean>>() {}
+                            );
+                    client.reportValidShips(valid);
+                    break;
+                case "update_context":
+                    DTOContext context = mapper.convertValue(paramNode.get(0), new TypeReference<DTOContext>(){});
+                    client.updateContext(context);
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -112,10 +115,10 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
-    public void setNickName(String nickname) throws IOException, NoMoreSpaceExc { 
+    public void connect(VirtualClient client, String nickname) throws IOException, IllegalNicknameExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "set");
+        map.put("method", "connect");
         // NON FARE SET PER ALTRE COSE PER FAVORE PER FAVORE NON LO FARE, RICORDATI PLS :(
         map.put("params", new Object[]{nickname});
         String json = mapper.writeValueAsString(map);
@@ -173,6 +176,17 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "pick_component");
         map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "pick_seen_component");
+        map.put("params", new Object[]{color.ordinal(), idx});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
@@ -251,6 +265,39 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "place_rocket");
         map.put("params", new Object[]{color.ordinal(), position});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y) throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "destroy_component");
+        map.put("params", new Object[]{color.ordinal(), x, y});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void drawCard(PlayerColor color) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "draw_card");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void effect(PlayerColor color) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "effect");
+        map.put("params", new Object[]{color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

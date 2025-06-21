@@ -21,16 +21,16 @@ public class MeteorSwarm extends Card {
 
     @JsonCreator
     public MeteorSwarm(
-            //@JsonProperty("name") String name,
             @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings,  
-            @JsonProperty("incomingMeteors") List<Hit> incomingMeteors
+            @JsonProperty("incomingMeteors") List<Hit> incomingMeteors,
+            @JsonProperty("image") String image
             ){
-        super("MeteorSwarm", game, context, level, lostDays, rewardCredits, lostThings);
+        super("MeteorSwarm", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.incomingMeteors = incomingMeteors;
         currentMeteor = null;
         count =0;
@@ -41,12 +41,12 @@ public class MeteorSwarm extends Card {
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         context.solveChoice(player, choice, row_battery, col_battery,row_target,col_target, num);
         if(!choice){
-            player.setShipReady(false);
+            player.setShipSafe(false);
             player.setChoiceNeeded(false);
             return;
         }
         else{
-            player.setShipReady(true);
+            player.setShipSafe(true);
             player.setChoiceNeeded(false);
         }
         player.setChoiceNeeded(false);
@@ -95,7 +95,7 @@ public class MeteorSwarm extends Card {
         playersInvolved.addAll(game.getActive_players());
         for (Player player : playersInvolved) { //todo: might be synchronized
             Optional<Component> target = currentMeteor.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
-            if(target.isEmpty()) player.setShipReady(true); //if the hit missed, the player is safe
+            if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
             else{
                 targets.put(player.getNickname(),target.get());
                 if(currentMeteor.requiresChoice(player,target.get())) {

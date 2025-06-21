@@ -21,16 +21,16 @@ public class AbandonedStation extends Card {
 
     @JsonCreator
     public AbandonedStation(
-            //@JsonProperty("name") String name,
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int crewRequired,
-            @JsonProperty("goods") List <GoodsType> goods
+            @JsonProperty("goods") List <GoodsType> goods,
+            @JsonProperty("image") String image
             ){
-        super("AbandonedStation", game, context, level, lostDays, rewardCredits, crewRequired);
+        super("AbandonedStation", game, context, level, lostDays, rewardCredits, crewRequired, image);
         this.goods = goods;
     }
 

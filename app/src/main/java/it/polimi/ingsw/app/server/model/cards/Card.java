@@ -37,8 +37,9 @@ public abstract class Card {
     final protected int lostDays;
     final protected int rewardCredits;
     final protected int lostThings;
+    final protected String image; //used as key to build the same card in both Server and Client
 
-    public Card(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings) {
+    public Card(String name, Game game, Context context, int level, int lostDays, int rewardCredits, int lostThings, String image) {
         this.name = name;
         this.game = game;
         this.context = context; //context has to be created before cards
@@ -46,6 +47,7 @@ public abstract class Card {
         this.lostDays = lostDays;
         this.rewardCredits = rewardCredits;
         this.lostThings = lostThings;
+        this.image = image;
     }
 
     @Override
@@ -84,4 +86,6 @@ public abstract class Card {
     }
     public void handleYesOrNoChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
     }
+
+    public String getImage(){return image;}
 }

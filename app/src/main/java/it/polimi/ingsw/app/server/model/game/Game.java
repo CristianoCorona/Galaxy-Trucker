@@ -172,6 +172,7 @@ public abstract class Game{
 
         Component picked = seen_components.get(index);
         target.setCurrentPick(picked);
+        seen_components.set(index,null);
 
     }
 
@@ -231,7 +232,7 @@ public abstract class Game{
         Player target = starting_player.get(color);
         
         int remaining_flip = hourglass.getRemainingFlips();
-        if(remaining_flip == 1 && !target.isShipReady())
+        if(remaining_flip == 1 && !target.getShipReady())
             throw new CannotFlipHourglassExc();
         hourglass.flipHourglass();
 
@@ -243,7 +244,7 @@ public abstract class Game{
 
         if(target.getFullHand())
             throw new HandFullExc();
-        if(target.isShipReady())
+        if(target.getShipReady())
             throw new AlreadyFinishedExc();
 
 
@@ -281,27 +282,12 @@ public abstract class Game{
 
         target.addCrewmate(row, col, type);
 
+        if (target.isShipEquipped()){
+            target.setShipReady(true);
+            if(curr_state.canAdvance(this))
+                curr_state.advanceAndStart(this);
+        }
     }
-
-    public void finishPreparing(PlayerColor color) throws InvalidStateExc, AlreadyFinishedExc, CannotAdvanceExc{
-        if (curr_state != State.PREPARING_FLIGHT)
-            throw new InvalidStateExc();
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
-
-        // check if already ready
-        if(target.isShipReady())
-            throw new AlreadyFinishedExc();
-        // check if ship is valid (has placed all the token required)
-        if(!target.isValidShip()) //todo->Player method has to check the condition above and set isValidShip!
-            throw new CannotAdvanceExc();
-
-        target.setShipReady(true);
-
-        if(curr_state.canAdvance(this))
-            curr_state.advanceAndStart(this);
-    }
-
 
     /**FLIGHT**/
     public void drawCard(PlayerColor color) throws InvalidStateExc{
@@ -325,6 +311,19 @@ public abstract class Game{
         this.curr_state = State.RESOLVING_CARD;
         context.setCurrentCard(curr_card); //todo:maybe it can be removed here (done by cards) or removed in cards
         curr_card.effect();
+    }
+
+    public void effect(PlayerColor color) throws IllegalArgumentException, InvalidStateExc{
+        checkInputPlayer(color);
+        Player target =  starting_player.get(color);
+
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        if(!context.getPlayersInvolved().contains(target))
+            throw new IllegalArgumentException("This player is not involved");
+
+        context.getCurrentCard().effect();
     }
 
 
@@ -359,6 +358,8 @@ public abstract class Game{
     }
 
     //getter
+
+    public abstract boolean isFirstFlight(); //TODO da dire agli altri
 
     public State getCurr_state(){return curr_state;}
 

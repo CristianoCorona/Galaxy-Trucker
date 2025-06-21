@@ -1,20 +1,19 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
 import java.io.IOException;
+import java.util.Map;
 
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public interface VirtualClientSocket extends VirtualClient{
-    void askNickName() throws IOException;
-    void reportSetNickNameSuccessfull(String nickname) throws IOException;
-
     @Override
     void reportGameCreationSuccessfull(String gameType,  String host, PlayerColor hostColor)throws IOException;
     @Override
-    void reportJoinedLobby(String nickname, PlayerColor color)throws IOException;
+    void reportJoinedLobby(Map<String,PlayerColor> players)throws IOException;
     @Override
     void reportError(String error_message) throws IOException;
     @Override
@@ -25,20 +24,24 @@ public interface VirtualClientSocket extends VirtualClient{
     void updateState(State newState) throws IOException;
     //assembling
     @Override
-    void reportPickedComponent(int component_id) throws IOException;
+    void reportPickedComponent(int component_id, Orientation orientation) throws IOException;
     @Override
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException;
     @Override
     void reportInsertionToSideboard(int index) throws IOException;
     @Override
-    void reportPickedFromSideboard(String component_code, int index) throws IOException;
+    void reportPickedFromSideboard(int component_id, int index) throws IOException;
     @Override
-    void reportDiscart(String component_code) throws IOException;
+    void reportDiscart(int component_id, PlayerColor color) throws IOException;
     @Override
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     @Override
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     @Override
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
+    @Override
+    void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException;
+    @Override
+    void updateContext(DTOContext context) throws IOException;
     
 }

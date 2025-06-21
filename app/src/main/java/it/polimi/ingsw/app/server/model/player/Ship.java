@@ -180,6 +180,13 @@ public class Ship {
         }
         return count;
     }
+
+    public void equipeWithHumans(){
+        for (Component c: components_map.get("Cabin")){
+            c.setPrimaryInfo(Type.HUMAN.ordinal());
+        }
+    }
+
     public HashMap<String, ArrayList<Component>> getComponents_map() {
         return new HashMap<>(components_map);
     }

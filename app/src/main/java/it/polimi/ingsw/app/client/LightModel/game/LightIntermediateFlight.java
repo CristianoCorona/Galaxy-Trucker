@@ -30,7 +30,7 @@ public class LightIntermediateFlight extends LightGame {
 
     public void componentToSideBoard(PlayerColor color){
         LightPlayer target = starting_player.get(color);
-        target.toSideBoard(target.getCurrentPick());
+        /*target.toSideBoard(target.getCurrentPick());*/
     }
 
     public void componentFromSideBoard(PlayerColor color, int index){

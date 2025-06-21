@@ -35,9 +35,10 @@ public class Smugglers extends Card {
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings, 
             @JsonProperty("goods") List<GoodsType> goods, 
-            @JsonProperty("strength") int strength
+            @JsonProperty("strength") int strength,
+            @JsonProperty("image") String image
             ){
-        super("Smugglers", game, context, level, lostDays, rewardCredits, lostThings);
+        super("Smugglers", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.goods = goods;
         this.strength = strength;
     }

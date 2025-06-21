@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client.TUI.components;
 
 import it.polimi.ingsw.app.client.LightModel.LightFlightBoard;
 import it.polimi.ingsw.app.client.LightModel.player.LightRocket;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
 import java.util.Optional;

@@ -2,11 +2,8 @@ package it.polimi.ingsw.app.client.TUI.components;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
-import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
-import it.polimi.ingsw.app.client.LightModel.component.LightType;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class ComponentTUI {
 
@@ -14,10 +11,14 @@ public class ComponentTUI {
         //connectors
         LightConnector[] conn = comp.getConnector(); // [N, W, S, E]
 
-        char northSym = symbol(conn[0], true);
-        char westSym = symbol(conn[1], false);
-        char southSym = symbol(conn[2], true);
-        char eastSym = symbol(conn[3], false);
+        int offset = (4 - comp.getOrientation().ordinal()) % 4; //north offset
+        char northSym = symbol(conn[offset], true);
+        offset = (5 - comp.getOrientation().ordinal()) % 4; //west offset
+        char westSym = symbol(conn[offset], false);
+        offset = (6 - comp.getOrientation().ordinal()) % 4; //south offset
+        char southSym = symbol(conn[offset], true);
+        offset = (7 - comp.getOrientation().ordinal()) % 4; //east offset
+        char eastSym = symbol(conn[offset], false);
 
         //matrix 6*6
         char[][] matrix = new char[6][6];
@@ -34,23 +35,14 @@ public class ComponentTUI {
         matrix[3][5] = eastSym;
 
         //center area 4*4
-        String name = comp.getComponentCode();
-        name = (name + "   ").substring(0, 4);
-        for(int i=0;i<4;i++) matrix[1][1+i] = name.charAt(i);
+        String[] centerLines = comp.toString().split("\n");
+        for (int i = 0; i < Math.min(3, centerLines.length); i++) {
+            String line = (centerLines[i] + "    ").substring(0, 4); // max 4 char
+            for (int j = 0; j < 4; j++) {
+                matrix[1 + i][1 + j] = line.charAt(j);
+            }
+        }
 
-        String info = String.valueOf(comp.getPrimaryInfo());
-        info = (info + "   ").substring(0, 4);
-        for(int i=0;i<4;i++) matrix[2][1+i] = info.charAt(i);   //todo:watch after try view
-
-        List<LightType> crewMates = comp.getType();
-        String extra = crewMates.stream().map(c -> c.name().substring(0,1)).collect(Collectors.joining());
-        extra=(extra + "   ").substring(0, 4);
-        for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
-
-        List<LightGoodsType> cargoHold = comp.getGoods();
-        extra = cargoHold.stream().map(g -> g.name().substring(0,1)).collect(Collectors.joining());
-        extra=(extra + "   ").substring(0, 4);
-        for (int i = 0; i < 4; i++) matrix[3][1 + i] = extra.charAt(i);
 
         //convert in string[]
         String[] out = new String[6];

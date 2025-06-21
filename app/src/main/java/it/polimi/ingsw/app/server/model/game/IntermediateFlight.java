@@ -163,7 +163,7 @@ public class IntermediateFlight extends Game {
 
        if(target.getFullHand())
            throw new HandFullExc();
-       if(target.isShipReady())
+       if(target.getShipReady())
            throw new AlreadyFinishedExc();
 
        ArrayList<Card> scry_deck = flightboard.getScryDeck(index);
@@ -218,6 +218,11 @@ public class IntermediateFlight extends Game {
                player.addCredits((5 - position)<<1);
        }
    }
+
+    @Override
+    public boolean isFirstFlight() {
+        return false;
+    }
 
    @Override
    public void assignBestShipBonus() throws IllegalStateException {

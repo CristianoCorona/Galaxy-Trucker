@@ -1,7 +1,6 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
-import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
-import it.polimi.ingsw.app.server.controller.Controller;
+import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -11,19 +10,18 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 
 public class SocketClientHandler implements VirtualClientSocket{
-    final Controller controller;
     final SocketServer server;
     final BufferedReader input;
     final PrintWriter output;
 
-    public SocketClientHandler(Controller controller, SocketServer server, BufferedReader input, PrintWriter output) {
-        this.controller = controller;
+    public SocketClientHandler(SocketServer server, BufferedReader input, PrintWriter output) {
         this.server = server;
         this.input = input;
         this.output = output;
@@ -47,8 +45,8 @@ public class SocketClientHandler implements VirtualClientSocket{
             Orientation orientation;
 
              switch (method) {
-                 case "set":
-                     server.setNickName(this, params.get(0));
+                 case "connect":
+                     server.connect(this, params.get(0));
                      break;
                  case "create_game":
                      color = PlayerColor.values() [Integer.parseInt(params.get(2))];
@@ -67,6 +65,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                  case "pick_component":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.pickSecretComponent(color);
+                     break;
+                 case "pick_seen_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.pickSeenComponent(color, Integer.parseInt(params.get(1)));
                      break;
                  case "weld_component":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
@@ -97,33 +99,23 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.placeRocket(color, Integer.parseInt(params.get(1)));
                      break;
+                 case "destroy_component":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.destroyComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)));
+                     break;
+                 case "draw_card":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.drawCard(color);
+                     break;
+                 case "effect":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.effect(color);
+                     break;
 
                  default : System.err.println("[INVALID MESSAGE]");
             }
 
         }
-    }
-
-    @Override
-    public void askNickName() throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "ask");
-        map.put("params", new Object[]{});
-        String json = mapper.writeValueAsString(map);
-        output.println(json);
-        output.flush();
-    }
-
-    @Override
-    public void reportSetNickNameSuccessfull(String nickname) throws IOException {
-        ObjectMapper mapper = new ObjectMapper();
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "report_nickname");
-        map.put("params", new Object[]{nickname});
-        String json = mapper.writeValueAsString(map);
-        output.println(json);
-        output.flush();
     }
 
     @Override
@@ -149,11 +141,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportJoinedLobby(String nickname, PlayerColor color) throws IOException {
+    public void reportJoinedLobby(Map<String, PlayerColor> players) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_joinedlobby");
-        map.put("params", new Object[]{nickname, color.ordinal()});
+        map.put("params", new Object[]{players});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
@@ -182,11 +174,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     } 
 
     @Override
-    public void reportPickedComponent(int component_id) throws IOException {
+    public void reportPickedComponent(int component_id, Orientation orientation) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_pickedComponent");
-        map.put("params", new Object[]{component_id});
+        map.put("params", new Object[]{component_id, orientation.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
@@ -215,22 +207,22 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportPickedFromSideboard(String component_code, int index) throws IOException {
+    public void reportPickedFromSideboard(int component_id, int index) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_fromSideboard");
-        map.put("params", new Object[]{component_code, index});
+        map.put("params", new Object[]{component_id, index});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
     }
 
     @Override
-    public void reportDiscart(String component_code) throws IOException {
+    public void reportDiscart(int component_id, PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_discart");
-        map.put("params", new Object[]{component_code});
+        map.put("params", new Object[]{component_id, color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();
@@ -264,6 +256,28 @@ public class SocketClientHandler implements VirtualClientSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_placedRocket");
         map.put("params", new Object[]{color.ordinal(), position});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_valid_ship");
+        map.put("params", new Object[]{valid});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateContext(DTOContext context) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_context");
+        map.put("params", new Object[]{context});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

@@ -1,0 +1,442 @@
+package it.polimi.ingsw.app.networking;
+
+import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.View;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
+
+import java.io.IOException;
+import java.rmi.RemoteException;
+import java.util.Map;
+import java.util.Scanner;
+import java.util.concurrent.BlockingQueue;
+import java.util.concurrent.LinkedBlockingQueue;
+
+public abstract class Client implements VirtualClient, VirtualServer {
+    protected String nickname;
+    protected PlayerColor myColor;
+    protected ModelUpdater modelUpdater = new ModelUpdater();
+    static protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    protected Thread updaterThread;
+    protected Thread viewThread;
+    static protected BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();
+    protected BlockingQueue<Runnable> updaterQueue = new LinkedBlockingQueue<>();
+    protected final BlockingQueue<Runnable> serverQueue = new LinkedBlockingQueue<>();
+    protected Thread serverThread;
+    protected VirtualServer server;
+    private boolean taskCompleted = false;
+    Thread inputThread;
+
+    public Client() {
+        updaterThread = new Thread(()->{
+                while(true) {
+                    try{
+                    updaterQueue.take().run();
+                }
+                catch (InterruptedException e) {
+                    updaterThread.interrupt();
+                }
+            }
+        });
+        updaterThread.start();
+
+        serverThread = new Thread(()->{
+            while(true) {
+                try{
+                    serverQueue.take().run();
+                }
+                catch (InterruptedException e) {
+                    serverThread.interrupt();
+                }
+            }
+        });
+        serverThread.start();
+
+        viewThread = new Thread(()-> {
+            while(true) {
+                try {
+                    viewQueue.take().run();
+                } catch (InterruptedException e) {
+                    viewThread.interrupt();
+                }
+            }
+        });
+        viewThread.start();
+
+        inputThread = new  Thread(()-> {
+            Scanner scanner = new Scanner(System.in);
+            while(!Thread.interrupted()){
+                String command = scanner.nextLine();
+                if(command.isBlank()){ //
+                    Client.viewQueue.add(()->{
+                        Client.view.display();
+                    });
+                }
+                else
+                    Client.viewQueue.add(()->{
+                        Client.view.handleInput(command);
+                    });
+            }
+        });
+    }
+
+    @Override
+    public void connect(VirtualClient client, String nickname) throws IOException,IllegalArgumentException{
+        try {
+            this.server.connect(this, nickname);
+            this.nickname = nickname;
+        }
+        catch(Exception e) {
+
+        }
+    }
+
+
+    //TODO: il working thread è anche lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
+    @Override
+    public void createGame(String gameType, String nickname, PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.createGame(gameType, nickname, color);
+                myColor = color;
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void joinGame(String nickname, PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.joinGame(nickname, color);
+                myColor = color;
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));;
+            }
+        });
+    }
+
+    @Override
+    public void rejoinGame(String nickname) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.rejoinGame(nickname);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void startGame() throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.startGame();
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void pickSecretComponent(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.pickSecretComponent(myColor);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void pickSeenComponent(PlayerColor color, int idx) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.pickSeenComponent(myColor,idx);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    public void rotatePickedRight(){
+        updaterQueue.add(()->{
+            LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
+            if (curr == null){
+                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                return;
+            }
+            Orientation[] directions = Orientation.values();
+            curr.setOrientation(directions[(curr.getOrientation().ordinal() + 3) % directions.length]);
+            viewQueue.add(()->view.display());
+        });
+    }
+
+    public void rotatePickedLeft(){
+        updaterQueue.add(()->{
+            LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
+            if (curr == null){
+                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                return;
+            }
+            Orientation[] directions = Orientation.values();
+            curr.setOrientation(directions[(curr.getOrientation().ordinal() + 1) % directions.length]);
+            viewQueue.add(()->view.display());
+        });
+    }
+
+    @Override
+    public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.weldComponent(myColor, x, y, orientation);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void componentToSideboard(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.componentToSideboard(myColor);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void componentFromSideboard(PlayerColor color, int index) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.componentFromSideboard(myColor, index);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void discartComponent(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.discartComponent(myColor);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void scryDeck(PlayerColor color, int index) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.scryDeck(myColor, index);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void stopScrying(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.stopScrying(myColor);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void placeRocket(PlayerColor color, int position) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.placeRocket(myColor, position);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void destroyComponent(PlayerColor color, int x, int y) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.destroyComponent(color, x, y);
+            } catch (Exception e) {
+                viewQueue.add(() -> view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void drawCard(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try{
+                server.drawCard(color);
+            } catch (IOException e) {
+                viewQueue.add(()->view.displayException(e));
+            }
+        });
+    }
+
+    @Override
+    public void effect(PlayerColor color) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.effect(color);
+            } catch (IOException e) {
+                viewQueue.add(()->view.displayException(e));
+            }
+        });
+    }
+
+    //TODO split: here client methods (from VirtualClient interface)
+    @Override
+    public void reportError(String error) throws RemoteException {
+        viewQueue.add(() -> view.displayException(new Exception(error)));
+    }
+
+    @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
+    public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
+        updaterQueue.add(()-> {
+            modelUpdater.reportGameCreationSuccessfull(gameType,host,hostColor);
+            view.setModelUpdater(modelUpdater);
+            if(this.nickname.equals(host)){
+                myColor=hostColor;
+                modelUpdater.setMyPlayer(hostColor);
+                view.display();
+            }
+        });
+    }
+
+    @Override //il parametro diventa una mappa nick-colore; la routine di stampa può così mostrare il tipo di partita e i giocatori all'interno
+    public void reportJoinedLobby(Map<String,PlayerColor> players) throws RemoteException {
+        updaterQueue.add(()-> {
+            modelUpdater.reportJoinedLobby(players);
+            if(players.containsKey(this.nickname)){
+                myColor=players.get(this.nickname);
+                modelUpdater.setMyPlayer(players.get(this.nickname));
+            }
+            view.display();
+        });
+    }
+
+    @Override
+    public void reportRejoinedLobby(String nickname) throws RemoteException {//TODO da capire
+        System.out.println("Welcome back "+ nickname + "!");
+    }
+
+    @Override
+    public void updateState(State newState) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateState(newState);
+            view = view.advance();
+            if(newState.equals(State.ASSEMBLING))
+                inputThread.start();
+            synchronized (this) {
+                taskCompleted = true;
+                this.notifyAll();
+            }
+        });
+        //Sincronizzazione; voglio la view venga avviata nel main thread
+        synchronized (this) {
+            while(!taskCompleted){
+                try {
+                    this.wait();
+                } catch (InterruptedException e) {
+                    System.out.println("Interrupted");
+                    Thread.currentThread().interrupt(); //Se il thread viene interrotto, l'attesa termina silenziosamente.
+                    return;
+                }
+            }
+            taskCompleted = false;
+            viewQueue.add(()->view.start_view());
+        }
+    }
+
+    //ASSEMBLING
+    @Override
+    public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportPickedComponent(component_id, orientation);
+            viewQueue.add(()->view.display());
+        });
+
+    }
+
+    @Override
+    public void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.updateComponent(color, componentID, x, y, orientation);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.display()); //Visualizzo l'update solo se è una mia pick
+        });
+    }
+
+    @Override
+    public void reportInsertionToSideboard(int index) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportInsertionToSideboard(index);
+            viewQueue.add(()->view.display());
+        });
+    }
+
+    @Override
+    public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportPickedFromSideboard(component_id,index);
+            viewQueue.add(()->view.display());
+        });
+    }
+
+    @Override
+    public void reportDiscart(int component_id, PlayerColor color) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportDiscart(component_id,color);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.display()); //Osservo che lo scarto è andato a buon fine solo se sono io l'autore; altrimenti aggiorno solo il modello e lo vedrò alla mia prossima azione!
+        });
+    }
+
+    @Override
+    public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
+        System.out.println(color+" Player took deck in position "+index);
+    }
+
+    @Override
+    public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
+        System.out.println(color+" Player returned deck in position "+(index+1));
+    }
+
+    @Override
+    public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportPlayerPlacedRocket(color, position);
+            if(color.equals(myColor))
+                viewQueue.add(()->view.waitState());
+        });
+    }
+
+    @Override
+    public void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportValidShips(valid);
+        });
+    }
+
+    @Override
+    public void updateContext(DTOContext context) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateContext(context);
+        });
+    }
+}

@@ -19,7 +19,8 @@ public class Player {
     private Component currentPick;
     private int destroyedComponents;
     private int credits;
-    private boolean shipReadyOrSafe;
+    private boolean shipReady;
+    private boolean shipSafe;
     private boolean validShip;
     private Optional<ArrayList<Card>> scryDeck;
     private int deck_index;
@@ -37,7 +38,8 @@ public class Player {
         this.destroyedComponents = 0;
         this.credits = 0;
         this.validShip = false;
-        this.shipReadyOrSafe = false;
+        this.shipReady = false;
+        this.shipSafe = true;
         this.scryDeck = Optional.empty();
         this.handFull = false;
         this.choiceNeeded = false;
@@ -45,7 +47,6 @@ public class Player {
         this.ship = new Ship(constraints);
         this.rocket = new Rocket(this, color);
     }
-
 
     public boolean getFullHand(){
         return handFull;
@@ -62,8 +63,6 @@ public class Player {
     public void setCurrentPick(Component currentPick) throws HandFullExc, AlreadyFinishedExc{
         if(this.handFull)
             throw new HandFullExc();
-        if(this.isShipReady())
-            throw new AlreadyFinishedExc();
         this.currentPick = currentPick;
         handFull = true;
     }
@@ -88,21 +87,27 @@ public class Player {
         return scryDeck;
     }
 
-    public void setShipReady(boolean shipReadyOrSafe) {
-        this.shipReadyOrSafe = shipReadyOrSafe;
+    public void setShipReady(boolean shipReady) {
+        this.shipReady = shipReady;
     }
 
-    public boolean isShipReady() {
+    public boolean getShipReady() {return this.shipReady;}
+
+    public boolean getShipSafe() {return this.shipSafe;}
+
+    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe;}
+
+    public boolean isShipEquipped() { //da usare in PreparingFlight
         ArrayList<Component> cabins = ship.getComponents_map().getOrDefault("Cabin", new ArrayList<>());
-        boolean shipReadyOrSafe = true;
+        shipReady = true;
 
         for (Component c : cabins) {
             if (c.getPrimaryInfo() == 0) {
-                shipReadyOrSafe = false;
+                shipReady = false;
                 break;
             }
         }
-        return shipReadyOrSafe;
+        return shipReady;
     }
 
     public void checkShip() {
@@ -227,8 +232,6 @@ public class Player {
     public void fromSideboard(int index) throws HandFullExc, EmptyExc, AlreadyFinishedExc{
         if (handFull)
             throw new HandFullExc();
-        if (isShipReady())
-            throw new AlreadyFinishedExc();
 
         currentPick = ship.componentFromSideboard(index);
 
@@ -362,7 +365,7 @@ public class Player {
             }
         }
 
-        if (isShipReady())
+        if (isShipEquipped())
             throw new AlreadyFinishedExc();
 
         Optional<Component> emptyCabin;

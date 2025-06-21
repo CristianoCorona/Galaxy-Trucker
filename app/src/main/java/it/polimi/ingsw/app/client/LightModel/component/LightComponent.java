@@ -1,51 +1,51 @@
 package it.polimi.ingsw.app.client.LightModel.component;
 
+import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 
-import java.util.List;
+import com.fasterxml.jackson.annotation.*;
+import java.util.ArrayList;
+import java.util.Optional;
 
-/*
+import java.util.ArrayList;
+import java.util.Optional;
+
+
 @JsonTypeInfo(
         use = JsonTypeInfo.Id.NAME,
         include = JsonTypeInfo.As.PROPERTY,
         property = "type"
 )
 @JsonSubTypes({
-        @JsonSubTypes.Type(value = BatteryComponent.class, name = "BatteryComponent"),
-        @JsonSubTypes.Type(value = Cabin.class, name = "Cabin"),
-        @JsonSubTypes.Type(value = Cannon.class, name = "Cannon"),
-        @JsonSubTypes.Type(value = CargoHold.class, name = "CargoHold"),
-        @JsonSubTypes.Type(value = DoubleCannon.class, name = "DoubleCannon"),
-        @JsonSubTypes.Type(value = DoubleEngine.class, name = "DoubleEngine"),
-        @JsonSubTypes.Type(value = Engine.class, name = "Engine"),
-        @JsonSubTypes.Type(value = LifeSupportSystem.class, name = "LifeSupportSystem"),
-        @JsonSubTypes.Type(value = ShieldGenerator.class, name = "ShieldGenerator"),
-        @JsonSubTypes.Type(value = SpecialCargoHold.class, name = "SpecialCargoHold"),
-        @JsonSubTypes.Type(value = StructuralModule.class, name = "StructuralModule"),
-})*/
+        @JsonSubTypes.Type(value = LightBattery.class, name = "BatteryComponent"),
+        @JsonSubTypes.Type(value = LightCabin.class, name = "Cabin"),
+        @JsonSubTypes.Type(value = LightCannon.class, name = "Cannon"),
+        @JsonSubTypes.Type(value = LightCargoHold.class, name = "CargoHold"),
+        @JsonSubTypes.Type(value = LightDoubleCannon.class, name = "DoubleCannon"),
+        @JsonSubTypes.Type(value = LightDoubleEngine.class, name = "DoubleEngine"),
+        @JsonSubTypes.Type(value = LightEngine.class, name = "Engine"),
+        @JsonSubTypes.Type(value = LightLifeSupport.class, name = "LifeSupportSystem"),
+        @JsonSubTypes.Type(value = LightShield.class, name = "ShieldGenerator"),
+        @JsonSubTypes.Type(value = LightSpecialCargo.class, name = "SpecialCargoHold"),
+        @JsonSubTypes.Type(value = LightStructuralModule.class, name = "StructuralModule"),
+})
 public abstract class LightComponent {
-    private final String component_code;
-    private int row;
-    private int col;
-    private Orientation orientation;
-    private final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
+    protected String component_code;
+    protected int componentID;
+    protected int row;
+    protected int col;
+    protected Orientation orientation;
+    protected final LightConnector[] connection = new LightConnector[4]; // ea istance will be initialized later
 
-    //cabin= crewmates, Cannon=power...
-    private int primaryInfo;
-
-    //might be null
-    private List<LightGoodsType> goods;
-    private List<LightType> type;
-
-
-
-    public LightComponent(String component_code, LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
-        this.component_code = component_code;
-        orientation = it.polimi.ingsw.app.server.model.components.Orientation.NORTH;
+    public LightComponent(int componentID,LightConnector north, LightConnector west, LightConnector south, LightConnector east) {
+        orientation= Orientation.NORTH;
         connection[0] = north;
         connection[1] = west;
         connection[2] = south;
         connection[3] = east;
+
+        this.componentID =  componentID;
     }
 
     public LightConnector[] getConnector() {
@@ -55,6 +55,8 @@ public abstract class LightComponent {
     public String getComponentCode() {
         return component_code;
     }
+
+    public int getComponentID() { return componentID; }
 
     public Orientation getOrientation() {
         return this.orientation;
@@ -77,28 +79,20 @@ public abstract class LightComponent {
         this.orientation = orientation;
     }
 
-    public void setPrimaryInfo(int primaryInfo) {
-        this.primaryInfo = primaryInfo;
+    public int getPrimaryInfo() throws MethodNotFoundExc {
+        throw new MethodNotFoundExc();
     }
 
-    public int getPrimaryInfo() {
-        return primaryInfo;
+    public void setPrimaryInfo(int type) throws MethodNotFoundExc, NoMoreSpaceExc {
+        throw new MethodNotFoundExc();
     }
 
-    public void addGoods(List<LightGoodsType> goods) {
-        this.goods.addAll(goods);
+    public LightType getType() {
+        return null;
     }
 
-    public List<LightGoodsType> getGoods() {
-        return goods;
-    }
-
-    public void addType(LightType type) {
-        this.type.add(type);
-    }
-
-    public List<LightType> getType() {
-        return type;
+    public ArrayList<Optional<LightGoodsType>> getGoods() {
+        return null;
     }
 
 

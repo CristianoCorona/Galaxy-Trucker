@@ -1,53 +1,72 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
+import it.polimi.ingsw.app.client.View;
+import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualServer;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.Scanner;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+import static java.lang.Integer.parseInt;
 
 public class Login extends TUIState {
     private final Scanner scanner = new Scanner(System.in);
     private String nickname = "";
-    private String color = "";
-    private int select = 0;
-    private boolean confirm = false;
+    private PlayerColor color = null;
+    private boolean ready_to_start = false;
     private final Set<String> colors = Set.of("red,green,blue,yellow");
-    private boolean createGame;
-    private boolean flight ;
+    private boolean createGame = false;
+    private boolean first_flight ;
     private boolean done=false;
-    LightGame game;
+    private ExecutorService listening = Executors.newSingleThreadExecutor();
+
+    public Login(Client client) {
+        super(client);
+    }
+
+    private void listenHost (){
+        listening.submit(()->{
+            while (!Thread.currentThread().isInterrupted()) {
+                if (scanner.next().equals("go")) {
+                    try {
+                        client.startGame();
+                        return;
+                    } catch (Exception e) {
+                        e.printStackTrace(); //TODO capire come gestire
+                    }
+                } else System.err.println("Invalid input");
+            }
+        });
+    }
 
     @Override
     public void render() {
         clearScreen();
-        printBanner("GALXY TRUCKER LOGIN");
+        printBanner("GALAXY TRUCKER LOGIN");
 
-        int w = TerminalHelper.getTerminalWidth();
-        int h = TerminalHelper.getTerminalHeight();
-        int boxW = 50, boxH = 12;
-        int x0 = (w-boxW)/2, y0 = (h-boxH)/2;
-        int x = x0+2, y = y0+2;
+        askNickname();
+    }
 
-        //nickname
-        System.out.print(TerminalHelper.ANSI_CYAN + "1) Enter your nickname: " + TerminalHelper.ANSI_RESET);
-        do {
-            System.out.print("> ");
-            nickname = scanner.nextLine().trim();
-        } while (nickname.isEmpty() || nickname.length() > 15);
+    private void getInfo() {
 
         //color
-        System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color (red,green,blue,yellow):  ");
+        System.out.print(TerminalHelper.ANSI_CYAN + "2) Choose your color ((1) red, (2) green, (3) blue, (4) yellow):  ");
         do {
             System.out.print("> ");
-            try {
-                color = String.valueOf(color.contains(scanner.nextLine().trim().toLowerCase()));
-            } catch (IllegalArgumentException e) {
-                color = null;
-            }
-        } while (color == null);
+            int colorIndex = parseInt(scanner.nextLine(),1,4);
+            if (colorIndex > 0 && colorIndex <= 4) {
+                color = PlayerColor.values()[colorIndex-1];
+            } else
+                System.err.println("Invalid color index");
+        }
+        while (color == null);
 
         //join or create
         System.out.print(TerminalHelper.ANSI_CYAN +
@@ -61,7 +80,7 @@ public class Login extends TUIState {
         createGame = (choice == 2);
 
         //if create -> first or intermediate flight?
-        if(createGame){
+        if (createGame) {
             System.out.println(TerminalHelper.ANSI_CYAN +
                     "4) Mode: (1) FirstFlight   (2) IntermediateFlight : " +
                     TerminalHelper.ANSI_RESET);
@@ -70,21 +89,34 @@ public class Login extends TUIState {
                 System.out.print("> ");
                 mode = parseInt(scanner.nextLine(), 1, 2);
             } while (mode < 1 || mode > 2);
-            flight = (mode == 2);
+            first_flight = (mode == 1);
 
         }
         done = true;
-
+        handleInput("");
         //instruction
-        TerminalHelper.moveCursor(x0,y0+boxH-1);
-        System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");
+        /*TerminalHelper.moveCursor(x0,y0+boxH-1);
+        System.out.println("↑↓ Navigate   Enter Confirm   (colors: red,green,blue,yellow)");*/
+    }
+
+    private void askNickname(){
+        System.out.print(TerminalHelper.ANSI_CYAN + "1) Enter your nickname: " + TerminalHelper.ANSI_RESET);
+        try{
+            System.out.print("> ");
+            nickname = scanner.nextLine().trim();
+            client.connect(client,nickname);
+            getInfo();
+        } catch(Exception e){
+            System.err.println(e.getMessage());
+            askNickname();
+        }
     }
 
     //helper
     private boolean validate() {
         return !nickname.isEmpty()
                 && nickname.length()<=15
-                && colors.contains(color);
+                && colors.contains(color.toString());
     }
 
     //helper
@@ -112,30 +144,82 @@ public class Login extends TUIState {
     @Override
     public void handleInput(String input) {
         if (!done) return;
-
        try {
             if (createGame) {
-                if(flight)
-                    VirtualServer.createGame("firstFlight",nickname, color);   //todo
-                else VirtualServer.createGame("IntermediateFlight",nickname,color);    //todo
+                if(first_flight)
+                    client.createGame("FirstFlight",nickname, color);
+                else client.createGame("IntermediateFlight",nickname,color);
             } else {
-                game=VirtualServer.joinGame(nickname, color);       //todo
+                client.joinGame(nickname, color);
             }
         } catch (Exception e) {
-            System.out.println(TerminalHelper.ANSI_RED +
-                    "Error: " + e.getMessage() +
+            System.out.println(e.getMessage());
+        }
+    }
+
+    @Override
+    public void display() {
+        clearScreen();
+        if (createGame) {
+            System.out.println(TerminalHelper.ANSI_CYAN +
+                    "Game successfully created by " + nickname + "!" +
                     TerminalHelper.ANSI_RESET);
+            createGame = false;
+            //Solo l'host può iniziare la partita
+            System.out.println(TerminalHelper.ANSI_MAGENTA +
+                    "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
+                    TerminalHelper.ANSI_RESET);
+            System.out.print("> ");
+            ready_to_start = true;
+            listenHost();
+        } else { //Stato della lobby
+                System.out.println(TerminalHelper.ANSI_CYAN +
+                        "GameType: " + model.getGameType() +
+                        TerminalHelper.ANSI_RESET);
+                System.out.println(TerminalHelper.ANSI_CYAN +
+                        "Players:  " +
+                        TerminalHelper.ANSI_RESET);
+                for (LightPlayer p : model.getGame().getActive_players()) {
+                    System.out.println(TerminalHelper.ANSI_CYAN +
+                           "> " + p.getNickname() +
+                            TerminalHelper.ANSI_RESET);
+                }
+            if (model.getHost().equals(nickname)) { //per l'host
+                System.out.println(TerminalHelper.ANSI_MAGENTA +
+                        "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!" +
+                        TerminalHelper.ANSI_RESET);
+            }
+            else{ //per gli altri giocatori
+                System.out.println(TerminalHelper.ANSI_MAGENTA +
+                        model.getHost() + " will start the game as soon as everyone's ready!" +
+                        TerminalHelper.ANSI_RESET);
+            }
+        }
+    }
+
+    @Override
+    public void displayException(Exception e) {
+        System.out.println(TerminalHelper.ANSI_RED +
+                "Error: " + e.getMessage() +
+                TerminalHelper.ANSI_RESET);
+        if(!ready_to_start){
             System.out.println("Press Enter to retry...");
             scanner.nextLine();
+            clearScreen();
             done = false;
+            getInfo();
+        }
+        else{
+            System.out.println(TerminalHelper.ANSI_MAGENTA +
+                    "Waiting for players to connect. Type 'go' and press enter when you are ready to start the game\n" +
+                    TerminalHelper.ANSI_RESET);
+            System.out.print("> ");
+            listenHost();
         }
     }
 
     @Override
     public TUIState getNextState() {
-       return confirm
-                ? new Assembling(game,color)
-                : this;
-        return null;
+        return new Assembling(model,color,client);
     }
 }

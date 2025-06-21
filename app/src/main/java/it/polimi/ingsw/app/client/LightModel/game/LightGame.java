@@ -1,8 +1,11 @@
 package it.polimi.ingsw.app.client.LightModel.game;
 
 import it.polimi.ingsw.app.client.LightModel.LightFlightBoard;
+import it.polimi.ingsw.app.client.LightModel.card.LightContext;
+import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -11,13 +14,16 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.concurrent.locks.Lock;
+import java.util.concurrent.locks.ReentrantLock;
 
 
 public abstract class LightGame {
     protected String type;
     protected State curr_state;
+    protected final Lock stateLock = new ReentrantLock();
     private State prev_state;
-    //private Context context;      //todo: when implement card
+    private LightContext context;
     protected LightHourGlass hourglass;
     protected final HashMap<PlayerColor, LightPlayer> starting_player;
     protected final ArrayList<LightPlayer> active_players;
@@ -32,11 +38,32 @@ public abstract class LightGame {
         active_players = new ArrayList<>();
         secret_components = new ArrayDeque<>();
         seen_components = new ArrayList<>();
+        context = new LightContext(this);
     }
 
     /***COMMON***/
     public void setState(State next_state) {
-        this.curr_state = next_state;
+        synchronized (stateLock) {
+            this.curr_state = next_state;
+        }
+    }
+
+    public State getState() {
+        synchronized (stateLock) {
+            return curr_state;
+        }
+    }
+
+    public State getPrev_state(){
+        synchronized (stateLock) {
+            return prev_state;
+        }
+    }
+
+    public void setPrevState(State state){
+        synchronized (stateLock) {
+            this.prev_state = state;
+        }
     }
 
     public void updatePreviousState() {
@@ -122,8 +149,6 @@ public abstract class LightGame {
 
     }
 
-
-
     public abstract void componentToSideBoard(PlayerColor color);
 
     public abstract void componentFromSideBoard(PlayerColor color, int index);
@@ -134,6 +159,10 @@ public abstract class LightGame {
         target.setFullHand(false);
         LightComponent aux = target.getCurrentPick();
         seen_components.add(aux);
+    }
+
+    public void clearSeenComponentFromID (int component_ID){
+        seen_components.removeIf(c -> c.getComponentID() == component_ID);
     }
 
     //todo: with card
@@ -209,6 +238,10 @@ public abstract class LightGame {
         return starting_player.get(color);
     }
 
+    public PlayerColor getLeaderColor() {
+        return active_players.getFirst().getColor();
+    }
+
     public LightFlightBoard getFlightboard() {
         return flightboard;
     }
@@ -223,6 +256,12 @@ public abstract class LightGame {
 
     public ArrayList<LightComponent> getSeen_components(){
         return seen_components;
+    }
+
+    public void addSeenComponent(LightComponent component){seen_components.add(component);}
+
+    public LightContext getContext() {
+        return context;
     }
 }
 

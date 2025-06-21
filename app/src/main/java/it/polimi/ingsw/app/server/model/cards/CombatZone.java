@@ -30,17 +30,17 @@ public class CombatZone extends Card{
 
     @JsonCreator
     public CombatZone(
-            //@JsonProperty("name") String name,
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
             @JsonProperty("rewardCredits") int rewardCredits, 
             @JsonProperty("lostThings") int lostThings, 
             @JsonProperty("criterion") List<CriterionType> criterion, 
-            @JsonProperty("penalties") List<Penalty> penalties
+            @JsonProperty("penalties") List<Penalty> penalties,
+            @JsonProperty("image") String image
             ){
-        super("CombatZone", game, context, level, lostDays, rewardCredits, lostThings);
+        super("CombatZone", game, context, level, lostDays, rewardCredits, lostThings, image);
         this.criterion = criterion;
         this.penalties = penalties;
     }
@@ -66,9 +66,9 @@ public class CombatZone extends Card{
         else{ //choice is to avoid getting hit
             if(context.getChoice().equals(Choice.BATTERY_CHOICE)) { //hit penalty context
                 if (choice) {
-                    player.setShipReady(true); //ShipReady used as "ShipSafe"
+                    player.setShipSafe(true);
                 } else {
-                    player.setShipReady(false);
+                    player.setShipSafe(false);
                 }
                 player.setChoiceNeeded(false);
                 context.setCurrentContextType(ContextType.PENALTY);
@@ -198,7 +198,7 @@ public class CombatZone extends Card{
     public void attack() {
         int dices_result = looser.rollDices();
         Optional<Component> target = context.getIncomingHit().getOrientation().getHitComponent(looser.getShip(),dices_result);
-        if(target.isEmpty()) looser.setShipReady(true); //if the hit missed, the player is safe
+        if(target.isEmpty()) looser.setShipSafe(true); //if the hit missed, the player is safe
         else{
             if(context.getIncomingHit().requiresChoice(looser,target.get())) {
                 context.setCurrentContextType(ContextType.CHOICE);

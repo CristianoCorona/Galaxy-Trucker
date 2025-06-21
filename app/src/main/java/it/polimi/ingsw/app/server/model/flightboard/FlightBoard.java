@@ -10,7 +10,7 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.model.cards.Card;
 
-//AUXILIAR CLASS TO AVOID ERRORDS
+//AUXILIAR CLASS TO AVOID ERRORS
 public class FlightBoard{
     private final ArrayList<Rocket> board_track;
     private final int[] starting_positions; //[4th 3rd 2nd 1st] indexes of the relative square, 4th=0 by convention

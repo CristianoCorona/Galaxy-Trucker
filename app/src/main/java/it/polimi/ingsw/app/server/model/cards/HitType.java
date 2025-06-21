@@ -15,7 +15,7 @@ public enum HitType {
         @Override
         public boolean requiresChoice(Player player, Component target, Orientation orientation) {
             if(target.isSmoothSide(orientation)){
-                player.setShipReady(true);
+                player.setShipSafe(true);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -41,7 +41,7 @@ public enum HitType {
             ArrayList<Component> cannons = player.getShip().getComponents_map().get("Cannon");
             for(Component cannon : cannons){
                 if(cannon.getOrientation().equals(orientation)) {
-                    player.setShipReady(true);
+                    player.setShipSafe(true);
                     player.setChoiceNeeded(false);
                     return false;
                 }
@@ -55,7 +55,7 @@ public enum HitType {
                 }
             }
             if(!shootable||(!player.hasBatteries())){
-                player.setShipReady(false);
+                player.setShipSafe(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -75,7 +75,7 @@ public enum HitType {
                 }
             }
             if(!shielded||(!player.hasBatteries())) {
-                player.setShipReady(false);
+                player.setShipSafe(false);
                 player.setChoiceNeeded(false);
                 return false;
             }
@@ -85,7 +85,7 @@ public enum HitType {
     }, LARGE_CANNON{
         @Override
         public boolean requiresChoice(Player player, Component target, Orientation orientation) {
-            player.setShipReady(false);
+            player.setShipSafe(false);
             player.setChoiceNeeded(false);
             return false;//the player is cooked
         }

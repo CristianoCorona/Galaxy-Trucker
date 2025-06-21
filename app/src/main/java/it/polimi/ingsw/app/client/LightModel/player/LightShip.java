@@ -1,18 +1,30 @@
 package it.polimi.ingsw.app.client.LightModel.player;
 
+import it.polimi.ingsw.app.client.LightModel.component.LightCabin;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
+import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.model.components.Cabin;
+import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.connectors.Connector;
+import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
 
 import java.util.*;
 
-public class LightShip {
+public class LightShip { //TODO: sincronizzare su risorsa
     private final List<List<Optional<LightComponent>>> grid;
     private final ArrayList<Optional<LightComponent>> sideboard;
 
     private final boolean[][] constraints;
 
+    private final int firstRowIndex=5; //cardboard coordinates don't start from 0
+    private final int firstColIndex=4;
+
 
     public LightShip(boolean[][] constraints) {
         int rows=5 , cols=7;
+        int starting_row=((rows - (rows%2))/2);
+        int starting_col=((cols - (cols%2))/2);
         grid = new ArrayList<>(rows);
         for (int i = 0; i < rows; i++) {
             List<Optional<LightComponent>> row = new ArrayList<>(cols);
@@ -22,11 +34,27 @@ public class LightShip {
             grid.add(row);
         }
         this.constraints=constraints;
-        sideboard = new ArrayList<>(Collections.nCopies(2,null));
+        LightConnector[] conn = new LightConnector[4];
+        for (int i = 0; i < 4; i++) {
+            conn[i] =  LightConnector.UNIVERSAL_PIPE;
+        }
+
+        LightComponent starting_cabin=new LightCabin(conn); //TODO use the actual starting cabin code!
+        try{
+            setComponent(starting_row,starting_col,starting_cabin);
+        }
+        catch (InvalidSpaceExc e){
+            System.out.println(e.getMessage());
+        }
+        sideboard = new ArrayList<>(Collections.nCopies(2,Optional.empty()));
     }
 
     //place or remove a component
     public void setComponent(int row, int col,LightComponent component) {
+        if(component==null){
+            grid.get(row).set(col, Optional.empty());
+            return;
+        }
         grid.get(row).set(col, Optional.of(component));
     }
 
@@ -42,10 +70,8 @@ public class LightShip {
         return new ArrayList<>(sideboard);
     }
 
-    public void componentToSideboard(LightComponent component) {
-        if (sideboard.getFirst().isPresent() && sideboard.get(1).isPresent());
-        if(sideboard.getFirst().isEmpty()) sideboard.set(0,Optional.of(component));
-        else sideboard.set(1,Optional.of(component));
+    public void componentToSideboard(LightComponent component, int index) {
+        sideboard.set(index, Optional.of(component));
     }
 
     public LightComponent componentFromSideboard(int i) {

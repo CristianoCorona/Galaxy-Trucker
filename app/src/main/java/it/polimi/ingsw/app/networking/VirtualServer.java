@@ -1,24 +1,34 @@
 package it.polimi.ingsw.app.networking;
 
+import it.polimi.ingsw.app.networking.rmi.client.RmiClient;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
+
 public interface VirtualServer {
     // Common Model functions RMI and Socket
-    void createGame(String gameType, String nickname, PlayerColor color) throws Exception;
-    void joinGame(String nickname, PlayerColor color) throws Exception;
-    void rejoinGame(String nickname) throws Exception; //to handle disconnections
-
-    void startGame() throws Exception;
+    void connect(VirtualClient Client, String nickname) throws IOException;
+    void createGame(String gameType, String nickname, PlayerColor color) throws IOException;
+    void joinGame(String nickname, PlayerColor color) throws IOException;
+    void rejoinGame(String nickname) throws IOException; //to handle disconnections
+    void startGame() throws IOException;
     //Assembling
-    void pickSecretComponent(PlayerColor color) throws Exception;
-    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws Exception;
-    void componentToSideboard(PlayerColor color) throws Exception;
-    void componentFromSideboard(PlayerColor color, int index) throws Exception;
-    void discartComponent(PlayerColor color) throws Exception;
-    void scryDeck(PlayerColor color, int index) throws Exception;
-    void stopScrying(PlayerColor color) throws Exception;
+    void pickSecretComponent(PlayerColor color) throws IOException;
+    void pickSeenComponent(PlayerColor color, int idx) throws IOException;
+    void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws IOException;
+    void componentToSideboard(PlayerColor color) throws IOException;
+    void componentFromSideboard(PlayerColor color, int index) throws IOException;
+    void discartComponent(PlayerColor color) throws IOException;
+    void scryDeck(PlayerColor color, int index) throws IOException;
+    void stopScrying(PlayerColor color) throws IOException;
     // TODO: fliphourglass
-    void placeRocket(PlayerColor color, int position) throws Exception;
+    void placeRocket(PlayerColor color, int position) throws IOException;
+    //Validation
+    void destroyComponent(PlayerColor color, int x, int y) throws IOException;
+    //Flight
+    void drawCard(PlayerColor color) throws IOException;
+    //ResolvingCard
+    void effect(PlayerColor color) throws IOException;
 }
