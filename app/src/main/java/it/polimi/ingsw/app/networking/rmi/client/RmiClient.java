@@ -18,7 +18,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
         UnicastRemoteObject.exportObject(this, 0);
         super.server = server;
         if(view_type.equals("tui")){
-            super.view = new Login(this);
+            view = new Login(this);
         }
         else if(view_type.equals("gui")){
             //super.view = new GUIview();
@@ -26,7 +26,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
         else {
             throw new RuntimeException("Unrecognized view type");
         }
-        super.viewQueue.add(()->view.start_view());
+        viewQueue.add(()->view.start_view());
     }
 
     public static void main(String[] args) throws RemoteException, NotBoundException { //public void setUpClientServer (String nickname);

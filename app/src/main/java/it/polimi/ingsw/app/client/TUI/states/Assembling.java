@@ -20,9 +20,9 @@ import java.util.Optional;
 import java.util.Scanner;
 
 public class Assembling extends TUIState {
-    //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
+    private boolean done = false;
 
     public Assembling(ModelUpdater model, PlayerColor playerColor, Client client) {
         super(client, model);
@@ -113,13 +113,14 @@ public class Assembling extends TUIState {
             }
             case "H" -> game.flipHourGlass(playerColor); //TODO Da implementare
             case "V" -> {
-                if (parts.length == 2) {
-                    try {
-                        PlayerColor col = PlayerColor.valueOf(parts[1].toUpperCase());
-                        ShipTUI.drawShip(game.getPlayerFromColor(col).getShip());
-                        System.out.println("Press Enter to return...");
-                        break;
-                    } catch (IllegalArgumentException ignored) {
+                if(parts.length < 2){
+                    System.out.println("Invalid command! Type V <color>. example: V red");
+                }else{
+                    try{
+                        PlayerColor color = PlayerColor.valueOf(parts[1].toUpperCase());
+                        viewShip(game,color);
+                    }catch(IllegalArgumentException e){
+                        System.out.println("Invalid color! Type V <color>. example: V red");
                     }
                 }
             }
@@ -159,6 +160,10 @@ public class Assembling extends TUIState {
 
     @Override
     public void display() { //TODO stampa anche players+colore (e se hanno finito, magari in che posizione hanno piazzato il razzo)
+        if(done){
+            waitState();
+            return;
+        }
         //ship
         System.out.println("\nYour ship:");
         ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
@@ -188,14 +193,6 @@ public class Assembling extends TUIState {
                 System.out.println();
             }
         }
-        /*
-        //"buttons"
-        System.out.println();
-        System.out.print(TerminalHelper.ANSI_CYAN
-                + "[D] Draw from deck    [T] Show Time"
-                + TerminalHelper.ANSI_RESET);
-        System.out.println();
-        */
         //currentPick
         System.out.println("\nCurrent Pick:");
         LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
@@ -232,8 +229,16 @@ public class Assembling extends TUIState {
 
     @Override
     public void waitState() {
+        done = true;
+        clearScreen();
         System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
-        int count = 0;
+        System.out.println("\nCommands:");
+        System.out.println("  H          -> flip hourglass (if still possible)");
+        System.out.println("  T          -> display remaining time");
+        System.out.println("  v color    -> view ship of color");
+        System.out.print("\n> ");
+
+    /*int count = 0;
         while (game.getState().equals(State.ASSEMBLING)) {
             try {
                 //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
@@ -254,7 +259,7 @@ public class Assembling extends TUIState {
                 Thread.currentThread().interrupt();
                 return;
             }
-        }
+        }*/
     }
 }
 

@@ -149,17 +149,6 @@ public abstract class LightGame {
 
     }
 
-    public void rotatePickedRight(PlayerColor playerColor){
-        LightComponent curr=starting_player.get(playerColor).getCurrentPick();
-        curr.setOrientation(curr.getOrientation().rightRotate());
-    }
-
-    public void rotatePickedLeft(PlayerColor playerColor){
-        LightComponent curr=starting_player.get(playerColor).getCurrentPick();
-        curr.setOrientation(curr.getOrientation().leftRotate());
-    }
-
-
     public abstract void componentToSideBoard(PlayerColor color);
 
     public abstract void componentFromSideBoard(PlayerColor color, int index);

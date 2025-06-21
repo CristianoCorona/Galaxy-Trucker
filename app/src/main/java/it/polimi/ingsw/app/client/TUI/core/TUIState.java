@@ -1,12 +1,14 @@
 package it.polimi.ingsw.app.client.TUI.core;
 
+import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public abstract class TUIState extends View {
-    //static protected Scanner scanner = new Scanner(System.in);
 
     public TUIState(Client client) {
         super(client);
@@ -61,5 +63,14 @@ public abstract class TUIState extends View {
         System.out.println("╔══════════════════════════════════╗");
         System.out.printf("║ %-32s ║%n", title);
         System.out.println("╚══════════════════════════════════╝");
+    }
+
+    protected void viewShip(LightGame game, PlayerColor color){
+        if(!game.getActive_players().contains(game.getPlayerFromColor(color))){
+            System.out.println("Not an active player");
+        }else{
+            System.out.println("--- " + color + "'s SHIP ---");
+            ShipTUI.drawShip(game.getPlayerFromColor(color).getShip() );
+        }
     }
 }

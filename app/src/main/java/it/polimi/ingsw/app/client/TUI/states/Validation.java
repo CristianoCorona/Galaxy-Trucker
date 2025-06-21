@@ -35,6 +35,20 @@ public class Validation extends TUIState {
     public void handleInput(String input) {
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
+
+        if(parts[0].equalsIgnoreCase("V")) { //view ship
+            if(parts.length < 2){
+                System.out.println("Invalid command! Type V <color>. example: V red");
+            }else{
+                try{
+                    PlayerColor color = PlayerColor.valueOf(parts[1].toUpperCase());
+                    viewShip(game,color);
+                }catch(IllegalArgumentException e){
+                    System.out.println("Invalid color! Type V <color>. example: V red");
+                }
+            }
+        }
+
         try{
             int x =  Integer.parseInt(parts[0]);
             int y = Integer.parseInt(parts[1]);
@@ -59,7 +73,6 @@ public class Validation extends TUIState {
             System.out.print(TerminalHelper.ANSI_MAGENTA + "Your ship is " + TerminalHelper.ANSI_RESET);
             if (game.getPlayerFromColor(playerColor).getValidShip()) { //Nave valida
                 System.out.println(TerminalHelper.ANSI_GREEN + "valid");
-                System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait for your fellas to make their ship compliant with the law");
                 waitState();
             } else {
                 System.out.println(TerminalHelper.ANSI_RED + " not valid" + TerminalHelper.ANSI_RESET);
@@ -72,30 +85,7 @@ public class Validation extends TUIState {
     @Override
     public void waitState() {
         done = true;
-        //display();
-        System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
-        int count = 0;
-        while (game.getState().equals(State.VALIDATION)) {
-            try {
-                //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
-                //Inserendo un'interazione con l'utente (che sceglie ad esempio quale nave guardare) diventa molto più difficile l'interruzione. Potremmo forse
-                //evitare, stampando semplicemente ad intervalli regolari le navi dei giocatori.
-                Thread.sleep(10); //TODO abbassare il tempo e inserire una clearscreen per dare l'impressione di refresh ? o qualcosa di simile
-                if(count++ == 1000) { //stampiamo ogni 10 secondi ma siamo sempre in ascolto sullo stato...tanto sono letture (?)
-                    count = 0;
-                    for (LightPlayer p : game.getActive_players()) {
-                        if (!p.getValidShip()) { //stampo la nave dei giocatori la cui nave non è ancora valida
-                            System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
-                            ShipTUI.drawShip(p.getShip());
-                            System.out.print("\n\n\n");
-                        }
-                    }
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
+        display();
     }
 
     @Override

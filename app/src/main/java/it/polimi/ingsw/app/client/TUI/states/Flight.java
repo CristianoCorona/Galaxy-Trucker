@@ -51,35 +51,22 @@ public class Flight extends TUIState {
                 }
                 catch (IOException e) {
                     displayException(e);
-
                 }
-                /*}else {
-                    drawn= game.getFlightboard().getPlayDeck().getFirst();
-                    done=true;
-                    System.out.println("Card drawn: " );
-                    CardTUI.drawCard(drawn);
-                }*/
                 break;
-            /*case "v":
+            case "v":
                 if(parts.length < 2){
                     System.out.println("Invalid command! Type V <color>. example: V red");
                 }else{
                     try{
                         PlayerColor color = PlayerColor.valueOf(parts[1].toUpperCase());
-                        if(!game.getActive_players().contains(color)){
-                            System.out.println("Not an active player");
-                        }else{
-                            System.out.println("--- " + color + "'s SHIP ---");
-                            ShipTUI.drawShip(game.getPlayerFromColor(color).getShip() );
-                        }
+                        viewShip(game,color);
                     }catch(IllegalArgumentException e){
                         System.out.println("Invalid color! Type V <color>. example: V red");
                     }
                 }
-                break;*/
+                break;
             default:
-                System.out.println("Invalid command!");
-
+                System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
         }
     }
 
@@ -107,42 +94,11 @@ public class Flight extends TUIState {
     }
 
     @Override
-    public void displayException(Exception e) {
-
-    }
-
-    @Override
     public TUIState getNextState() {
         if(game.getState().equals(State.RESOLVING_CARD))
             return new ResolvingCard(model,playerColor,client);
         else if(game.getState().equals(State.ENDGAME))
             return new EndGame(model,playerColor,client);
         else throw new RuntimeException("Invalid state!"); //should never happen
-    }
-
-    @Override
-    public void waitState(){
-        System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
-        int count = 0;
-        while (game.getState().equals(State.FLIGHT)) {
-            try {
-                //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
-                //Inserendo un'interazione con l'utente (che sceglie ad esempio quale nave guardare) diventa molto più difficile l'interruzione. Potremmo forse
-                //evitare, stampando semplicemente ad intervalli regolari le navi dei giocatori.
-                Thread.sleep(10); //TODO abbassare il tempo e inserire una clearscreen per dare l'impressione di refresh ? o qualcosa di simile
-                if(count++ == 1000) { //stampiamo ogni 10 secondi ma siamo sempre in ascolto sullo stato...tanto sono letture (?)
-                    count = 0;
-                    for (LightPlayer p : game.getActive_players()) {
-                        //stampo le navi dei giocatori
-                            System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
-                            ShipTUI.drawShip(p.getShip());
-                            System.out.print("\n\n\n");
-                    }
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }
     }
 }
