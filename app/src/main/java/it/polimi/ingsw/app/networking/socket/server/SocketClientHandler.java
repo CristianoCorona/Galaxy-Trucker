@@ -48,7 +48,7 @@ public class SocketClientHandler implements VirtualClientSocket{
             Orientation orientation;
 
              switch (method) {
-                 case "set"://TODO "connect"
+                 case "connect":
                      server.connect(this, params.get(0));
                      break;
                  case "create_game":

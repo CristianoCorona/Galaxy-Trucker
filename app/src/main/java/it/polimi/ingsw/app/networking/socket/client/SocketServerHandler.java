@@ -108,7 +108,7 @@ public class SocketServerHandler implements VirtualServerSocket{
     public void connect(VirtualClient client, String nickname) throws IOException, IllegalNicknameExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "set");
+        map.put("method", "connect");
         // NON FARE SET PER ALTRE COSE PER FAVORE PER FAVORE NON LO FARE, RICORDATI PLS :(
         map.put("params", new Object[]{nickname});
         String json = mapper.writeValueAsString(map);

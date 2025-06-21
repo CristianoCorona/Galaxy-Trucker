@@ -28,6 +28,7 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 public class SocketServer implements VirtualServerSocket{
@@ -141,7 +142,7 @@ public class SocketServer implements VirtualServerSocket{
 
             for (SocketClientHandler client: clients) {
                 try {
-                    client.reportJoinedLobby(nickname, color); 
+                    client.reportJoinedLobby(players); 
                 } 
                 catch (IOException i) {
                     // TODO: Disconnect?
