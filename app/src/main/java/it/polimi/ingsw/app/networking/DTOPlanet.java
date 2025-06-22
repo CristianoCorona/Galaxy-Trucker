@@ -1,5 +1,8 @@
 package it.polimi.ingsw.app.networking;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.app.server.model.cards.Planet;
 import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -7,14 +10,16 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.Serial;
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+
 
 public class DTOPlanet implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
-    private final boolean isOccupied;
-    private final PlayerColor color;
-    private final List<Integer> goods;
+    private boolean isOccupied;
+    private PlayerColor color;
+    private List<Integer> goods;
 
 
     public DTOPlanet(Planet planet) {
@@ -33,6 +38,15 @@ public class DTOPlanet implements Serializable {
         }
     }
 
+    @JsonCreator
+    public DTOPlanet(@JsonProperty("isOccupied") Boolean isOccupied,
+                     @JsonProperty("color") PlayerColor color,
+                     @JsonProperty("goods")List<Integer> goods) {
+        this.isOccupied = isOccupied;
+        this.color = color;
+        this.goods = goods;
+    }
+
     public boolean isOccupied() {
         return isOccupied;
     }
@@ -42,6 +56,6 @@ public class DTOPlanet implements Serializable {
     }
 
     public List<Integer> getGoods() {
-        return goods;
+        return Collections.unmodifiableList(goods);
     }
 }

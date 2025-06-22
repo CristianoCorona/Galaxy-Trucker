@@ -106,8 +106,8 @@ public class SocketServerHandler implements VirtualServerSocket{
                     client.reportValidShips(valid);
                     break;
                 case "update_context":
-                    DTOContext context = mapper.convertValue(paramNode.get(0), new TypeReference<DTOContext>(){});
-                    client.updateContext(context);
+                    DTOContext dto = mapper.treeToValue(paramNode.get(0), DTOContext.class);
+                    client.updateContext(dto);
                     break;
                 case "report_basic_criterion":
                     HashMap<PlayerColor, Integer> criterionResult = mapper.convertValue(

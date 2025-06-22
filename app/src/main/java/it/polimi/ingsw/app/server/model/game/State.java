@@ -126,9 +126,7 @@ public enum State{
     RESOLVING_CARD{
         @Override
         public boolean canAdvance(Game game){
-            if (game.getContext().getCurrentContextType() == ContextType.END)
-                return true;
-            return false;
+            return game.getContext().getCurrentContextType().equals(ContextType.END);
         }
         @Override
         public void advanceAndStart(Game game){

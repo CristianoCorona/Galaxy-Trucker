@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.rmi.server;
 
 import it.polimi.ingsw.app.networking.DTOContext;
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.networking.Server;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.networking.rmi.client.VirtualServerRmi;
@@ -42,7 +43,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
     }
 
     @Override
-    public void connect(VirtualClient client, String nickname) throws RemoteException,IllegalNicknameExc{
+    public void connect(VirtualClient client, String nickname) throws RemoteException, IllegalNicknameExc {
         synchronized (clients) {
             if(clients.containsKey(nickname)){
                 throw new IllegalNicknameExc();
@@ -58,17 +59,17 @@ public class RmiServer extends Server implements VirtualServerRmi{
 
     // here server methods (from VirtualServerRmi interface)
     @Override
-    public void createGame(String gameType, String nickname, PlayerColor color) throws IllegalArgumentException, GameAlreadyStartedExc {
-       try {
-           synchronized (controller) {
-               controller.createGame(gameType);
-               controller.getGame().addPlayer(nickname, color);
-               colorToNick.put(color, nickname);
-               this.hostColor = color;
-           }
-           // some method to show the creation of the new game.
-           System.out.println("Game successfully created by "+nickname);
-           //update success
+    public void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException, IllegalArgumentException, GameAlreadyStartedExc {
+        try {
+            synchronized (controller) {
+                controller.createGame(gameType);
+                controller.getGame().addPlayer(nickname, color);
+                colorToNick.put(color, nickname);
+                this.hostColor = color;
+            }
+            // some method to show the creation of the new game.
+            System.out.println("Game successfully created by "+nickname);
+            //update success
             for(VirtualClient client : clients.values()){
                 try {
                     client.reportGameCreationSuccessfull(gameType, nickname, color);
@@ -76,14 +77,14 @@ public class RmiServer extends Server implements VirtualServerRmi{
                     throw new RuntimeException(e);
                 }
             }
-       }
-       catch (RuntimeException e) {
-           throw e;
-       }
+        }
+        catch (RuntimeException e) {
+            throw e;
+        }
     }
 
     @Override
-    public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, IOException {
+    public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, RemoteException {
         try {
             synchronized (controller) {
                 controller.getGame().addPlayer(nickname, color);
@@ -93,7 +94,11 @@ public class RmiServer extends Server implements VirtualServerRmi{
             System.out.println(nickname+" joined the game");
             //update success
             //create game for the player who just joined
-            clients.get(nickname).reportGameCreationSuccessfull(controller.getGameType(),colorToNick.get(hostColor),hostColor);
+            try {
+                clients.get(nickname).reportGameCreationSuccessfull(controller.getGameType(), colorToNick.get(hostColor), hostColor);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
             Map<String,PlayerColor> players = new HashMap<>();
             for(PlayerColor c : colorToNick.keySet()){ //reverse the map; clients might have only their nicks
                 players.put(colorToNick.get(c),c);
@@ -112,7 +117,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
     }
 
     @Override
-    public void rejoinGame(String nickname) throws IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
+    public void rejoinGame(String nickname) throws RemoteException,IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
         try{
             synchronized (controller) {
                 controller.getGame().restoreActivePlayer(nickname);
@@ -132,7 +137,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
     }
 
     @Override
-    public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc {
+    public void pickSecretComponent(PlayerColor color) throws RemoteException, HandFullExc, AlreadyFinishedExc {
         Component picked;
         try{
             synchronized (controller) {
@@ -151,7 +156,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
     }
 
     @Override
-    public void pickSeenComponent(PlayerColor color, int idx) throws HandFullExc, AlreadyFinishedExc {
+    public void pickSeenComponent(PlayerColor color, int idx) throws RemoteException, HandFullExc, AlreadyFinishedExc {
         Component picked;
         try{
             synchronized (controller) {
@@ -181,6 +186,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
                 }
                 State.SET_UP.advanceAndStart(controller.getGame());
                 System.out.println("Game started: assembling state");
+                effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
                 for (VirtualClient client : clients.values()) {
                     try {
                         client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
@@ -297,8 +303,8 @@ public class RmiServer extends Server implements VirtualServerRmi{
         int deck_index;
         try{
             synchronized (controller) {
-            deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
-            controller.getGame().stopScrying(color);
+                deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
+                controller.getGame().stopScrying(color);
             }
             System.out.println("Player "+ color + " returned deck in position"+ (deck_index+1));
             for(VirtualClient client : clients.values()){
@@ -364,12 +370,12 @@ public class RmiServer extends Server implements VirtualServerRmi{
                 System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
                 for(VirtualClient client : clients.values()){
                     try{
+                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
                         if(controller.getGame().getPlayerFromColor(color).isValidShip()){
                             Map<PlayerColor,Boolean> valid  = new HashMap<>();
                             valid.put(color,true);
                             client.reportValidShips(valid); //Player's ship is now valid
                         }
-                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
                         State currState = controller.getGame().getCurr_state();
                         if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
                             //TODO aggiorna stato
@@ -416,9 +422,12 @@ public class RmiServer extends Server implements VirtualServerRmi{
                 controller.getGame().effect(color);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        //Context update
                         Context context = controller.getGame().getContext();
                         DTOContext dto = new DTOContext(context);
                         client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
                         client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
                     } catch (IOException e) {
                         throw new RuntimeException(e);

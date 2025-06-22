@@ -43,16 +43,17 @@ public class ResolvingCard extends TUIState {
         LightContext context = game.getContext();
         LightCard card = context.getCurrentCard();
         printBanner("RESOLVING CARD");
-        if(context.getCurrentContextType().equals(LightContextType.CHOICE)){
-            if(context.getPlayersInvolved().contains(myPlayer)){
+
+        if(context.getPlayersInvolved().contains(myPlayer)) {
+            if(context.getCurrentContextType().equals(LightContextType.CHOICE)){
                 choiceNeeded = true;
                 card.displayChoice();
-            } else
-                waitState();
+            }
+            else
+                card.display();
         }
-        else { //No choice needed
-            game.getContext().getCurrentCard().display();
-        }
+        else
+            waitState();
     }
 
     @Override

@@ -64,7 +64,18 @@ public class LightFlightBoard implements Serializable {
         return Collections.unmodifiableList(board_track);
     }
 
-
+    public void placeRocket(LightRocket rocket, int start_position) {
+        this.board_track.set(this.starting_positions[Math.abs(start_position-4)], Optional.of(rocket));
+        rocket.setPosition(this.starting_positions[Math.abs(start_position-4)]);
+        //position assignment
+        int count=1;
+        for(int i=3;i>=0;i--){
+            if(board_track.get(starting_positions[i]).isPresent()){
+                board_track.get(starting_positions[i]).get().getPlayer().setPosition(count);
+                count++;
+            }
+        }
+    }
 
     public int[] getStartingSlots() {
         return starting_positions;

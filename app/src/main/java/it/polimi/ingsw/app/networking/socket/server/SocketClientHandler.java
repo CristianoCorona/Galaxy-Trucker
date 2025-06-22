@@ -282,11 +282,11 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void updateContext(DTOContext context) throws IOException {
+    public void updateContext(DTOContext dtoContext) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "update_context");
-        map.put("params", new Object[]{context});
+        map.put("params", new Object[]{dtoContext});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

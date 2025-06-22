@@ -164,6 +164,7 @@ public abstract class Server implements VirtualServer{
                 }
                 State.SET_UP.advanceAndStart(controller.getGame());
                 System.out.println("Game started: assembling state");
+                effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
                 for (VirtualClient client : clients.values()) {
                     try {
                         client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!

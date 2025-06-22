@@ -196,17 +196,25 @@ public class Player {
             case CANNON_POWER:
                 this.cannonPower = total + alienBonus;
                 total = this.cannonPower; //the updated return value for computeCriterion()
+                if(ship.getComponents_map().containsKey("DoubleCannon")) {
+                    if(!ship.getComponents_map().get("DoubleCannon").isEmpty() && hasBatteries()){
+                        choiceNeeded = true;
+                    }
+                }
                 break;
             case ENGINE_POWER:
                 this.enginePower = total + alienBonus;
                 total = this.enginePower;
+                if(ship.getComponents_map().containsKey("DoubleEngine")) {
+                    if(!ship.getComponents_map().get("DoubleEngine").isEmpty() && hasBatteries()){
+                        choiceNeeded = true;
+                    }
+                }
                 break;
             case CREW_NUMBER:
                 this.crewmatesNumber = total;
                 break;
-
         }
-
         return total;
     }
 
