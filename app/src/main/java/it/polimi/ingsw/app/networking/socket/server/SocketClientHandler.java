@@ -282,4 +282,15 @@ public class SocketClientHandler implements VirtualClientSocket{
         output.println(json);
         output.flush();
     }
+
+    @Override
+    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_basic_criterion");
+        map.put("params", new Object[]{criterionResult});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
 }

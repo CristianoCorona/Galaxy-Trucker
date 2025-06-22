@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 public interface VirtualClient {
@@ -31,4 +32,7 @@ public interface VirtualClient {
 
     //Flight
     void updateContext(DTOContext context) throws IOException;
+
+    //Cards
+    void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException;
 }

@@ -9,6 +9,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.concurrent.BlockingQueue;
@@ -81,7 +82,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
         });
     }
-    
+
     public void enqueueView(Runnable r){
         viewQueue.add(r);
     }
@@ -292,7 +293,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try{
                 server.drawCard(color);
             } catch (IOException e) {
-                viewQueue.add(()->view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -303,16 +304,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try{
                 server.effect(color);
             } catch (IOException e) {
-                viewQueue.add(()->view.displayException(e));
-            }
+                view.handleException(e);            }
         });
     }
 
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        viewQueue.add(() -> view.displayException(new Exception(error)));
-    }
+        view.handleException(new RuntimeException(error));    }
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
@@ -451,5 +450,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     public void setModelUpdater(ModelUpdater model) {
         modelUpdater = model;       //per risolvere un problema nella gui
+    }
+
+    @Override
+    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException {
+        updaterQueue.add(()->{
+            modelUpdater.reportBasicCriterion(criterionResult);
+        });
     }
 }

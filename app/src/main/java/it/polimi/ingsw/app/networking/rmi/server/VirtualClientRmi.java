@@ -6,8 +6,10 @@ import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
+import java.util.HashMap;
 import java.util.Map;
 
 public interface VirtualClientRmi extends Remote, VirtualClient{
@@ -38,8 +40,13 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportDeckAvailable(PlayerColor color, int index) throws RemoteException;
     @Override
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws RemoteException;
+    // Validation
     @Override
     void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException;
+    // Flight
     @Override
     void updateContext(DTOContext context) throws RemoteException;
+    // Cards
+    @Override
+    void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws RemoteException;
 }

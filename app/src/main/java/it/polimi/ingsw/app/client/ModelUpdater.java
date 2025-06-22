@@ -259,6 +259,13 @@ public class ModelUpdater implements VirtualClient {
     }
 
     @Override
+    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws RuntimeException{
+        // TODO Auto-generated method stub
+        TODOOOO (>v<)
+        
+    }
+
+    @Override
     public void reportError(String error) throws RuntimeException{
     }
 }

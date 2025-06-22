@@ -7,6 +7,8 @@ import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
+import java.rmi.RemoteException;
 import java.util.*;
 
 public class EffectUpdater {
@@ -42,7 +44,10 @@ public class EffectUpdater {
 
     public void updateCriterion(){
         for (VirtualClient client : clients) {
-            client.reportCriterion(criterionResult); //it will update the LightModel with these results, computed during this phase in the Card; Observer-Like behavior
+            try {
+                client.reportBasicCriterion(criterionResult); //it will update the LightModel with these results, computed during this phase in the Card; Observer-Like behavior
+            } catch (IOException e) {
+            }
         }
     }
 

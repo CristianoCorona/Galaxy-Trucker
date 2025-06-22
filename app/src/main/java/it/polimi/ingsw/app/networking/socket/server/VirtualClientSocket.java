@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking.socket.server;
 
 import java.io.IOException;
+import java.util.HashMap;
 import java.util.Map;
 
 import it.polimi.ingsw.app.networking.DTOContext;
@@ -39,9 +40,14 @@ public interface VirtualClientSocket extends VirtualClient{
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     @Override
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
+    // Validation
     @Override
     void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException;
+    // Flight
     @Override
     void updateContext(DTOContext context) throws IOException;
+    // Cards
+    @Override
+    void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException;
     
 }

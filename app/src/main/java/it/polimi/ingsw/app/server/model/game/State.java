@@ -1,9 +1,9 @@
 package it.polimi.ingsw.app.server.model.game;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
+import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.player.*;
 
 public enum State{
@@ -126,13 +126,16 @@ public enum State{
     RESOLVING_CARD{
         @Override
         public boolean canAdvance(Game game){
-            return true; // can alway advance
-                         // anyway i dont have an indicator to know if the card is resolved
+            if (game.getContext().getCurrentContextType() == ContextType.END)
+                return true;
+            return false;
         }
         @Override
         public void advanceAndStart(Game game){
             game.updatePreviousState();
             game.setState(State.FLIGHT);
+            if (game.getCurr_state().canAdvance(game))
+                game.getCurr_state().advanceAndStart(game); // goes to ENDGAME
         }
     }, 
     ENDGAME{

@@ -108,6 +108,13 @@ public class SocketServerHandler implements VirtualServerSocket{
                     DTOContext context = mapper.convertValue(paramNode.get(0), new TypeReference<DTOContext>(){});
                     client.updateContext(context);
                     break;
+                case "report_basic_criterion":
+                    HashMap<PlayerColor, Integer> criterionResult = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<HashMap<PlayerColor, Integer>>() {}
+                            );
+                    client.reportBasicCriterion(criterionResult);
+                    break;
 
                 default : System.err.println("[INVALID MESSAGE]");
             }
