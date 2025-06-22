@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public interface VirtualClientRmi extends Remote, VirtualClient{
@@ -48,5 +49,13 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void updateContext(DTOContext context) throws RemoteException;
     // Cards
     @Override
-    void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws RemoteException;
+    void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws RemoteException;
+    @Override
+    void reportImprovedCriterion(PlayerColor color, int result) throws RemoteException;
+    @Override
+    void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws RemoteException;
+    @Override
+    void updateCredits(Map<PlayerColor, Integer> credits) throws RemoteException;
+    @Override
+    void updatePlayers(List<PlayerColor> players) throws RemoteException;
 }

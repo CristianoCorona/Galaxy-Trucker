@@ -259,10 +259,45 @@ public class ModelUpdater implements VirtualClient {
     }
 
     @Override
-    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws RuntimeException{
-        // TODO Auto-generated method stub
-        TODOOOO (>v<)
-        
+    public void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws RuntimeException{
+        for(PlayerColor color : criterionResult.keySet()){
+            game.getPlayerFromColor(color).setValueFromCriterion(game.getContext().getCurrentCriterion(), criterionResult.get(color));
+        }
+    }
+
+    @Override
+    public void reportImprovedCriterion(PlayerColor color, int result) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        LightCriterionType type = game.getContext().getCurrentCriterion();
+        int currCrit = target.getValueFromCriterion(type);
+        target.setValueFromCriterion(type,currCrit+result);
+
+    }
+
+    @Override
+    public void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws RuntimeException {
+        Map<LightPlayer,Integer[]> positions = new HashMap<>();
+        for(PlayerColor color : rocketPositions.keySet()){
+            positions.put(game.getPlayerFromColor(color),rocketPositions.get(color));
+        }
+        game.getFlightboard().updatePositions(positions);
+        game.orderActivePlayers();
+    }
+
+    @Override
+    public void updateCredits(Map<PlayerColor, Integer> credits) throws RuntimeException {
+        for(PlayerColor color : credits.keySet()){
+            game.getPlayerFromColor(color).setCredits(credits.get(color));
+        }
+    }
+
+    @Override
+    public void updatePlayers(List<PlayerColor> players) throws RuntimeException {
+        for(LightPlayer player : game.getActive_players()){
+            if(!players.contains(player.getColor())){
+                game.removeActivePlayer(player);
+            }
+        }
     }
 
     @Override

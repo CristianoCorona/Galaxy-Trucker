@@ -58,7 +58,7 @@ public class ResolvingCard extends TUIState {
     @Override
     public void waitState() {
         game.getContext().toString(); //generic print for now
-        //TODO ragionare se serve visitor o è comune a tutte la carte
+        //TODO ragionare se serve visitor o è comune a tutte la carte -> facciamo una stampa generica: flightboard + context + navi involved + stats (enginePower,...)
     }
 
     @Override
@@ -80,10 +80,6 @@ public class ResolvingCard extends TUIState {
             }
             return;
         }
-        else if(choiceNeeded){ //If there's a pending choice and I'm involved
-                game.getContext().getCurrentCard().handleChoice(input);
-                choiceNeeded = false;
-        }
         else if(ready && input.equalsIgnoreCase("next")){
             try{
                 ready = false;
@@ -91,6 +87,10 @@ public class ResolvingCard extends TUIState {
             } catch (IOException e) {
                 displayException(e);
             }
+        }
+        else if(choiceNeeded){ //If there's a pending choice and I'm involved
+                game.getContext().getCurrentCard().handleChoice(input);
+                choiceNeeded = false;
         }
         else {
             System.out.println(TerminalHelper.ANSI_RED + "Invalid command! Type V <color>. example: V red" + TerminalHelper.ANSI_RESET);

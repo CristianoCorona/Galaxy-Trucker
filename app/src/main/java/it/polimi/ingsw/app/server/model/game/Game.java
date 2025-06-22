@@ -333,6 +333,8 @@ public abstract class Game{
         if(!target.equals(active_players.getFirst()))
             throw new IllegalArgumentException("This player is not first, so he cannot draw a new card");
 
+        context.reset();
+
         if(curr_state.canAdvance(this)){
             curr_state.advanceAndStart(this);
             return;
@@ -358,6 +360,17 @@ public abstract class Game{
             throw new IllegalArgumentException("This player is not involved");
 
         context.getCurrentCard().effect();
+
+        if(curr_state.canAdvance(this))
+            curr_state.advanceAndStart(this);
+    }
+
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws NoMoreToRemoveExc, InvalidStateExc {
+        checkInputPlayer(color);
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        starting_player.get(color).improveCriterion(row_comp,col_comp,row_bat,col_bat);
     }
 
 

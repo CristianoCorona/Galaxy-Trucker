@@ -47,30 +47,31 @@ public class EffectUpdater {
             try {
                 client.reportBasicCriterion(criterionResult); //it will update the LightModel with these results, computed during this phase in the Card; Observer-Like behavior
             } catch (IOException e) {
+                throw new RuntimeException(e);
             }
         }
     }
 
     public void updateAttack(){ //TODO forse non è necessario
         //aggiorna situazione delle shipSafe
-        Map<PlayerColor, Boolean> safety = new HashMap<>();
+        /*Map<PlayerColor, Boolean> safety = new HashMap<>();
         for (PlayerColor col : game.getActive_players().stream().map(p->p.getRocket().getColor()).toList()) {
             safety.put(col, game.getPlayerFromColor(col).getShipSafe());
         }
         for(VirtualClient client : clients){
-            client.updateSafety(safety);  //TODO
-        }
+            client.updateSafety(safety);
+        }*/
     }
     //updateChoiceResult(PlayerColor color, int result, int row_, )
     public void updateChoice(){ //TODO aggiorna applicando l'effetto della scelta
         switch(game.getContext().getChoice()){
             case BATTERY_CHOICE -> {
-                for (Player p: game.getContext().getPlayersInvolved()){
+                /*for (Player p: game.getContext().getPlayersInvolved()){
                     for(VirtualClient client : clients){
                         if(game.getContext().getCurrentCriterion())
                             client.updateChoiceResult();
                     }
-                }
+                }*/
             }
             case CREW_CHOICE -> {}
             case GOODS_CHOICE -> {}
@@ -85,16 +86,36 @@ public class EffectUpdater {
     }
 
     public void updateReward(){ //TODO aggiorna dando la ricompensa
+
+        Map <PlayerColor,Integer> credits = new HashMap<>();
+        Map <PlayerColor,Integer[]> rocketPositions = new HashMap<>();
+        Integer[] pos_arr = new Integer[2]; //Array containing 1) rocket position on the board 2)player position in the game
+
+        for (Player player : game.getActive_players()){
+            credits.put(player.getRocket().getColor(), player.getCredits());
+            pos_arr[0] = player.getRocket().getPosition();
+            pos_arr[1] = player.getPosition();
+            rocketPositions.put(player.getRocket().getColor(), pos_arr);
+        }
+
         for(VirtualClient client : clients){
-            client.updateFlightboard(); //TODO
-            client.updateCredits(); //TODO
-            //TODO ragiona con i goods! In teoria c'è la goods choice di mezzo -> l'update arriva a seguito di quello
+            try {
+                client.updateRocketPositions(rocketPositions); //TODO
+                client.updateCredits(credits); //TODO
+                //TODO ragiona con i goods! In teoria c'è la goods choice di mezzo -> l'update arriva a seguito di quello
+            } catch (IOException e){
+                throw new RuntimeException(e);
+            }
         }
     }
 
     public void updateEnd(){ //TODO aggiorna con i giocatori che hanno perso
         for(VirtualClient client : clients){
-            client.updatePlayers(game.getActive_players());
+            try {
+                client.updatePlayers(game.getActive_players().stream().map(p -> p.getRocket().getColor()).toList());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 }

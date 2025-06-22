@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public interface VirtualClient {
@@ -34,5 +35,9 @@ public interface VirtualClient {
     void updateContext(DTOContext context) throws IOException;
 
     //Cards
-    void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException;
+    void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws IOException;
+    void reportImprovedCriterion(PlayerColor color, int result) throws IOException;
+    void updateRocketPositions(Map<PlayerColor,Integer[]> rocketPositions) throws IOException; //[rocket_pos, player_pos]
+    void updateCredits(Map<PlayerColor,Integer> credits) throws IOException;
+    void updatePlayers(List<PlayerColor> players) throws IOException;
 }

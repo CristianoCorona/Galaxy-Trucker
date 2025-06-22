@@ -320,6 +320,24 @@ public class Player {
             else if (activatedComponent.get().getComponentCode().equals("DoubleEngine")){
                 enginePower += activatedComponent.get().getPrimaryInfo();
             }
+            else throw new InvalidComponentExc("Invalid component for this improvement");
+        }
+    }
+
+    public int getValueFromCriterion(CriterionType criterionType){
+        switch(criterionType){
+            case CREW_NUMBER -> {
+                return crewmatesNumber;
+            }
+            case ENGINE_POWER -> {
+                return enginePower;
+            }
+            case CANNON_POWER -> {
+                return cannonPower;
+            }
+            default -> {
+                throw new RuntimeException("Invalid criterion type");
+            }
         }
     }
 

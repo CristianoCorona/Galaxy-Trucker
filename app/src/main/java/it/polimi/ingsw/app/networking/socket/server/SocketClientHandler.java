@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -110,6 +111,14 @@ public class SocketClientHandler implements VirtualClientSocket{
                  case "effect":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.effect(color);
+                     break;
+                 case "improve_criterion":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     int row_bat = Integer.parseInt(params.get(1));
+                     int col_bat = Integer.parseInt(params.get(2));
+                     int row_comp = Integer.parseInt(params.get(3));
+                     int col_comp = Integer.parseInt(params.get(4));
+                     server.improveCriterion(color,row_bat,col_bat,row_comp,col_comp);
                      break;
 
                  default : System.err.println("[INVALID MESSAGE]");
@@ -284,11 +293,55 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
-    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException {
+    public void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "report_basic_criterion");
         map.put("params", new Object[]{criterionResult});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportImprovedCriterion(PlayerColor color, int result) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_improvedCriterion");
+        map.put("params", new Object[]{color.ordinal(), result});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_rocketPositions");
+        map.put("params", new Object[]{rocketPositions});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateCredits(Map<PlayerColor, Integer> credits) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_credits");
+        map.put("params", new Object[]{credits});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updatePlayers(List<PlayerColor> players) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_players");
+        map.put("params", new Object[]{players});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

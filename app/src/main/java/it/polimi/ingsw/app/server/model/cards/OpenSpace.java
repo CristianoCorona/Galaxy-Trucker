@@ -38,7 +38,6 @@ public class OpenSpace extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        super.choice();
         if(player.getShip().getFromGrid(row_target,col_target).isEmpty() || !player.getShip().getFromGrid(row_target,col_target).get().getComponentCode().equals("DoubleEngine")) throw new InvalidComponentExc("Not a DoubleEngine");
 
         context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
@@ -94,6 +93,7 @@ public class OpenSpace extends Card {
     @Override
     public void choice() {
         //current player is satisfied; we can reward him AND he is not required to choose anymore!
+        super.choice();
         currentPlayer.setChoiceNeeded(false);
         context.setCurrentContextType(ContextType.REWARD);
         effect();
@@ -119,8 +119,6 @@ public class OpenSpace extends Card {
         //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
         game.orderActivePlayers();
         //3) Clean up context
-        context.reset();
-        //todo: logic for game-state system
     }
 
     @Override

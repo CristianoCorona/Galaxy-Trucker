@@ -1,6 +1,8 @@
 package it.polimi.ingsw.app.client.LightModel.player;
 
+import it.polimi.ingsw.app.client.LightModel.card.LightCriterionType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.server.model.cards.CriterionType;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.Optional;
@@ -23,6 +25,10 @@ public class LightPlayer {
 
     private LightComponent currentPick;
     private boolean handFull;
+
+    private int enginePower;
+    private int cannonPower;
+    private int crewmatesNumber;
 
 
     public LightPlayer(PlayerColor color, String nickname, boolean[][] constraints) {
@@ -73,8 +79,8 @@ public class LightPlayer {
     }
 
     //called when the server notifies a credit change
-    public void addCredits(int credits) {
-        this.credits += credits;
+    public void setCredits(int credits) {
+        this.credits = credits;
     }
 
     public void setCurrentPick(LightComponent currentPick) {
@@ -145,6 +151,39 @@ public class LightPlayer {
         currentPick=ship.componentFromSideboard(index);
     }
 
+    public int getValueFromCriterion(LightCriterionType criterionType){
+        switch(criterionType){
+            case CREW_NUMBER -> {
+                return crewmatesNumber;
+            }
+            case ENGINE_POWER -> {
+                return enginePower;
+            }
+            case CANNON_POWER -> {
+                return cannonPower;
+            }
+            default -> {
+                throw new RuntimeException("Invalid criterion type");
+            }
+        }
+    }
+
+    public void setValueFromCriterion(LightCriterionType criterionType, int value){
+        switch(criterionType){
+            case CREW_NUMBER -> {
+                crewmatesNumber = value;
+            }
+            case ENGINE_POWER -> {
+                enginePower =  value;
+            }
+            case CANNON_POWER -> {
+                cannonPower = value;
+            }
+            default -> {
+                throw new RuntimeException("Invalid criterion type");
+            }
+        }
+    }
 
 
 }

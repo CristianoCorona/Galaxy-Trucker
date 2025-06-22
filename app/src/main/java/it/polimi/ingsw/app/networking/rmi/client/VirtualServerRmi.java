@@ -52,4 +52,6 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void drawCard(PlayerColor color) throws RemoteException;
     @Override
     void effect(PlayerColor color) throws RemoteException;
+    @Override
+    void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws RemoteException;
 }

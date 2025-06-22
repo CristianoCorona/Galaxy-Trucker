@@ -2,9 +2,12 @@ package it.polimi.ingsw.app.client.LightModel;
 
 
 import it.polimi.ingsw.app.client.LightModel.card.LightCard;
+import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.LightModel.player.LightRocket;
 import it.polimi.ingsw.app.server.model.cards.Card;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 
@@ -12,7 +15,7 @@ public class LightFlightBoard implements Serializable {
     private static final long serialVersionUID = 1L;
 
     private final int tracksize;
-    private final List<Optional<LightRocket>> board_track;
+    private List<Optional<LightRocket>> board_track;
     private List<Integer> startingSlots;
     private final int[] starting_positions;
     Deque<LightCard> playdeck;
@@ -30,6 +33,18 @@ public class LightFlightBoard implements Serializable {
         scrydecks.add(null);
 
         playdeck = new ArrayDeque<>();
+    }
+
+    public void updatePositions(Map<LightPlayer, Integer[]> rocketPositions) {
+        this.board_track=new ArrayList<>(Collections.nCopies(tracksize,Optional.empty()));
+
+        for(LightPlayer p : rocketPositions.keySet()){
+            int pos = rocketPositions.get(p)[0]; //contains rocket_position (literally the box)
+            int rank = rocketPositions.get(p)[1]; //contains player position in the ranking
+            p.getRocket().setPosition(pos);
+            board_track.set(pos,Optional.of(p.getRocket()));
+            p.setPosition(rank);
+        }
     }
 
     //I only need setRocket() and removeRocket  to place(or move) or remove a rocket at the given track index

@@ -8,6 +8,7 @@ import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
+import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.player.Ship;
 
@@ -406,6 +407,25 @@ public abstract class Server implements VirtualServer{
                         //Updates due to card's effect
                         effectUpdater.updateEffect();
                         client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                throw e;
+            }
+        }
+    }
+
+    @Override
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException,NoMoreToRemoveExc, InvalidStateExc {
+        synchronized (controller) {
+            try {
+                Player target = controller.getGame().getPlayerFromColor(color);
+                controller.getGame().improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
+                for (VirtualClient client : clients.values()) {
+                    try{
+                        client.reportImprovedCriterion(color,target.getValueFromCriterion(controller.getGame().getContext().getCurrentCriterion()));
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

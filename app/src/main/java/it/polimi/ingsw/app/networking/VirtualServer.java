@@ -31,4 +31,5 @@ public interface VirtualServer {
     void drawCard(PlayerColor color) throws IOException;
     //ResolvingCard
     void effect(PlayerColor color) throws IOException;
+    void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
 }

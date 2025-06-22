@@ -10,6 +10,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.concurrent.BlockingQueue;
@@ -308,6 +309,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
+            } catch (IOException e) {
+                viewQueue.add(()->view.displayException(e));
+            }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
@@ -453,9 +465,37 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
-    public void reportBasicCriterion(HashMap<PlayerColor, Integer> criterionResult) throws IOException {
+    public void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.reportBasicCriterion(criterionResult);
+        });
+    }
+
+    @Override
+    public void reportImprovedCriterion(PlayerColor color, int result) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportImprovedCriterion(color,result);
+        });
+    }
+
+    @Override
+    public void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateRocketPositions(rocketPositions);
+        });
+    }
+
+    @Override
+    public void updateCredits(Map<PlayerColor, Integer> credits) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateCredits(credits);
+        });
+    }
+
+    @Override
+    public void updatePlayers(List<PlayerColor> players) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updatePlayers(players);
         });
     }
 }

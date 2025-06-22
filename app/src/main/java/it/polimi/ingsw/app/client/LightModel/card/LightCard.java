@@ -101,15 +101,10 @@ public abstract class LightCard {
     }
     
     public void handleChoice(String input){ context.getCurrChoice().handle(this, input);}
-    public void handleBatteryChoice(String input){
-    }
-    public void handleCrewChoice(String input){
-    }
-    public void handleGoodsChoice(String input){
-    }
-    public void handleLandingPlanetChoice(String input){
-    }
-    public void handleYesOrNoChoice(String input){
-    }
+    public void handleBatteryChoice(String input){}
+    public void handleCrewChoice(String input){}
+    public void handleGoodsChoice(String input){}
+    public void handleLandingPlanetChoice(String input){}
+    public void handleYesOrNoChoice(String input){}
 
 }

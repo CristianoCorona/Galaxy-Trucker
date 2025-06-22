@@ -28,6 +28,8 @@ public class LightOpenSpace extends LightCard{
 
     @Override
     public void displayBatteryChoice() {
+        ResolvingCard.setReady();
+        //Stampa della potenza corrente
         ShipTUI.drawShip(game.getPlayerFromColor(view.getClient().getMyColor()).getShip()); //Draw yous ship, eventually we could print a list or something better
         System.out.println(TerminalHelper.ANSI_MAGENTA + "You could improve your Engine Power by using batteries" + TerminalHelper.ANSI_RESET);
         System.out.println("  I r_bat col_bat r_doubleEng c_doubleEng       -> improve");
@@ -45,7 +47,7 @@ public class LightOpenSpace extends LightCard{
             int row_doubleEng = Integer.parseInt(parts[3]);
             int col_doubleEng = Integer.parseInt(parts[4]);
             try{
-                view.getClient().improveCriterion(row_bat,col_bat,row_doubleEng,col_doubleEng); //TODO logic to force effect (maybe?). We surely need to handle the callback notification
+                view.getClient().improveCriterion(view.getClient().getMyColor(),row_bat,col_bat,row_doubleEng,col_doubleEng); //TODO logic to force effect (maybe?). We surely need to handle the callback notification
             } catch (IOException e){
                 view.getClient().displayException(e);
             }
@@ -57,7 +59,7 @@ public class LightOpenSpace extends LightCard{
     @Override
     public void show() {
         super.show();
-        context.toString(); //TODO stampa più bella
+        System.out.println(context.toString()); //TODO stampa più bella
         System.out.println("Type \"next\" to move forward: ");
         ResolvingCard.setReady();
     }
@@ -66,7 +68,7 @@ public class LightOpenSpace extends LightCard{
     public void reward() { //we are in the phase that will be crossed with the next effect -> reward hasn't been assigned yet
         super.reward();
         LightPlayer player = game.getContext().getPlayersInvolved().getFirst();//it will be just the one who is being processed
-        System.out.println(TerminalHelper.ANSI_GREEN + "Your engine power is:  " + TerminalHelper.ANSI_RESET + player.getEnginePower());
+        System.out.println(TerminalHelper.ANSI_GREEN + "Your engine power is:  " + TerminalHelper.ANSI_RESET + player.getValueFromCriterion(LightCriterionType.ENGINE_POWER));
         System.out.println("Type \"next\" to travel at the speed of light: ");
         ResolvingCard.setReady();
     }
