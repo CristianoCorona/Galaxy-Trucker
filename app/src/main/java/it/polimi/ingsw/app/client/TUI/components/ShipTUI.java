@@ -20,6 +20,11 @@ public class ShipTUI {
             System.out.printf("  %-4d", c);
         }
         System.out.println();
+        System.out.print("   ┌");
+        for (int c = 0; c < cols; c++) {
+            System.out.print("------");
+        }
+        System.out.println();
 
         for (int r = 0; r < rows; r++) {
 
