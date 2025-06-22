@@ -13,7 +13,7 @@ public class LightStructuralModule extends LightComponent{
             @JsonProperty("connection") LightConnector[] conn
     ){
         super(componentID,conn[0],conn[1],conn[2],conn[3]);
-        this.component_code = "Stru";
+        this.component_code = "Str";
     }
 
     @Override

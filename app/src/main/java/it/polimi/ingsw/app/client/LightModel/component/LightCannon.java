@@ -29,7 +29,7 @@ public class LightCannon extends LightComponent{
 
     @Override
     public String toString() {
-        return component_code + '\'' +
+        return component_code + '\n' +
                 strength;
     }
 

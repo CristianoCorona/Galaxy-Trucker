@@ -44,10 +44,9 @@ public class ComponentTUI {
         }
 
 
-        //convert in string[]
         String[] out = new String[6];
         for (int r = 0; r < 6; r++) {
-            out[r] = new String(matrix[r]);
+            out[r] = String.format("%-6s", new String(matrix[r]));
         }
         return out;
     }
@@ -68,14 +67,51 @@ public class ComponentTUI {
             case UNIVERSAL_PIPE -> '╬';
         };
 
+
     }
 
     //helper: draw list of components (need it in assembling phase)
     public static void drawList(List<LightComponent> list) {
         for (LightComponent c : list) {
             drawComponent(c);
-            System.out.print(" ");
+            //System.out.print(" ");
         }
         System.out.println();
+    }
+
+    public static String[] drawEmptyComponent(){
+        char[][] matrix = new char[6][6];
+        for (int r = 0; r < 6; r++) {
+            for(int c = 0; c < 6; c++){
+                if(c==0 && r==0){
+                    matrix[r][c] = '┌';
+                }
+                else if(c==0 && r==5){
+                    matrix[r][c]= '└';
+                }
+                else if(c==5 && r==0){
+                    matrix[r][c] = '┐';
+                }else if(c==5 && r==5){
+                    matrix[r][c] = '┘';
+                }
+                else if(c==0 || c==5 ){
+                    matrix[r][c] = '|';
+                }
+                else if(r==0 || r==5){
+                    matrix[r][c] = '-';
+                }
+                else{
+                    matrix[r][c] = ' ';
+                }
+            }
+        }
+        //┌ ┐ └ ┘
+
+
+        String[] out = new String[6];
+        for (int r = 0; r < 6; r++) {
+            out[r] = String.format("%-6s", new String(matrix[r]));
+        }
+        return out;
     }
 }
