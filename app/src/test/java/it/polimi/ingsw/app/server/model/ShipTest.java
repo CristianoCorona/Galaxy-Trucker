@@ -130,6 +130,9 @@ public class ShipTest {
         disconnected_ship2.weldComponent(c2_3,starting_row+1,starting_col);
         disconnected_ship2.weldComponent(c9_3,starting_row+1,starting_col+1);
         disconnected_ship2.weldComponent(c8_3,starting_row+1,starting_col+2);
+
+        int firstRowIndex = correct_ship1.getFirstRowIndex();
+        int firstColIndex = correct_ship1.getFirstColIndex();
     }
 
 
