@@ -44,6 +44,9 @@ public class FirstFlightTest {
         player3 = shipTest_Game.getPlayerFromColor(PlayerColor.BLUE);
         Ship ship3 = player3.getShip();
 
+        //invalidShip
+        Component invalidConn = new StructuralModule(smooth,smooth,smooth,smooth);
+
         //common
         Component cabin = new Cabin(two, one, one, smooth);
         Component fillerModule1 = new StructuralModule(smooth, uni, uni, smooth);
@@ -79,6 +82,7 @@ public class FirstFlightTest {
         ship1.weldComponent(destroyModule1, 1, 2); //to-be-destroyed component
         ship1.weldComponent(destroyModule2,3,2); //same
         ship1.weldComponent(destroyModule3,4,4); //same
+        ship1.weldComponent(invalidConn, 3, 1);
 
         //questo è il player2 con 4 connettori esposti
         ship2.weldComponent(upCargo2, 1, 3);
@@ -235,6 +239,8 @@ public class FirstFlightTest {
         player1.setPosition(2);
         player2.setPosition(3);
         player3.setPosition(1);
+        assertFalse(player2.isLapped(3));
+        assertTrue(player2.isLapped(2));
 
         assertThrows(InvalidStateExc.class, ()-> shipTest_Game.sellGoods());
 
@@ -394,6 +400,19 @@ public class FirstFlightTest {
 
         tested_game.orderActivePlayers();
         tested_game.drawCard(PlayerColor.GREEN);
+
+        //todo. da qui
+        Player player1 = shipTest_Game.getPlayerFromColor(PlayerColor.GREEN);
+
+        assertFalse(player1.isValidShip());
+        shipTest_Game.destroyComponent(PlayerColor.GREEN,3,1);
+
+        player1.destroyComponent(1,2);
+        player1.destroyComponent(3,2);
+        player1.destroyComponent(4,4);
+
+        assertTrue(shipTest_Game.getPlayerFromColor(PlayerColor.GREEN).isValidShip());
+
     }
 
     @Test
@@ -465,5 +484,26 @@ public class FirstFlightTest {
         tested_game.getPlayerFromColor(PlayerColor.GREEN).setShipReady(true);
         tested_game.setState(State.ASSEMBLING);
         assertThrows(AlreadyFinishedExc.class, ()-> tested_game.placeRocket(PlayerColor.GREEN,1));
+    }
+
+    @Test
+    void test_destroyComponent() throws IOException {
+
+        File jsonCardFile = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
+        shipTest_Game.setState(State.PREPARING_FLIGHT);
+        shipTest_Game.setDecks(jsonCardFile);
+        shipTest_Game.shufflePlayDeck();
+
+        shipTest_Game.setState(State.FLIGHT);
+        shipTest_Game.drawCard(PlayerColor.GREEN);
+
+        assertFalse(player1.isValidShip());
+        shipTest_Game.destroyComponent(PlayerColor.GREEN,3,1);
+
+        player1.destroyComponent(1,2);
+        player1.destroyComponent(3,2);
+        player1.destroyComponent(4,4);
+        assertTrue(shipTest_Game.getPlayerFromColor(PlayerColor.GREEN).isValidShip());
+
     }
 }
