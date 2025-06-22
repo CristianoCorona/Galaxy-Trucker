@@ -9,6 +9,7 @@ import java.util.HashMap;
 import java.util.Random;
 import java.util.Optional;
 
+
 public class Player {
 
     private final Rocket rocket;
@@ -121,7 +122,6 @@ public class Player {
         validShip = hasValidConnections && hasNoIslands;
     }
 
-
     public boolean isValidShip(){
         checkShip();
         return validShip;
@@ -231,6 +231,7 @@ public class Player {
         ship.componentToSideboard(currentPick);
 
         currentPick = null;
+        handFull = false;
     }
 
     public void fromSideboard(int index) throws HandFullExc, EmptyExc, AlreadyFinishedExc{
@@ -238,6 +239,7 @@ public class Player {
             throw new HandFullExc();
 
         currentPick = ship.componentFromSideboard(index);
+        handFull = true;
 
     }
 
