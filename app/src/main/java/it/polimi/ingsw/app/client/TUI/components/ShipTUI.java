@@ -13,30 +13,51 @@ public class ShipTUI {
 
         int rows = ship.getGridColLength(); //importante: lasciare così!
         int cols = ship.getGridRowLength();
+
+        // header
+        System.out.print("    ");
+        for (int c = 0; c < cols; c++) {
+            System.out.printf("  %-4d", c);
+        }
+        System.out.println();
+
         for (int r = 0; r < rows; r++) {
 
             StringBuilder[] lines = new StringBuilder[6];
             for (int i = 0; i < 6; i++) lines[i] = new StringBuilder();
 
             for (int c = 0; c < cols; c++) {
+
                 if (!cons[r][c]) {
                     // not valid
-                    //for (int i = 0; i < 6; i++) lines[i].append("      ");
-                    lines[1].append("      ");
+                    for (int i = 0; i < 6; i++) lines[i].append("      ");
+                    //lines[1].append("      ");
                 } else {
                     Optional<LightComponent> opt = ship.getComponent(r, c);
                     if (opt.isEmpty()) {
-                        //for (int i = 0; i < 6; i++) lines[i].append("[    ]");
-                        //TODO componentTUI.dispEmptyComponent();
-                        lines[1].append("[    ]");
+                        String[] comp = ComponentTUI.drawEmptyComponent();
+                        for (int i = 0; i < 6; i++){
+                            lines[i].append(comp[i]);
+                        }
                     } else {
                         // draw component
                         String[] comp = ComponentTUI.getAscii6(opt.get());
-                        for (int i = 0; i < 6; i++) lines[i].append(comp[i]);
+                        for (int i = 0; i < 6; i++){
+                            lines[i].append(comp[i]);
+                        }
                     }
                 }
             }
-            for (int i = 0; i < 6; i++) System.out.println(lines[i]);
+            for (int i = 0; i < 6; i++) {
+                if (i == 2) {
+
+                    System.out.printf("%-3d|", r);
+                }else {
+                    System.out.print("   |");
+                }
+
+                System.out.println(lines[i]);
+            }
         }
     }
 }
