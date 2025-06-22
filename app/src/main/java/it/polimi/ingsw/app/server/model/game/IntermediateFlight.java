@@ -4,6 +4,7 @@ import java.io.InputStream;
 import java.util.Collections;
 import java.io.File;
 
+import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayDeque;
@@ -11,7 +12,7 @@ import java.util.Deque;
 import java.util.ArrayList;
 
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
-import it.polimi.ingsw.app.server.model.cards.Card;
+import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.components.*;
@@ -21,8 +22,9 @@ import java.io.IOException;
 
 public class IntermediateFlight extends Game {
     private final int hourglass_flips = 2;
-    private final int tracksize = 18;
-    private final int[] starting_positions = {0, 1, 2, 4};
+    private final int tracksize = 24;
+    private final int[] starting_positions = {0, 1, 3, 6};
+
     public IntermediateFlight(){
         super();
         this.type = "IntermediateFlight";
@@ -76,7 +78,7 @@ public class IntermediateFlight extends Game {
        Collections.shuffle(component_list);
        ArrayDeque<Component> secret_pile = new ArrayDeque<>();
        for (Component component : component_list){ 
-           int iter = (int) Math.random() * 4;
+           int iter = (int) (Math.random() * 4);
            for ( ; iter > 0; iter--)
                component.rightRotate();
            secret_pile.add(component);
@@ -90,6 +92,11 @@ public class IntermediateFlight extends Game {
        ObjectMapper mapper = new ObjectMapper();
        ArrayList<Card> lvl1 = new ArrayList<>();
        ArrayList<Card> lvl2 = new ArrayList<>();
+
+       mapper.setInjectableValues(new InjectableValues.Std()
+               .addValue(Game.class, this)
+               .addValue(Context.class, context)
+       );
 
        try {
            JsonNode aux = mapper.readTree(jsonfile);
@@ -113,8 +120,8 @@ public class IntermediateFlight extends Game {
        Collections.shuffle(lvl1);
        Collections.shuffle(lvl2);
 
-       ArrayList<Card> scrydeck = new ArrayList<>();
        for (int index = 0; index < 3; index++) {
+           ArrayList<Card> scrydeck = new ArrayList<>();
            scrydeck.add(lvl1.get(0));
            lvl1.remove(0);
 
@@ -140,6 +147,9 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void componentToSideBoard(PlayerColor color) throws HandEmptyExc ,NoMoreSpaceExc, WrongItemExc{
+       if(curr_state != State.ASSEMBLING){
+           throw new InvalidStateExc();
+       }
        checkInputPlayer(color);
        Player target = starting_player.get(color);
 
@@ -149,6 +159,9 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void componentFromSideBoard(PlayerColor color, int index) throws InvalidSpaceExc, HandFullExc, AlreadyFinishedExc{
+       if(curr_state != State.ASSEMBLING){
+           throw new InvalidStateExc();
+       }
        checkInputPlayer(color);
        Player target = starting_player.get(color);
 
@@ -158,7 +171,10 @@ public class IntermediateFlight extends Game {
 
    @Override
    public void scryPrepDeck(PlayerColor color, int index) throws HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
-       checkInputPlayer(color);
+       if(curr_state != State.ASSEMBLING){
+           throw new InvalidStateExc();
+       }
+        checkInputPlayer(color);
        Player target = starting_player.get(color);
 
        if(target.getFullHand())
@@ -170,11 +186,15 @@ public class IntermediateFlight extends Game {
        flightboard.setScryDeck(null, index);
        target.setScryDeck(scry_deck);
        target.setDeckIndex(index);
+       target.setFullHand(true);
 
    }
 
    @Override
    public void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc, IllegalStateException {
+       if(curr_state != State.ASSEMBLING){
+           throw new InvalidStateExc();
+       }
        checkInputPlayer(color);
        Player target = starting_player.get(color);
        if(!active_players.contains(target))
@@ -189,6 +209,7 @@ public class IntermediateFlight extends Game {
        flightboard.setScryDeck(aux, target.getDeckIndex());
        target.setScryDeck(null);
        target.setDeckIndex(-1);
+       target.setFullHand(false);
    } 
 
    @Override
@@ -242,5 +263,10 @@ public class IntermediateFlight extends Game {
        }
        if(winner != null)
            winner.addCredits(4);
+   }
+
+   @Override
+   public boolean isFirstFlight(){
+        return false;
    }
 }
