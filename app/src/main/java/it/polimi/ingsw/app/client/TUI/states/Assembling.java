@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
@@ -111,7 +112,13 @@ public class Assembling extends TUIState {
                 System.out.println("Press Enter to continue...");
                 break;
             }
-            case "H" -> game.flipHourGlass(playerColor); //TODO Da implementare
+            case "H" -> {
+    try {
+        game.flipHourGlass(playerColor); //TODO Da implementare
+    } catch (CannotFlipHourglassExc e) {
+        System.out.println(e.getMessage());
+    }
+            }
             case "V" -> {
                 if(parts.length < 2){
                     System.out.println("Invalid command! Type V <color>. example: V red");

@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
-import it.polimi.ingsw.app.networking.rmi.EffectUpdater;
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;

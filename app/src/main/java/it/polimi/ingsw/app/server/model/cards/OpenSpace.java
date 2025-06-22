@@ -1,6 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
-import it.polimi.ingsw.app.networking.rmi.EffectUpdater;
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.*;

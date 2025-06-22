@@ -1,4 +1,4 @@
-package it.polimi.ingsw.app.networking.rmi;
+package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualClient;
@@ -63,10 +63,15 @@ public class EffectUpdater {
                 for (Player p: game.getContext().getPlayersInvolved()){
                     for(VirtualClient client : clients){
                         if(game.getContext().getCurrentCriterion())
-                            client.updateChoiceResult()
+                            client.updateChoiceResult();
                     }
                 }
             }
+            case CREW_CHOICE -> {}
+            case GOODS_CHOICE -> {}
+            case LANDINGPLANET_CHOICE -> {}
+            case YESORNO_CHOICE -> {}
+            default -> {} // we should never find ourself in this situation
         }
     }
 
