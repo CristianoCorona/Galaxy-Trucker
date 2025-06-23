@@ -106,6 +106,7 @@ public enum State{
             game.orderActivePlayers();
             game.shufflePlayDeck();
             game.updatePreviousState();
+            game.orderActivePlayers();
             game.setState(State.FLIGHT);
         }
     }, 

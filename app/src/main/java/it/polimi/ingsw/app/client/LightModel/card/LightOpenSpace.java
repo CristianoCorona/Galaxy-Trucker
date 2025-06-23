@@ -5,6 +5,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.client.TUI.components.CardTUI;
+import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.states.ResolvingCard;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
@@ -59,7 +61,8 @@ public class LightOpenSpace extends LightCard{
     @Override
     public void show() {
         super.show();
-        System.out.println(context.toString()); //TODO stampa più bella
+        CardTUI.drawCard(this);
+        FlightBoardTUI.draw(game.getFlightboard());
         System.out.println("Type \"next\" to move forward: ");
         ResolvingCard.setReady();
     }
@@ -68,6 +71,7 @@ public class LightOpenSpace extends LightCard{
     public void reward() { //we are in the phase that will be crossed with the next effect -> reward hasn't been assigned yet
         super.reward();
         LightPlayer player = game.getContext().getPlayersInvolved().getFirst();//it will be just the one who is being processed
+        FlightBoardTUI.draw(game.getFlightboard());
         System.out.println(TerminalHelper.ANSI_GREEN + "Your engine power is:  " + TerminalHelper.ANSI_RESET + player.getValueFromCriterion(LightCriterionType.ENGINE_POWER));
         System.out.println("Type \"next\" to travel at the speed of light: ");
         ResolvingCard.setReady();

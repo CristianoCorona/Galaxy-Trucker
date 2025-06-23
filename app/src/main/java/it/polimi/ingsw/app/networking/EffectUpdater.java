@@ -89,9 +89,9 @@ public class EffectUpdater {
 
         Map <PlayerColor,Integer> credits = new HashMap<>();
         Map <PlayerColor,Integer[]> rocketPositions = new HashMap<>();
-        Integer[] pos_arr = new Integer[2]; //Array containing 1) rocket position on the board 2)player position in the game
 
         for (Player player : game.getActive_players()){
+            Integer[] pos_arr = new Integer[2]; //Array containing 1) rocket position on the board 2)player position in the game
             credits.put(player.getRocket().getColor(), player.getCredits());
             pos_arr[0] = player.getRocket().getPosition();
             pos_arr[1] = player.getPosition();
@@ -100,8 +100,8 @@ public class EffectUpdater {
 
         for(VirtualClient client : clients){
             try {
-                client.updateRocketPositions(rocketPositions); //TODO
-                client.updateCredits(credits); //TODO
+                client.updateRocketPositions(rocketPositions);
+                client.updateCredits(credits);
                 //TODO ragiona con i goods! In teoria c'è la goods choice di mezzo -> l'update arriva a seguito di quello
             } catch (IOException e){
                 throw new RuntimeException(e);

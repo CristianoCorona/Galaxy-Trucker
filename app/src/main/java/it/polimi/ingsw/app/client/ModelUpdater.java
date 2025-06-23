@@ -201,6 +201,7 @@ public class ModelUpdater implements VirtualClient {
         LightPlayer finished = game.getPlayerFromColor(color);
         finished.setShipReady(true);
         game.placeRocket(finished,position);
+        game.orderActivePlayers();
     }
 
     @Override

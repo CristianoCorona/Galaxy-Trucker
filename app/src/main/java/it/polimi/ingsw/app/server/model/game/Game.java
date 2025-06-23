@@ -330,6 +330,8 @@ public abstract class Game{
         if(curr_state != State.FLIGHT)
             throw new InvalidStateExc();
 
+        orderActivePlayers();
+
         if(!target.equals(active_players.getFirst()))
             throw new IllegalArgumentException("This player is not first, so he cannot draw a new card");
 

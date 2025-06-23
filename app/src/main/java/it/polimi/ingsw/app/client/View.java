@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client;
 
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public abstract class View {

@@ -6,12 +6,15 @@ import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.components.CardTUI;
+import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
+import javafx.scene.effect.Light;
 
 import java.io.IOException;
 
@@ -58,7 +61,16 @@ public class ResolvingCard extends TUIState {
 
     @Override
     public void waitState() {
-        game.getContext().toString(); //generic print for now
+        CardTUI.drawCard(game.getContext().getCurrentCard());
+        System.out.println(TerminalHelper.ANSI_MAGENTA + "Players involved:");
+        for(LightPlayer p : game.getContext().getPlayersInvolved()){
+            System.out.println("* "+p.getRocket().getColor());
+            ShipTUI.drawShip(p.getShip());
+            if(game.getContext().getCurrentCriterion()!=null)
+                System.out.println(TerminalHelper.ANSI_CYAN + "Current criterion value:"+TerminalHelper.ANSI_RESET+p.getValueFromCriterion(game.getContext().getCurrentCriterion()));
+        }
+        FlightBoardTUI.draw(game.getFlightboard());
+
         //TODO ragionare se serve visitor o è comune a tutte la carte -> facciamo una stampa generica: flightboard + context + navi involved + stats (enginePower,...)
     }
 
@@ -100,6 +112,13 @@ public class ResolvingCard extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        return new Flight(model,playerColor,client); //TODO rifletti su quando si va in Validation!
+        if(game.getState().equals(State.RESOLVING_CARD))
+            return new ResolvingCard(model,playerColor,client);
+        if(game.getState().equals(State.FLIGHT))
+            return new Flight(model,playerColor,client);
+        if(game.getState().equals(State.VALIDATION))
+            return new Validation(model,playerColor,client);
+        else
+            throw new RuntimeException("Invalid state exception");
     }
 }

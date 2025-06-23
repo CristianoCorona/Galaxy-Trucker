@@ -79,7 +79,7 @@ public abstract class LightCard {
         System.out.println("setUp");
     }
     public void show(){
-        System.out.println("show");
+        System.out.println("\uD83D\uDE80YOUR TURN\uD83D\uDE80");
     }
     public void criterion(){
         System.out.println("criterion");

@@ -9,7 +9,6 @@ import java.util.HashMap;
 import java.util.Random;
 import java.util.Optional;
 
-
 public class Player {
 
     private final Rocket rocket;
@@ -48,7 +47,6 @@ public class Player {
         this.ship = new Ship(constraints);
         this.rocket = new Rocket(this, color);
     }
-
 
     public boolean getFullHand(){
         return handFull;
@@ -93,16 +91,13 @@ public class Player {
         this.shipReady = shipReady;
     }
 
-    public boolean getShipReady(){
-        return shipReady;
-    }
+    public boolean getShipReady() {return this.shipReady;}
 
-    public boolean getShipSafe(){ return this.shipSafe; }
+    public boolean getShipSafe() {return this.shipSafe;}
 
-    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe; }
+    public void setShipSafe(boolean shipSafe) { this.shipSafe = shipSafe;}
 
-
-    public boolean isShipEquipped() {
+    public boolean isShipEquipped() { //da usare in PreparingFlight
         ArrayList<Component> cabins = ship.getComponents_map().getOrDefault("Cabin", new ArrayList<>());
         shipReady = true;
 
@@ -121,6 +116,7 @@ public class Player {
 
         validShip = hasValidConnections && hasNoIslands;
     }
+
 
     public boolean isValidShip(){
         checkShip();
