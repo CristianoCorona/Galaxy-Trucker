@@ -345,4 +345,15 @@ public class SocketServerHandler implements VirtualServerSocket{
         output.println(json);
         output.flush();
     }
+
+    @Override
+    public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_crew_choice");
+        map.put("params", new Object[]{color.ordinal(),row,col,num});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
 }

@@ -462,4 +462,26 @@ public class RmiServer extends Server implements VirtualServerRmi{
             }
         }
     }
+
+    @Override
+    public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws RemoteException {
+        synchronized (controller){
+            try {
+                controller.getGame().handleChoice(color,true,0,0,row,col,num);
+                for(VirtualClient client : clients.values()){
+                    try {
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                throw e;
+            }
+        }
+    }
 }

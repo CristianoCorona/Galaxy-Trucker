@@ -61,7 +61,7 @@ public enum Choice {
             if(choice){
                 Optional<Component> cabin = player.getShip().getFromGrid(row_target,col_target);
                 if(cabin.isPresent() && cabin.get().getComponentCode().equals("Cabin")){
-                        player.removeFromComponent(row_target,col_target,num); //todo: removeFromComponent?
+                        player.removeFromComponent(row_target,col_target,num);
                 }
                 else{
                     throw(new InvalidComponentExc("Not a Cabin"));

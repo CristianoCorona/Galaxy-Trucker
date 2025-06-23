@@ -162,7 +162,7 @@ public class Player {
 
         int total = 0;
         for (Component component : components) {
-            if(criterion == CriterionType.CREW_NUMBER && component.getType() == Type.HUMAN) { //Counts only (human) crewmates
+            if(criterion == CriterionType.CREW_NUMBER) {
                 total += component.getPrimaryInfo();
             } else {
                 //For the other criterions (cannonPower, enginePower)

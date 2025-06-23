@@ -120,7 +120,13 @@ public class SocketClientHandler implements VirtualClientSocket{
                      int col_comp = Integer.parseInt(params.get(4));
                      server.improveCriterion(color,row_bat,col_bat,row_comp,col_comp);
                      break;
-
+                 case "handle_crew_choice":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     int row_cab = Integer.parseInt(params.get(1));
+                     int col_cab = Integer.parseInt(params.get(2));
+                     int num = Integer.parseInt(params.get(3));
+                     server.handleCrewChoice(color,row_cab,col_cab,num);
+                     break;
                  default : System.err.println("[INVALID MESSAGE]");
             }
 

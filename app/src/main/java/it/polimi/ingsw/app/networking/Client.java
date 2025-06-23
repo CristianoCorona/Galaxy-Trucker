@@ -20,7 +20,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected String nickname;
     protected PlayerColor myColor;
     protected ModelUpdater modelUpdater = new ModelUpdater();
-    public static View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    static protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
     protected Thread updaterThread;
     protected Thread viewThread;
     static protected BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();
@@ -314,9 +314,19 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
-            } catch (IOException e) {
-                viewQueue.add(()->view.displayException(e));
+            } catch (Exception e) {
+                view.handleException(e);
             }
+        });
+    }
+
+    @Override
+    public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleCrewChoice(color,row,col,num);
+            } catch (Exception e) {
+                view.handleException(e);             }
         });
     }
 

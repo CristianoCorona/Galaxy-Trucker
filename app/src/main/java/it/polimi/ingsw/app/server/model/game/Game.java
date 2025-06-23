@@ -377,6 +377,19 @@ public abstract class Game{
             effect(color); //if the player cannot improve anymore we can automatically move on TODO we are assuming that this work for every card -> one player improves his stats at a time; if we realize this is not the case we can leverage the handleBatteryInput polymorphism in cards
     }
 
+    public void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num){
+        checkInputPlayer(color);
+        Player target = starting_player.get(color);
+
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        if(!context.getPlayersInvolved().contains(target))
+            throw new IllegalArgumentException("This player is not involved");
+
+        context.getCurrentCard().handleCrewChoice(this,target,choice,row_bat,col_bat,row_comp,col_comp,num);
+    }
+
 
     /**ENDGAME**/
     public abstract void assignPodiumBonus() throws InvalidStateExc; 

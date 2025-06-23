@@ -1,118 +1,32 @@
 [
   {
-    "type": "DoubleEngine",
-    "componentID": 119,
+    "type": "Cabin",
+    "componentID": 20,
     "connection":[
-      {"type": "OnePipe"},
       {"type": "SmoothSide"},
+      {"type": "UniversalPipe"},
+      {"type": "OnePipe"},
+      {"type": "OnePipe"}
+    ]
+  },
+  {
+    "type": "Cabin",
+    "componentID": 21,
+    "connection":[
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
       {"type": "SmoothSide"},
       {"type": "SmoothSide"}
     ]
   },
   {
-    "type": "DoubleEngine",
-    "componentID": 120,
-    "connection":[
-      {"type": "OnePipe"},
-      {"type": "OnePipe"},
-      {"type": "SmoothSide"},
-      {"type": "OnePipe"}
-    ]
-  },
-  {
-    "type": "DoubleEngine",
-    "componentID": 121,
+    "type": "Cabin",
+    "componentID": 22,
     "connection":[
       {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "SmoothSide"},
-      {"type": "OnePipe"}
-    ]
-  },
-  {
-    "type": "DoubleEngine",
-    "componentID": 122,
-    "connection":[
-      {"type": "OnePipe"},
-      {"type": "SmoothSide"},
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"}
-    ]
-  },
-  {
-    "type": "DoubleEngine",
-    "componentID": 123,
-    "connection":[
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"}
-    ]
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 45,
-    "connection":[
       {"type": "TwoPipe"},
-      {"type": "OnePipe"},
-      {"type": "TwoPipe"},
-      {"type": "OnePipe"}
-    ],
-    "maxCapacity": 2
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 46,
-    "connection":[
-      {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "TwoPipe"},
-      {"type": "OnePipe"}
-    ],
-    "maxCapacity": 2
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 47,
-    "connection":[
-      {"type": "UniversalPipe"},
-      {"type": "OnePipe"},
       {"type": "SmoothSide"},
       {"type": "SmoothSide"}
-    ],
-    "maxCapacity": 2
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 48,
-    "connection":[
-      {"type": "UniversalPipe"},
-      {"type": "OnePipe"},
-      {"type": "OnePipe"},
-      {"type": "OnePipe"}
-    ],
-    "maxCapacity": 2
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 49,
-    "connection":[
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "SmoothSide"}
-    ],
-    "maxCapacity": 2
-  },
-  {
-    "type": "BatteryComponent",
-    "componentID": 50,
-    "connection":[
-      {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "OnePipe"},
-      {"type": "TwoPipe"}
-    ],
-    "maxCapacity": 2
+    ]
   }
 ]

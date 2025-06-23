@@ -1,11 +1,11 @@
 [
   {
-    "name": "OpenSpace",
+    "name": "AbandonedShip",
     "firstFlight": true,
     "level": 1,
-    "lostDays": 0,
-    "rewardCredits": 0,
-    "lostThings":0,
-    "image": "GT-cards-I-IT_015.jpg"
+    "lostDays": 1,
+    "rewardCredits": 4,
+    "lostThings": 3,
+    "image": "GT-cards-I-IT_0118.jpg"
   }
 ]

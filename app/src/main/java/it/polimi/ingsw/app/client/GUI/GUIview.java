@@ -10,6 +10,7 @@ import javafx.application.Application;
 public class GUIview extends View {
     public GUIview(Client client){
         super(client);
+
     }
 
     @Override
