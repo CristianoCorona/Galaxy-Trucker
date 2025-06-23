@@ -2,6 +2,8 @@ package it.polimi.ingsw.app.client.TUI.components;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
+import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 
 import java.util.List;
 
@@ -29,10 +31,29 @@ public class ComponentTUI {
         }
 
         //put connectors on the matrix
-        matrix[0][3] = northSym;
+        matrix[0][3] = northSym ;
         matrix[3][0] = westSym;
         matrix[5][3] = southSym;
         matrix[3][5] = eastSym;
+
+
+
+        Orientation or=comp.getOrientation();
+        switch(or){
+            case NORTH:
+                matrix[0][4]='↑';
+                break;
+            case WEST:
+                matrix[4][0]='←';
+                break;
+            case SOUTH:
+                matrix[5][4]='↓';
+                break;
+            case EAST:
+                matrix[4][5]='→';
+                break;
+
+        }
 
         //center area 4*4
         String[] centerLines = comp.toString().split("\n");
