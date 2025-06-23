@@ -13,6 +13,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.model.player.Ship;
 
 import java.io.IOException;
+import java.rmi.RemoteException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -305,6 +306,7 @@ public abstract class Server implements VirtualServer{
                 //TODO se si avanza di stato (ultimo player piazza il razzo) bisogna notificarlo a tutti e andare in verification
 
                 for (VirtualClient client : clients.values()) {
+                    client.reportPlayerPlacedRocket(color, position);
                     try {
                         State curr = controller.getGame().getCurr_state();
                         switch (curr) {
@@ -318,14 +320,12 @@ public abstract class Server implements VirtualServer{
                                 break;
                             }
                             case PREPARING_FLIGHT -> { //tutte le navi vanno && IntermediateFlight
-
+                                //TODO
                             }
                             case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
-                                client.reportPlayerPlacedRocket(color, position);
                                 client.updateState(curr);
                             }
                             default -> { //still in ASSEMBLING
-                                client.reportPlayerPlacedRocket(color, position);
                                 break;
                             }
                         }
@@ -427,6 +427,11 @@ public abstract class Server implements VirtualServer{
                 for (VirtualClient client : clients.values()) {
                     try{
                         client.reportImprovedCriterion(color,target.getValueFromCriterion(controller.getGame().getContext().getCurrentCriterion()));
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

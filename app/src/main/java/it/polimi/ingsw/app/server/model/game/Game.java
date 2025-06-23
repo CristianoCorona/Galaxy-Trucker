@@ -279,7 +279,7 @@ public abstract class Game{
 
 
         flightboard.placeRocket(position, target.getRocket());
-
+        orderActivePlayers();
         
         target.setShipReady(true);
 
@@ -372,7 +372,9 @@ public abstract class Game{
         if(!curr_state.equals(State.RESOLVING_CARD))
             throw new InvalidStateExc();
 
-        starting_player.get(color).improveCriterion(row_comp,col_comp,row_bat,col_bat);
+        starting_player.get(color).improveCriterion(context.getCurrentCriterion(),row_comp,col_comp,row_bat,col_bat);
+        if(!getPlayerFromColor(color).getChoiceNeeded())
+            effect(color); //if the player cannot improve anymore we can automatically move on TODO we are assuming that this work for every card -> one player improves his stats at a time; if we realize this is not the case we can leverage the handleBatteryInput polymorphism in cards
     }
 
 

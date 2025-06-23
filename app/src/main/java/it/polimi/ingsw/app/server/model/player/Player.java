@@ -4,10 +4,8 @@ import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Random;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 public class Player {
 
@@ -29,6 +27,7 @@ public class Player {
     private int cannonPower=0;
     private int enginePower=0;
     private int crewmatesNumber=0;
+    private Set<Component> usedForImprovement = new HashSet<>();
 
     public Player(PlayerColor color, String nickname, boolean[][] constraints) {
 
@@ -311,20 +310,61 @@ public class Player {
         return ship;
     }
 
-    public void improveCriterion(int row_improve, int col_improve, int row_battery, int col_battery) throws NoMoreToRemoveExc { //TODO deve settare il booleano choiceNeeded se il criterio non è più migliorabile
+    public Set<Component> getUsedForImprovement() {
+        return usedForImprovement;
+    }
+
+    public void resetUsedForImprovement() {
+        usedForImprovement.clear();
+    }
+
+    public void improveCriterion(CriterionType criterion, int row_improve, int col_improve, int row_battery, int col_battery) throws NoMoreToRemoveExc { //TODO deve settare il booleano choiceNeeded se il criterio non è più migliorabile
         Optional<Component> batteryComponent = ship.getFromGrid(row_battery, col_battery);
+        if(batteryComponent.isEmpty()) {
+            throw new EmptyExc();
+        }
+        if(!batteryComponent.get().getComponentCode().equals("BatteryComponent")){
+            throw new InvalidComponentExc("Not a valid battery component");
+        }
         int numBatteries = batteryComponent.get().getPrimaryInfo();
         Optional<Component> activatedComponent = ship.getFromGrid(row_improve, col_improve);
+        if (activatedComponent.isEmpty()) {
+            throw new EmptyExc();
+        }
+        if(numBatteries==0){
+            throw new InvalidComponentExc("Not enough batteries in this BatteryComponent");
+        }
 
-        if (numBatteries != 0){
-            batteryComponent.get().removeUnit(1);
-            if(activatedComponent.get().getComponentCode().equals("DoubleCannon")){
-                cannonPower += activatedComponent.get().getPrimaryInfo();
-            }
-            else if (activatedComponent.get().getComponentCode().equals("DoubleEngine")){
+        switch(criterion){
+            case ENGINE_POWER -> {
+                if(!activatedComponent.get().getComponentCode().equals("DoubleEngine")){
+                    throw new InvalidComponentExc("You should use a DoubleEngine!");
+                }
+                if(usedForImprovement.contains(activatedComponent.get())){
+                    throw new InvalidComponentExc("You already used this DoubleEngine in this round");
+                }
+                usedForImprovement.add(activatedComponent.get());
+                batteryComponent.get().removeUnit(1);
                 enginePower += activatedComponent.get().getPrimaryInfo();
+                if(usedForImprovement.equals(new HashSet<>(ship.getComponents_map().get("DoubleEngine"))) || !hasBatteries()){ //if there's no battery left or he used every doubleComponent in his ship no choice is required anymore
+                    choiceNeeded = false;
+                }
             }
-            else throw new InvalidComponentExc("Invalid component for this improvement");
+            case CANNON_POWER -> {
+                if(!activatedComponent.get().getComponentCode().equals("DoubleCannon")){
+                    throw new InvalidComponentExc("You should use a DoubleCannon!");
+                }
+                if(usedForImprovement.contains(activatedComponent.get())){
+                    throw new InvalidComponentExc("You already used this DoubleCannon in this round");
+                }
+                usedForImprovement.add(activatedComponent.get());
+                batteryComponent.get().removeUnit(1);
+                cannonPower += activatedComponent.get().getPrimaryInfo();
+                if(usedForImprovement.equals(new HashSet<>(ship.getComponents_map().get("DoubleCannon"))) || !hasBatteries()){
+                    choiceNeeded = false;
+                }
+            }
+            default -> { throw new RuntimeException("Nothing to improve");}
         }
     }
 

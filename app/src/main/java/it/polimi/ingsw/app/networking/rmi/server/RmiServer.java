@@ -448,6 +448,11 @@ public class RmiServer extends Server implements VirtualServerRmi{
                 for (VirtualClient client : clients.values()) {
                     try{
                         client.reportImprovedCriterion(color,target.getValueFromCriterion(controller.getGame().getContext().getCurrentCriterion()));
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }

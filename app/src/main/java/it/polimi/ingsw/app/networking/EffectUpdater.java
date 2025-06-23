@@ -64,21 +64,21 @@ public class EffectUpdater {
     }
     //updateChoiceResult(PlayerColor color, int result, int row_, )
     public void updateChoice(){ //TODO aggiorna applicando l'effetto della scelta
-        switch(game.getContext().getChoice()){
+        /*switch(game.getContext().getChoice()){
             case BATTERY_CHOICE -> {
-                /*for (Player p: game.getContext().getPlayersInvolved()){
+                for (Player p: game.getContext().getPlayersInvolved()){
                     for(VirtualClient client : clients){
                         if(game.getContext().getCurrentCriterion())
                             client.updateChoiceResult();
                     }
-                }*/
+                }
             }
             case CREW_CHOICE -> {}
             case GOODS_CHOICE -> {}
             case LANDINGPLANET_CHOICE -> {}
             case YESORNO_CHOICE -> {}
             default -> {} // we should never find ourself in this situation
-        }
+        }*/
     }
 
     public void updatePenalty(){ //TODO aggiorna applicando la penalità

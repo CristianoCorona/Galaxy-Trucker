@@ -39,12 +39,8 @@ public class OpenSpace extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        if(player.getShip().getFromGrid(row_target,col_target).isEmpty() || !player.getShip().getFromGrid(row_target,col_target).get().getComponentCode().equals("DoubleEngine")) throw new InvalidComponentExc("Not a DoubleEngine");
-
-        context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
-        player.improveCriterion(row_target,col_target,row_battery,col_battery);
-        usedDoubleEngines.add(player.getShip().getFromGrid(row_target,col_target).get());
         if(usedDoubleEngines.equals(currentPlayer.getShip().getComponents_map().get("DoubleEngine"))||!currentPlayer.hasBatteries()){
+            player.setChoiceNeeded(false);
             effect(); //forced to move to the next phase
         }
     }
@@ -94,9 +90,8 @@ public class OpenSpace extends Card {
 
     @Override
     public void choice() {
-        //current player is satisfied; we can reward him AND he is not required to choose anymore!
-        super.choice();
-        currentPlayer.setChoiceNeeded(false);
+        //current player is satisfied or is not able to improve anymore; we can reward him   super.choice();
+        currentPlayer.setChoiceNeeded(false); //important; he might have chosen to stop improving even tho he could have continued
         context.setCurrentContextType(ContextType.REWARD);
         effect();
     }
