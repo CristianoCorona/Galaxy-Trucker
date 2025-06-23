@@ -10,12 +10,15 @@ import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 
@@ -23,7 +26,7 @@ import java.util.ResourceBundle;
 public class LoginController extends View implements Initializable {
 
     @FXML private VBox nicknamePane,colorPane,joinPane,flightModePane;
-    @FXML private TextField nicknameField;
+    @FXML private TextField nicknameField , commandField;
     @FXML private Button connectButton, colorButton, joinButton, createButton,firstFlightButton,intermediateFlightButton;
     @FXML private ComboBox<PlayerColor> colorCombo;
     @FXML private Label statusLabel, nicknameError;
@@ -46,9 +49,45 @@ public class LoginController extends View implements Initializable {
     @Override
     public void display() {
         Platform.runLater(()->{
-                //todo
+            nicknamePane.setVisible(false);
+            colorPane.setVisible(false);
+            joinPane.setVisible(false);
+            flightModePane.setVisible(false);
+
+            if(createGame){
+                showHostPrompt();
+            }else{
+                showWaiting();
+            }
+
         });
     }
+
+    private void showHostPrompt(){
+        statusLabel.setText("Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!");
+        statusLabel.setVisible(true);
+        statusLabel.setManaged(true);
+
+        commandField.setVisible(true);
+        commandField.setManaged(true);
+        commandField.clear();
+        commandField.requestFocus();
+
+
+        commandField.setOnAction(e -> {
+            if ("go".equalsIgnoreCase(commandField.getText().trim())) {
+                try {
+                    client.startGame();
+                } catch (Exception ex) {
+                    displayException(ex);
+                }
+            } else {
+
+                commandField.clear();
+            }
+        });
+    }
+
 
     @Override
     public void displayException(Exception e) {
@@ -63,8 +102,13 @@ public class LoginController extends View implements Initializable {
     }
 
     @Override
-    public void waitState() {
-        //todo
+    public void waitState() {       //todo: fare come in tui, mostra tipo partita, giocatori ecc
+        statusLabel.setText("will start the game as soon as everyone's ready!");
+        statusLabel.setVisible(true);
+        statusLabel.setManaged(true);
+
+        commandField.setVisible(false);
+        commandField.setManaged(false);
     }
 
     @Override
@@ -79,6 +123,10 @@ public class LoginController extends View implements Initializable {
 
     @FXML
     public void initialize(URL url, ResourceBundle resourceBundle) {   //in teoria da lasciare, specifiche JavaFx per caricamento FXML
+        statusLabel.setVisible(false);
+        statusLabel.setManaged(false);
+        commandField.setVisible(false);
+        commandField.setManaged(false);
         //initialize color
         colorCombo.getItems().addAll(PlayerColor.values());
 
@@ -128,6 +176,11 @@ public class LoginController extends View implements Initializable {
 
         Platform.runLater(this::start_view);        //metodo JavaFX che gestisce thread  (quando puoi esegui start_view())
 
+        statusLabel.setVisible(false);
+        statusLabel.setManaged(false);
+        commandField.setVisible(false);
+        commandField.setManaged(false);
+
     }
 
     private void showColorPane(){
@@ -165,7 +218,7 @@ public class LoginController extends View implements Initializable {
         try{
             client.createGame(mode,nickname,color);
         }catch(Exception e){
-            e.printStackTrace();         //todo: si possono migliorare grafiche catch
+            e.printStackTrace();
         }
     }
 
@@ -177,6 +230,15 @@ public class LoginController extends View implements Initializable {
     public LoginController(){
         super(null);    //dava problemi, FXMLLoader è noioso lasciare
     }
+    private void showWaiting() {
+        statusLabel.setText("will start the game as soon as everyone's ready!\"");
+        statusLabel.setVisible(true);
+        statusLabel.setManaged(true);
+
+        commandField.setVisible(false);
+        commandField.setManaged(false);
+    }
+
 
 
 }

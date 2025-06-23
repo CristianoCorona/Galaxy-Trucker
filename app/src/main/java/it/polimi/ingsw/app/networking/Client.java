@@ -439,4 +439,8 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.updateContext(context);
         });
     }
+
+    public void setModelUpdater(ModelUpdater model) {
+        modelUpdater = model;       //per risolvere un problema nella gui
+    }
 }

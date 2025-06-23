@@ -50,7 +50,16 @@
         <Button fx:id="intermediateFlightButton" text="Intermediate Flight"/>
     </VBox>
 
+    <!-- waiting -->
+    <Label fx:id="statusLabel"
+           textFill="white"
+           style="-fx-font-size:18px;"
+           visible="false" managed="false"/>
 
+    <TextField fx:id="commandField"
+               promptText="Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!"
+               style="-fx-font-size:16px; -fx-pref-width:200px;"
+               visible="false" managed="false"/>
 
 
 </StackPane>

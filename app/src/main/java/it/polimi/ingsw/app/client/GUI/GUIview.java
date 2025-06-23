@@ -27,7 +27,7 @@ public class GUIview extends View {
     }
     @Override
     public void waitState() {
-        // TODO Auto-generated method stub
+        return;
         
     }
     @Override
