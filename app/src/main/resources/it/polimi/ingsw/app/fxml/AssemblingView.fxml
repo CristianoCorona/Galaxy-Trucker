@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.net.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<BorderPane styleClass="assembly-root" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="it.polimi.ingsw.app.client.GUI.controllers.AssemblingController">
+
+    <stylesheets>
+        <URL value="@../css/assembly.css" />
+    </stylesheets>
+
+    <!-- TITLE -->
+    <top>
+        <HBox alignment="CENTER" spacing="20" styleClass="header-box">
+            <Label styleClass="phase-title" text="Assembly" />
+             <Circle fx:id="playerColorCIrcle" radius="15" stroke="black" strokeWidth="1" />
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Label fx:id="playerNicknameLabel" styleClass="player-nickname" />
+            </HBox>
+        </HBox>
+    </top>
+
+    <!-- CENTER: ship and deck -->
+    <center>
+        <VBox alignment="CENTER" spacing="30">
+            <StackPane>
+                <!-- ship -->
+                <ImageView fx:id="ship" fitWidth="700" preserveRatio="true" />
+                <GridPane fx:id="shipGrid" gridLinesVisible="false" mouseTransparent="true" />
+                <Pane fx:id="componentsLayer" />
+            </StackPane>
+
+            <!-- Deck peeking . todo -->
+            <HBox fx:id="deck" alignment="CENTER" spacing="30">
+
+            </HBox>
+        </VBox>
+    </center>
+
+    <!-- RIGHT: components -->
+    <right>
+        <VBox alignment="TOP_CENTER" spacing="20" styleClass="component-panel" />
+        <!-- draw button -->
+        <Button onAction="#handleDrawComponent" styleClass="draw-button" text="draw" />
+
+        <!-- current pick -->
+        <StackPane fx:id="selectedComponentContainer" styleClass="component-box">
+            <ImageView fx:id="selectedComponentImage" fitHeight="100" fitWidth="100" preserveRatio="true" />
+        </StackPane>
+
+        <!-- rotate component -->
+        <HBox alignment="CENTER" spacing="10" visible="${hasComponentSelected}">
+            <Button onAction="#rotateComponentLeft">
+                <graphic>
+                    <ImageView fitHeight="24" fitWidth="24">
+                        <image>
+                            <Image url="@images/ui/rotate_left.png" />
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+            <Label text="Rotate" />
+            <Button onAction="#rotateComponentRight">
+                <graphic>
+                    <ImageView fitHeight="24" fitWidth="24">
+                        <image>
+                            <Image url="@images/ui/rotate_right.png" />
+                        </image>
+                    </ImageView>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <!-- sideboard -->
+        <VBox spacing="10">
+            <Label styleClass="section-title" text="SideBoard:" />
+            <HBox spacing="10">
+                <StackPane onMouseClicked="#sideboardComponent1" styleClass="sideboard-box">
+                    <ImageView fx:id="sideboard1" fitHeight="50" fitWidth="50" preserveRatio="true" />
+                </StackPane>
+                <StackPane onMouseClicked="#sideboardComponent2" styleClass="sideboard-box">
+                    <ImageView fx:id="sideboard2" fitHeight="50" fitWidth="50" preserveRatio="true" />
+                </StackPane>
+            </HBox>
+        </VBox>
+
+        <!-- Flightboard -->
+        <VBox spacing="10">
+            <Label styleClass="section-title" text="Flightboard:" />
+            <ImageView fx:id="flightBoardImage" fitHeight="180" fitWidth="120" preserveRatio="true" />
+            <Button onAction="#flipHourglass" styleClass="hourglass-button" text="flip hourglass" />
+        </VBox>
+
+    </right>
+
+    <!-- LEFT: discard pile -->
+    <left>
+        <VBox alignment="TOP_CENTER" prefHeight="243.0" prefWidth="182.0" spacing="10" styleClass="discard-pile">
+            <Label styleClass="discardPile-panel" text="Discard pile" textAlignment="CENTER" />
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" vbarPolicy="ALWAYS">
+                <FlowPane fx:id="discardPileContainer" />
+            </ScrollPane>
+        </VBox>
+    </left>
+
+    <!-- Drag and Drop Layer -->
+    <StackPane fx:id="dragLayer" mouseTransparent="true" visible="false">
+    <ImageView fx:id="draggedComponent" fitHeight="80" fitWidth="80" preserveRatio="true" />
+    </StackPane>
+</BorderPane>

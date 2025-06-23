@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.networking.rmi.client;
 
+import it.polimi.ingsw.app.client.GUI.GUIview;
 import it.polimi.ingsw.app.client.TUI.states.Login;
 import it.polimi.ingsw.app.networking.rmi.server.VirtualClientRmi;
 import it.polimi.ingsw.app.networking.Client;
@@ -21,7 +22,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
             view = new Login(this);
         }
         else if(view_type.equals("gui")){
-            //super.view = new GUIview();
+            view = new GUIview(this);
         }
         else {
             throw new RuntimeException("Unrecognized view type");

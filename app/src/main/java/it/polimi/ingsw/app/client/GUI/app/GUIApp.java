@@ -12,7 +12,7 @@ public class GUIApp extends Application {
     public void start(Stage stage) throws Exception {
 
         //FXML
-        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/views/phases/Login.fxml"));        //todo guardare resource
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/LoginView.fxml"));        //todo guardare resource
         Parent root = fxmlLoader.load();
         Scene scene = new Scene(root , 800, 720);
 
@@ -30,5 +30,8 @@ public class GUIApp extends Application {
 
     public static void main(String[] args) {
         launch(args);
+    }
+
+    public GUIApp() {
     }
 }
