@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -66,9 +67,12 @@ class IntermediateFlightTest {
         tested_game.addPlayer("CharlesDarwin", PlayerColor.BLUE);
         tested_game.addPlayer("LeoDaVinci", PlayerColor.RED);
         tested_game.addPlayer("JackSparrow", PlayerColor.GREEN);
-
-        File jsonCardFile = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
-        tested_game.setDecks(jsonCardFile);
+        //corretto con gli input stream
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json")) {
+            assertNotNull(jsonStream, "File JSON non trovato!");
+            tested_game.setDecks(jsonStream);
+            assertFalse(tested_game.getFlightboard().getPlayDeck().isEmpty());
+        }
 
         assertThrows(InvalidStateExc.class, ()-> tested_game.scryPrepDeck(PlayerColor.GREEN, 0));
 
@@ -113,11 +117,16 @@ class IntermediateFlightTest {
         tested_game.addPlayer("BenjaminFranklin", PlayerColor.BLUE);
 
         //parte di Test_setSecretPile()
-        File jsonComponentFile = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
-        assertTrue(jsonComponentFile.exists());
-        assertTrue(tested_game.getSecret_components().isEmpty()); //still havent set secret pile
-        tested_game.setSecretPile(jsonComponentFile);
-        assertEquals(152, tested_game.getSecret_components().size()); //il json dovrebbe correttamente avere 152 elementi (157 grafiche - 1 sfondo finale - 4 cabine centrali)
+
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json")) {
+            assertNotNull(jsonStream, "File Components.json non trovato");
+            assertTrue(tested_game.getSecret_components().isEmpty());
+
+            tested_game.setSecretPile(jsonStream);
+
+            assertFalse(tested_game.getSecret_components().isEmpty());
+            assertEquals(152, tested_game.getSecret_components().size());
+        }
 
         assertThrows(InvalidStateExc.class, ()-> tested_game.componentToSideBoard(PlayerColor.BLUE));
         tested_game.setState(State.ASSEMBLING);
@@ -128,14 +137,23 @@ class IntermediateFlightTest {
         assertThrows(HandEmptyExc.class, ()-> tested_game.componentToSideBoard(PlayerColor.BLUE));
         tested_game.pickSecretComponent(PlayerColor.BLUE);
         assertThrows(NoMoreSpaceExc.class, ()-> tested_game.componentToSideBoard(PlayerColor.BLUE));
+
     }
 
     @Test
     void componentFromSideBoard() throws IOException {
         tested_game.addPlayer("RosaParks", PlayerColor.BLUE);
 
-        File jsonComponentFile = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
-        tested_game.setSecretPile(jsonComponentFile);
+
+
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json")) {
+            assertNotNull(jsonStream, "File Components.json non trovato");
+            assertTrue(tested_game.getSecret_components().isEmpty());
+            tested_game.setSecretPile(jsonStream);
+            assertFalse(tested_game.getSecret_components().isEmpty());
+            assertEquals(152, tested_game.getSecret_components().size());
+        }
+
 
         assertThrows(InvalidStateExc.class, ()-> tested_game.componentFromSideBoard(PlayerColor.BLUE,1));
         tested_game.setState(State.ASSEMBLING);
@@ -146,7 +164,7 @@ class IntermediateFlightTest {
         tested_game.componentToSideBoard(PlayerColor.BLUE);
         tested_game.componentFromSideBoard(PlayerColor.BLUE,1);
         assertThrows(HandFullExc.class, ()-> tested_game.pickSecretComponent(PlayerColor.BLUE));
-        tested_game.weldComponent(PlayerColor.BLUE, 3,2); //correctly picks up the component and welds it
+        tested_game.weldComponent(PlayerColor.BLUE, 3,2, Orientation.NORTH); //correctly picks up the component and welds it
 
     }
 
