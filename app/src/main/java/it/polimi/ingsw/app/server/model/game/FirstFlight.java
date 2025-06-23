@@ -223,8 +223,4 @@ public class FirstFlight extends Game {
             super.addCrewmate(color,row,col,type);
     }
 
-    @Override
-    public boolean isFirstFlight() {
-        return true;
-    }
 }

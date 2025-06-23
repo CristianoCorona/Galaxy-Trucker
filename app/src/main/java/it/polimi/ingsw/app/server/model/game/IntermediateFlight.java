@@ -265,8 +265,4 @@ public class IntermediateFlight extends Game {
            winner.addCredits(4);
    }
 
-   @Override
-   public boolean isFirstFlight(){
-        return false;
-   }
 }
