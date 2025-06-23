@@ -55,7 +55,7 @@ public enum State{
             game.secret_components.clear();
             game.seen_components.clear();
             for(Player player : game.active_players){
-                player.emptySideBoard(); //TODO e le penalità?
+                player.emptySideBoard();
                 player.checkShip();
             }
             if(game.curr_state.canAdvance(game))
@@ -77,6 +77,7 @@ public enum State{
             game.setState(State.PREPARING_FLIGHT);
             for(Player player : game.active_players){
                 player.setShipReady(false); // Represents the decision of the player to finish placing or not
+                                            // isValidShip represent the fact that all the cabin are full
             }
             if(game.curr_state.canAdvance(game))
                 game.curr_state.advanceAndStart(game);
@@ -91,7 +92,7 @@ public enum State{
                 }
                 return true;
             }
-           for (Player player : game.active_players){ 
+           for (Player player : game.active_players){
                if(!player.getShipReady())
                    return false;
            }

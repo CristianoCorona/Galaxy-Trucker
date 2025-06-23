@@ -6,6 +6,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -14,11 +16,12 @@ public class Planet {
     final private List<GoodsType> goods; //todo
 
     @JsonCreator
-    public Planet(
-            @JsonProperty("goods") List<GoodsType> goods
-            ){
+    public Planet(@JsonProperty("goods") List<String> goodsStrings) {
         this.player = null;
-        this.goods = goods;
+        this.goods = goodsStrings.stream()
+                .map(String::toUpperCase)
+                .map(GoodsType::valueOf)
+                .collect(Collectors.toList());
     }
 
     public Optional<Player> getPlayer() {

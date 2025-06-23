@@ -159,11 +159,17 @@ class PlayerTest {
     void test_ShouldNot_AddCrewmates(){
         assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(2, 3, 2)); //can't add aliens to starting cabin
         assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(2, 2, 2)); //can't add different color alien next to support system
+        assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(4, 2, 1));
 
         player.addCrewmate(2, 2, 1);
         assertEquals(Type.PURPLE_ALIEN, player.getComponent(2,2).get().getType()); //checks if correct type is added
         assertThrows(NoMoreSpaceExc.class, ()-> player.addCrewmate(2, 2, 1)); //cabin is already full, can't add more
         assertThrows(AlienLimitReachedExc.class, ()-> player.addCrewmate(3, 1, 1)); //trying to add purple alien to another cabin while the ship already contains 1 purple alien
+        player.addCrewmate(2,3,0);
+        player.addCrewmate(3,1,0);
+        player.addCrewmate(3,5,0);
+        assertThrows(AlreadyFinishedExc.class, ()-> player.addCrewmate(2, 2, 1));
+        assertThrows(IllegalArgumentException.class, ()-> player.addCrewmate(2,2,3));
 
     }
 
@@ -202,17 +208,17 @@ class PlayerTest {
     }
 
     @Test
-    void test_ShipIsReady(){
-        assertFalse(player.getShipReady()); //all cabins start empty, so ship isnt ready
+    void test_isShipEquipped(){
+        assertFalse(player.isShipEquipped()); //all cabins start empty, so ship isnt ready
 
         player.addCrewmate(3,1,0); //2 humans to LB_cabin
         player.addCrewmate(2,2,1); //purple alien to TopLeft_Cabin
         player.addCrewmate(2,3,0); //2 humans to starting cabin
 
-        assertFalse(player.getShipReady()); //still, not all the cabins are full
+        assertFalse(player.isShipEquipped()); //still, not all the cabins are full
 
         player.addCrewmate(3,5,2); //orange alien to RB_Cabin
-        assertTrue(player.getShipReady()); //now all cabins are full so  ship is ready
+        assertTrue(player.isShipEquipped()); //now all cabins are full so  ship is ready
 
     }
 
@@ -268,16 +274,23 @@ class PlayerTest {
 
         player.improveCriterion(4,5,2,4); //improving rotated double cannon on bottom right
         player.improveCriterion(4,1,2,4); //improving double engine bottom left
+        player.improveCriterion(2,1,2,4);
+        player.improveCriterion(2,1,2,4);
         assertEquals(50, player.getCannonPower());
         assertEquals(7, player.getEnginePower());
 
-        assertEquals(1, player.getComponent(2,4).get().getPrimaryInfo());
+        assertEquals(0, player.getComponent(2,4).get().getPrimaryInfo());
 
     }
 
-    //TODO: da sistemare il problema di checkShip() -> checkConnections && checkIslands -> checkLegal -> getNeighbour
     @Test
     void test_checkShip(){
+        player.addCrewmate(3,1,0);
+        player.addCrewmate(2,2,1);
+        player.addCrewmate(2,3,0);
+        player.addCrewmate(3,5,2);
+
+        assertTrue(player.isShipEquipped());
         assertTrue(player.isValidShip());
     }
 
@@ -313,7 +326,22 @@ class PlayerTest {
                 assertTrue(slot.isEmpty(), "SpecialCargoHold hasn't been emptied succesfully");
             }
         }
+        player.removeCredits(3);
     }
+
+    @Test
+    void test_hasBatteries(){
+        assertTrue(player.hasBatteries());
+        player.removeFromComponent(2,4,3);
+        assertFalse(player.hasBatteries());
+        assertThrows(NoMoreToRemoveExc.class,()-> player.removeFromComponent(2,4,3));
+        assertThrows(EmptyExc.class, ()-> player.removeFromComponent(0,3,3));
+
+        player.destroyComponent(2,4); //distruggo l'unico vano batterie
+        assertFalse(player.hasBatteries());
+
+    }
+
 
 
 }

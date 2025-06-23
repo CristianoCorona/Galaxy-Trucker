@@ -58,30 +58,37 @@ public abstract class Game{
             prev_state = curr_state;
     }
 
-    public void removeActivePlayer(String nickname){
-        for(Player player : active_players){
-            if(player.getNickname().equals(nickname))
-                active_players.remove(player);
-            else
-                throw new IllegalArgumentException("This player is already inactive or is not present");
+    public void removeActivePlayer(String nickname) {
+        boolean removed = active_players.removeIf(player -> player.getNickname().equals(nickname));
+        if (!removed) {
+            throw new IllegalArgumentException("Player '" + nickname + "' is not active or does not exist");
         }
     }
 
-    public void restoreActivePlayer(String nickname){
-        boolean ispresent = false;
-        for(HashMap.Entry<PlayerColor, Player> entry :starting_player.entrySet()){
-            if(entry.getValue().getNickname().equals(nickname))
-                ispresent = true;
-        }
-        if (!ispresent)
-            throw new IllegalArgumentException("This player is not in the Game");
+    public void restoreActivePlayer(String nickname) {
+        // Checking if this player was a starter
+        boolean isPresent = starting_player.values().stream()
+                .anyMatch(p -> p.getNickname().equals(nickname));
 
-        for(Player player : active_players){
-            if(player.getNickname().equals(nickname))
-                throw new IllegalArgumentException("This player is already active");
-            else
-                active_players.add(player);
+        if (!isPresent) {
+            throw new IllegalArgumentException("Player not in starting players");
         }
+
+        // Checking if player is already active
+        boolean isAlreadyActive = active_players.stream()
+                .anyMatch(p -> p.getNickname().equals(nickname));
+
+        if (isAlreadyActive) {
+            throw new IllegalArgumentException("Player already active");
+        }
+
+        //adding player back to active_players
+        Player playerToRestore = starting_player.values().stream()
+                .filter(p -> p.getNickname().equals(nickname))
+                .findFirst()
+                .orElseThrow();
+
+        active_players.add(playerToRestore);
     }
     
     public void orderActivePlayers(){
@@ -154,6 +161,9 @@ public abstract class Game{
 
     /**ASSEMBLING**/
     public void pickSecretComponent(PlayerColor color) throws HandFullExc, AlreadyFinishedExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         if (secret_components.isEmpty())
             throw new EmptyExc();
         checkInputPlayer(color);
@@ -165,30 +175,38 @@ public abstract class Game{
     }
 
     public void pickSeenComponent(PlayerColor color, int index) throws HandFullExc, AlreadyFinishedExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         if (seen_components.isEmpty())
             throw new EmptyExc();
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
-        Component picked = seen_components.get(index);
+        Component picked = seen_components.remove(index);
         target.setCurrentPick(picked);
-        seen_components.set(index,null);
 
     }
 
     public void weldComponent(PlayerColor color, int row, int col, Orientation orientation) throws InvalidSpaceExc, HandEmptyExc, WrongItemExc{
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
+            if(curr_state != State.ASSEMBLING){
+                throw new InvalidStateExc();
+            }
+            checkInputPlayer(color);
+            Player target = starting_player.get(color);
         while(!target.getCurrentPick().getOrientation().equals(orientation)){ //TODO might be improved using a setter for orientation
             target.getCurrentPick().leftRotate();
         }
         target.weldComponent(row, col);
 
     }
-    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc;
+    public abstract void componentToSideBoard(PlayerColor color) throws HandEmptyExc, NoMoreSpaceExc, WrongItemExc; 
     public abstract void componentFromSideBoard(PlayerColor color, int index) throws EmptyExc, HandFullExc, AlreadyFinishedExc;
 
     public void discardComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -203,6 +221,9 @@ public abstract class Game{
     }
 
     public void rightRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -213,6 +234,9 @@ public abstract class Game{
         target.getCurrentPick().rightRotate();
     }
     public void leftRotatePickedComponent(PlayerColor color) throws HandEmptyExc, WrongItemExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -228,6 +252,9 @@ public abstract class Game{
     public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
     public void flipHourGlass(PlayerColor color){
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
         
@@ -239,6 +266,9 @@ public abstract class Game{
     }
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -260,6 +290,9 @@ public abstract class Game{
         
     /**VALIDATION**/
     public void checkLegal(PlayerColor color){
+        if(curr_state != State.VALIDATION){
+            throw new InvalidStateExc();
+        }
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
@@ -281,13 +314,13 @@ public abstract class Game{
         Player target = starting_player.get(color);
 
         target.addCrewmate(row, col, type);
-
-        if (target.isShipEquipped()){
+        if(target.isShipEquipped()){
             target.setShipReady(true);
             if(curr_state.canAdvance(this))
                 curr_state.advanceAndStart(this);
         }
     }
+
 
     /**FLIGHT**/
     public void drawCard(PlayerColor color) throws InvalidStateExc{
@@ -313,6 +346,7 @@ public abstract class Game{
         curr_card.effect();
     }
 
+    //TODO: TESTING
     public void effect(PlayerColor color) throws IllegalArgumentException, InvalidStateExc{
         checkInputPlayer(color);
         Player target =  starting_player.get(color);
@@ -354,12 +388,12 @@ public abstract class Game{
     public void orderByCredits(){
         if(curr_state != State.ENDGAME)
             throw new InvalidStateExc();
-        active_players.sort(Comparator.comparingInt(Player::getCredits));
+        active_players.sort(Comparator.comparingInt(Player::getCredits).reversed());
     }
 
     //getter
 
-    public abstract boolean isFirstFlight(); //TODO da dire agli altri
+    public abstract boolean isFirstFlight();
 
     public State getCurr_state(){return curr_state;}
 
@@ -383,6 +417,17 @@ public abstract class Game{
     public ArrayDeque<Component> getSecret_components() {
         return new ArrayDeque<>(secret_components);
     }
+
+    public HashMap<PlayerColor, Player> getStarting_player() {
+        return starting_player;
+    }
+
+    public ArrayList<Component> getSeen_components(){
+        return new ArrayList<>(seen_components);
+    }
+
+
+
 }
 
 
