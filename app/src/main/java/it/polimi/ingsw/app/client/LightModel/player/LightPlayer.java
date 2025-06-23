@@ -29,6 +29,7 @@ public class LightPlayer {
     private int enginePower;
     private int cannonPower;
     private int crewmatesNumber;
+    private int exposedConnectors;
 
 
     public LightPlayer(PlayerColor color, String nickname, boolean[][] constraints) {
@@ -162,6 +163,9 @@ public class LightPlayer {
             case CANNON_POWER -> {
                 return cannonPower;
             }
+            case EXPOSED_CONNECTORS -> {
+                return exposedConnectors;
+            }
             default -> {
                 throw new RuntimeException("Invalid criterion type");
             }
@@ -178,6 +182,9 @@ public class LightPlayer {
             }
             case CANNON_POWER -> {
                 cannonPower = value;
+            }
+            case EXPOSED_CONNECTORS -> {
+                exposedConnectors = value;
             }
             default -> {
                 throw new RuntimeException("Invalid criterion type");

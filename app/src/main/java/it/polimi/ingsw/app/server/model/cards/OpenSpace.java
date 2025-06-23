@@ -115,9 +115,14 @@ public class OpenSpace extends Card {
     public void end() {
         //1) check loss
         // no engine power OR he has been dubbed
-        List<Player> currActivePlayers = new ArrayList<>(game.getActive_players());
-        for(Player player : currActivePlayers){
-            if(player.getEnginePower()==0 || player.isLapped(game.getActive_players().size())){ game.handleLoss(player.getRocket().getColor());}
+        List<Player> lost = new ArrayList<>();
+        for(Player player : game.getActive_players()){
+            if(player.getEnginePower()==0 || player.isLapped(game.getActive_players().size())){
+                lost.add(player);
+            }
+        }
+        for (Player player : lost) {
+            game.handleLoss(player.getRocket().getColor());
         }
         //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
         game.orderActivePlayers();

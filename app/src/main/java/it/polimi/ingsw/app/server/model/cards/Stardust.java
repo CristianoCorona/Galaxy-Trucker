@@ -1,13 +1,11 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
+import java.util.*;
 import java.util.stream.Collectors;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -36,6 +34,7 @@ public class Stardust extends Card{
 
     @Override
     public void setUp() {
+        super.setUp();
         ArrayList<Player> players = new ArrayList<>(game.getActive_players());
         Collections.reverse(players);
         try{
@@ -55,33 +54,47 @@ public class Stardust extends Card{
 
     @Override
     public void show() {
+        super.show();
         context.setCurrentContextType(ContextType.CRITERION);
         effect();
     }
 
     @Override
     public void criterion() {
+        super.criterion();
         currentPenalty = currentPlayer.getShip().countExposedConnectors();
+
+        //EffectUpdater observer
+        Map<PlayerColor,Integer> results = new HashMap<>();
+        results.put(currentPlayer.getRocket().getColor(), currentPenalty);
+        EffectUpdater.setCriterionResult(results);
+
         context.setCurrentContextType(ContextType.PENALTY);
-        effect();
     }
 
     @Override
     public void penalty() {
+        super.penalty();
         context.setCurrentPenalty(new Penalty(game,currentPenalty,null,PenaltyType.FLIGHT_DAYS,null));
         context.applyPenalty();
         count++;
         context.setCurrentContextType(ContextType.SETUP);
+        effect();
     }
 
     @Override
     public void end() {
-        for (Player player: game.getActive_players()){
-            if(player.isLapped(game.getActive_players().size())){ game.handleLoss(player.getRocket().getColor()); }
+        super.end();
+        List<Player> lost = new ArrayList<>();
+        for(Player player : game.getActive_players()){
+            if(player.isLapped(game.getActive_players().size())){
+                lost.add(player);
+            }
+        }
+        for (Player player : lost) {
+            game.handleLoss(player.getRocket().getColor());
         }
         game.orderActivePlayers();
-        context.reset();
-        //todo: logic for game-state system
     }
 
     @Override

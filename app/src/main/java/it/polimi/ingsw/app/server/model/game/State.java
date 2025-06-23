@@ -137,6 +137,7 @@ public enum State{
             game.updatePreviousState();
             if(game.getActive_players().isEmpty()){ //we move directly to Endgame //TODO check there if is there any player left to assign bonus
                 game.setState(State.ENDGAME);
+                return;
             }
             game.setState(State.FLIGHT);
             if (game.getCurr_state().canAdvance(game))

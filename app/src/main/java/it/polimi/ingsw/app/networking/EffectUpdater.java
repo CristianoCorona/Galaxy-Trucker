@@ -15,7 +15,7 @@ public class EffectUpdater {
     private final List<VirtualClient> clients; //TODO devono essere i client sia RMI che Socket
     private final Game game;
     private static final Queue<ContextType> happened = new ArrayDeque<>();
-    private static HashMap<PlayerColor,Integer> criterionResult = new HashMap<>();
+    private static Map<PlayerColor,Integer> criterionResult = new HashMap<>();
 
 
     public EffectUpdater(List<VirtualClient> clients,Game game) {
@@ -27,7 +27,7 @@ public class EffectUpdater {
         happened.add(contextType);
     }
 
-    public static void setCriterionResult(HashMap<PlayerColor,Integer> results){ criterionResult = results;}
+    public static void setCriterionResult(Map<PlayerColor,Integer> results){ criterionResult = results;}
 
     public void updateEffect(){
         while(!happened.isEmpty()) {
@@ -82,7 +82,28 @@ public class EffectUpdater {
     }
 
     public void updatePenalty(){ //TODO aggiorna applicando la penalità
+        switch(game.getContext().getCurrentPenalty().getPenaltyType()){
+            case HIT -> {
 
+            }
+            case FLIGHT_DAYS -> {
+                Map<PlayerColor, Integer[]> rocketPositions = new HashMap<>();
+                for (Player player : game.getActive_players()) {
+                    Integer[] pos_arr = new Integer[2];
+                    pos_arr[0] = player.getRocket().getPosition();
+                    pos_arr[1] = player.getPosition();
+                    rocketPositions.put(player.getRocket().getColor(), pos_arr);
+                }
+                for (VirtualClient client : clients) {
+                    try {
+                        client.updateRocketPositions(rocketPositions);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            }
+            default -> {}
+        }
     }
 
     public void updateReward(){ //TODO aggiorna dando la ricompensa
