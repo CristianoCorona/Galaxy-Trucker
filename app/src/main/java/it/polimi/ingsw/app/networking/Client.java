@@ -18,7 +18,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     protected String nickname;
     protected PlayerColor myColor;
     protected ModelUpdater modelUpdater = new ModelUpdater();
-    static protected View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
+    public static View view; //GUI/TUI (settata a costruttore chiamato nella classe Start leggendo da terminale) TODO
     protected Thread updaterThread;
     protected Thread viewThread;
     static protected BlockingQueue<Runnable> viewQueue = new LinkedBlockingQueue<>();

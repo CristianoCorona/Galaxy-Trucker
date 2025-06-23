@@ -9,62 +9,48 @@
 <?import javafx.scene.image.ImageView?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.shape.Rectangle?>
-<StackPane xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
+
+<StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.ingsw.app.client.GUI.controllers.LoginController"
-           styleClass="login-root">
+           fx:id="rootPane"
+           style=" -fx-background-image: url('/it/polimi/ingsw/app/images/generic/background.png');
+             -fx-background-size: cover;
+             -fx-background-position: center center;"
+           prefWidth="800" prefHeight="720">
 
-    <stylesheets>
-        <URL value="@../css/login.css" />
-    </stylesheets>
-
-    <!-- background -->
-    <ImageView fx:id="backgroundImage" fitWidth="1280" fitHeight="720"  >
-        <Image url="@/it/polimi/ingsw/app/images/generic/background.png" />
-    </ImageView>
-
-    <Rectangle fill="linear-gradient(to bottom, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.9) 100%)" width="1280" height="720"/>
-
-
-
-    <!-- Contenitore principale -->
-    <VBox alignment="CENTER" spacing="30" styleClass="login-container">
-
-        <!-- Form di login -->
-        <GridPane hgap="15" vgap="15" styleClass="login-form">
-            <columnConstraints>
-                <ColumnConstraints hgrow="NEVER" />
-                <ColumnConstraints hgrow="ALWAYS" />
-            </columnConstraints>
-
-            <!-- Nickname -->
-            <Label text="NICKNAME" styleClass="form-label" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-            <TextField fx:id="nicknameField" styleClass="form-field" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
-
-            <!-- Color -->
-            <Label text="COLOR" styleClass="form-label" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="colorComboBox" styleClass="form-field" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-
-
-            <Label text="ACTION" styleClass="form-label" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
-            <VBox spacing="5" GridPane.rowIndex="2" GridPane.columnIndex="1">
-               <RadioButton text="CREATE GAME" toggleGroup="$actionGroup" styleClass="radio-button" />
-                <RadioButton text="JOIN GAME" toggleGroup="$actionGroup" styleClass="radio-button" selected="true" />
-            </VBox>
-
-
-            <Label text="LEVEL" styleClass="form-label" GridPane.rowIndex="3" GridPane.columnIndex="0"/>
-            <ComboBox fx:id="levelComboBox" styleClass="form-field" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
-        </GridPane>
-
-        <!-- start button -->
-        <Button text="START" styleClass="login-button" onAction="#onConfirm"/>
-
-        <!-- Footer -->
-        <Label text="© 2025 Galaxy Trucker - Politecnico di Milano" styleClass="footer-label"/>
+    <!-- nickname -->
+    <VBox fx:id="nicknamePane"
+          alignment="CENTER"
+          spacing="10"
+          styleClass="login-box">
+        <Label text="ENTER YOUR NICKNAME:" styleClass="login-label"/>
+        <TextField fx:id="nicknameField" promptText="nickname" styleClass="login-textfield"/>
+        <Button fx:id="connectButton" text="Connect" styleClass="login-button"/>
+        <Label fx:id="nicknameError" styleClass="login-error"/>
     </VBox>
 
-    <!-- cool effect -->
-    <Pane fx:id="particlesPane" styleClass="particles-layer" mouseTransparent="true"/>
+    <!-- color -->
+    <VBox fx:id="colorPane" spacing="10" alignment="CENTER" visible="false" managed="false">
+        <Label text="Choose your color:" style="-fx-text-fill: white;"/>
+        <ComboBox fx:id="colorCombo"/>
+        <Button fx:id="colorButton" text="Next"/>
+    </VBox>
+
+    <!--Join/create-->
+    <VBox fx:id="joinPane" spacing="10" alignment="CENTER" visible="false" managed="false">
+        <Label text="Do you want to join or create a game?" style="-fx-text-fill: white;"/>
+        <Button fx:id="joinButton" text="Join Game"/>
+        <Button fx:id="createButton" text="Create Game"/>
+    </VBox>
+
+    <!-- First/intermediate -->
+    <VBox fx:id="flightModePane" spacing="10" alignment="CENTER" visible="false" managed="false">
+        <Label text="Select game mode:" style="-fx-text-fill: white;"/>
+        <Button fx:id="firstFlightButton" text="First Flight"/>
+        <Button fx:id="intermediateFlightButton" text="Intermediate Flight"/>
+    </VBox>
+
+
 
 
 </StackPane>
