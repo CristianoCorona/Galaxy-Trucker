@@ -4,6 +4,7 @@ package it.polimi.ingsw.app.client.GUI.controllers;
 import it.polimi.ingsw.app.client.GUI.models.LoginModel;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.states.Assembling;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
@@ -20,16 +21,22 @@ import javafx.stage.Stage;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.List;
 import java.util.ResourceBundle;
+import java.util.stream.Collectors;
 
 
 public class LoginController extends View implements Initializable {
 
     @FXML private VBox nicknamePane,colorPane,joinPane,flightModePane;
-    @FXML private TextField nicknameField , commandField;
+    @FXML private TextField nicknameField ;
     @FXML private Button connectButton, colorButton, joinButton, createButton,firstFlightButton,intermediateFlightButton;
     @FXML private ComboBox<PlayerColor> colorCombo;
     @FXML private Label statusLabel, nicknameError;
+    @FXML private Label lobbyGameTypeLabel;
+    @FXML private ListView<String> playersListView;
+    @FXML private VBox lobbyPane;
+    @FXML private Button goButton;
 
     private String nickname;
     private PlayerColor color;
@@ -48,46 +55,51 @@ public class LoginController extends View implements Initializable {
 
     @Override
     public void display() {
-        Platform.runLater(()->{
-            nicknamePane.setVisible(false);
-            colorPane.setVisible(false);
-            joinPane.setVisible(false);
-            flightModePane.setVisible(false);
-
-            if(createGame){
-                showHostPrompt();
-            }else{
-                showWaiting();
+        Platform.runLater(() -> {
+            //nascondo le cose di login
+            for (VBox p : List.of(nicknamePane, colorPane, joinPane, flightModePane)) {
+                p.setVisible(false);
+                p.setManaged(false);
             }
 
-        });
-    }
 
-    private void showHostPrompt(){
-        statusLabel.setText("Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!");
-        statusLabel.setVisible(true);
-        statusLabel.setManaged(true);
+            lobbyPane.setVisible(true);
+            lobbyPane.setManaged(true);
 
-        commandField.setVisible(true);
-        commandField.setManaged(true);
-        commandField.clear();
-        commandField.requestFocus();
+            // per aggiornare giocatori e tipo partita
+            lobbyGameTypeLabel.setText("GameType: " + model.getGameType());
+            playersListView.getItems().setAll(
+                    model.getGame()
+                            .getActive_players()
+                            .stream()
+                            .map(p -> p.getNickname())
+                            .toList()
+            );
 
+            // go!!!!!!!!!!
+            if (createGame) {
+                statusLabel.setText("Game created! Click GO to start.");
+                goButton.setVisible(true);
+                goButton.setManaged(true);
 
-        commandField.setOnAction(e -> {
-            if ("go".equalsIgnoreCase(commandField.getText().trim())) {
-                try {
-                    client.startGame();
-                } catch (Exception ex) {
-                    displayException(ex);
-                }
+                goButton.setOnAction(e -> {
+                    try {
+                        client.startGame();
+                    } catch (Exception ex) {
+                        displayException(ex);
+                    }
+                });
             } else {
-
-                commandField.clear();
+                statusLabel.setText(
+                        model.getHost().equals(nickname)
+                                ? "Waiting for players to connect…"
+                                : model.getHost() + " will start the game when ready."
+                );
             }
+            statusLabel.setVisible(true);
+            statusLabel.setManaged(true);
         });
     }
-
 
     @Override
     public void displayException(Exception e) {
@@ -107,8 +119,6 @@ public class LoginController extends View implements Initializable {
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
 
-        commandField.setVisible(false);
-        commandField.setManaged(false);
     }
 
     @Override
@@ -123,10 +133,12 @@ public class LoginController extends View implements Initializable {
 
     @FXML
     public void initialize(URL url, ResourceBundle resourceBundle) {   //in teoria da lasciare, specifiche JavaFx per caricamento FXML
+        lobbyPane.setVisible(false);
+        lobbyPane.setManaged(false);
         statusLabel.setVisible(false);
         statusLabel.setManaged(false);
-        commandField.setVisible(false);
-        commandField.setManaged(false);
+        goButton.setVisible(false);
+        goButton.setManaged(false);
         //initialize color
         colorCombo.getItems().addAll(PlayerColor.values());
 
@@ -178,8 +190,6 @@ public class LoginController extends View implements Initializable {
 
         statusLabel.setVisible(false);
         statusLabel.setManaged(false);
-        commandField.setVisible(false);
-        commandField.setManaged(false);
 
     }
 
@@ -235,10 +245,11 @@ public class LoginController extends View implements Initializable {
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
 
-        commandField.setVisible(false);
-        commandField.setManaged(false);
     }
 
-
+//    public TUIState getNextState() {
+//        //return new AssemblingController(model,color,client);
+//        return null;
+//    }
 
 }

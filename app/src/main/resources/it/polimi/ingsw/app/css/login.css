@@ -34,3 +34,26 @@
     -fx-text-fill: #FF5252;
     -fx-font-size: 24px;
 }
+
+.large-button {
+    -fx-font-size: 20px;
+    -fx-pref-width: 200px;
+    -fx-pref-height: 50px;
+}
+
+.centered-textfield {
+    -fx-pref-width: 400px;
+    -fx-font-size: 18px;
+    -fx-max-width: 80%;      /* non superare l'80% della finestra */
+    -fx-alignment: center;
+}
+.color-button, .join-button, .create-button, .mode-button {
+    -fx-font-size: 18px;
+    -fx-pref-width: 180px;
+    -fx-pref-height: 45px;
+}
+#colorButton    { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#joinButton     { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#createButton   { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#firstFlightButton, #intermediateFlightButton {
+    -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }

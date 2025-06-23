@@ -1,14 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.*?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.*?>
 
-<?import java.net.URL?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.scene.image.Image?>
-<?import javafx.scene.shape.Rectangle?>
 
 <StackPane xmlns:fx="http://javafx.com/fxml"
            fx:controller="it.polimi.ingsw.app.client.GUI.controllers.LoginController"
@@ -21,45 +15,67 @@
     <!-- nickname -->
     <VBox fx:id="nicknamePane"
           alignment="CENTER"
-          spacing="10"
+          spacing="15"
           styleClass="login-box">
         <Label text="ENTER YOUR NICKNAME:" styleClass="login-label"/>
-        <TextField fx:id="nicknameField" promptText="nickname" styleClass="login-textfield"/>
-        <Button fx:id="connectButton" text="Connect" styleClass="login-button"/>
+        <TextField fx:id="nicknameField" promptText="nickname" styleClass="login-textfield centered-textfield"/>
+        <Button fx:id="connectButton" text="Connect" styleClass="login-button large-button"/>
         <Label fx:id="nicknameError" styleClass="login-error"/>
     </VBox>
 
     <!-- color -->
-    <VBox fx:id="colorPane" spacing="10" alignment="CENTER" visible="false" managed="false">
-        <Label text="Choose your color:" style="-fx-text-fill: white;"/>
-        <ComboBox fx:id="colorCombo"/>
-        <Button fx:id="colorButton" text="Next"/>
+    <VBox fx:id="colorPane" spacing="15" alignment="CENTER" visible="false" managed="false" styleClass="login-box">
+        <Label text="Choose your color:" styleClass="login-label"/>
+        <ComboBox fx:id="colorCombo"  styleClass="login-textfield centered-textfield"/>
+        <Button fx:id="colorButton" text="Next" styleClass="large-button"
+                id="colorButton"/>
     </VBox>
 
     <!--Join/create-->
-    <VBox fx:id="joinPane" spacing="10" alignment="CENTER" visible="false" managed="false">
-        <Label text="Do you want to join or create a game?" style="-fx-text-fill: white;"/>
-        <Button fx:id="joinButton" text="Join Game"/>
-        <Button fx:id="createButton" text="Create Game"/>
+    <VBox fx:id="joinPane" spacing="15" alignment="CENTER" styleClass="login-box" visible="false" managed="false">
+        <Label text="Do you want to join or create a game?" styleClass="login-label"/>
+        <Button fx:id="joinButton" text="Join Game"  styleClass="large-button"
+                id="joinButton"/>
+        <Button fx:id="createButton"
+                text="Create Game"
+                styleClass="large-button"
+                id="createButton"/>
     </VBox>
 
     <!-- First/intermediate -->
-    <VBox fx:id="flightModePane" spacing="10" alignment="CENTER" visible="false" managed="false">
-        <Label text="Select game mode:" style="-fx-text-fill: white;"/>
-        <Button fx:id="firstFlightButton" text="First Flight"/>
-        <Button fx:id="intermediateFlightButton" text="Intermediate Flight"/>
+    <VBox fx:id="flightModePane" spacing="15"  styleClass="login-box" alignment="CENTER" visible="false" managed="false">
+        <Label text="Select game mode:" styleClass="login-label"/>
+        <Button fx:id="firstFlightButton" text="First Flight" styleClass="large-button"
+                id="firstFlightButton"/>
+        <Button fx:id="intermediateFlightButton"
+                text="INTERMEDIATE"
+                styleClass="large-button"
+                id="intermediateFlightButton"/>
     </VBox>
 
-    <!-- waiting -->
-    <Label fx:id="statusLabel"
-           textFill="white"
-           style="-fx-font-size:18px;"
-           visible="false" managed="false"/>
 
-    <TextField fx:id="commandField"
-               promptText="Waiting for players to connect. Type 'go' and press enter when you are ready to start the game!"
-               style="-fx-font-size:16px; -fx-pref-width:200px;"
-               visible="false" managed="false"/>
+    <!-- fase waiting dopo join/create-->
+    <VBox fx:id="lobbyPane"
+          alignment="CENTER"
+          spacing="15"
+          visible="false" managed="false"
+          styleClass="login-box">
 
+        <Label fx:id="lobbyGameTypeLabel"
+               styleClass="login-label"/>
+
+
+        <ListView fx:id="playersListView"
+                  styleClass="login-textfield"
+                  prefHeight="150" prefWidth="300"/>
+
+        <Label fx:id="statusLabel"
+               styleClass="login-label"/>
+
+        <Button fx:id="goButton"
+                text="GO"
+                styleClass="large-button"
+                visible="false" managed="false"/>
+    </VBox>
 
 </StackPane>
