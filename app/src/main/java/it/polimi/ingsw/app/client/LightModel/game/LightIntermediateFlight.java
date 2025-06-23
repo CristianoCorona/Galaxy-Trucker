@@ -7,8 +7,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public class LightIntermediateFlight extends LightGame {
     private final int hourglass_flips = 2;
-    private final int tracksize = 18;
-    private final int[] starting_positions = {0, 1, 2, 4};
+    private final int tracksize = 24;
+    private final int[] starting_positions = {0, 1, 3, 6};
     public LightIntermediateFlight(){
         super();
         this.type = "IntermediateFlight";
