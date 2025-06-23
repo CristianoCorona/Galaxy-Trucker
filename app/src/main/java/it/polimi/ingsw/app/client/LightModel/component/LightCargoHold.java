@@ -55,7 +55,7 @@ public class LightCargoHold extends LightComponent{
         sb.append(max).append("\n");
         //3:goodslist
         String goods=cargoArray.stream().filter(Optional::isPresent).map(opt -> opt.get().name().substring(0,1)).collect(Collectors.joining());
-        goods=(goods+"  ").substring(0,4);
+        goods=(goods+"    ").substring(0,4);
         sb.append(goods);
 
         return sb.toString();
