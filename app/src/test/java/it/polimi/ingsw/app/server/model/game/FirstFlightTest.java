@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -105,7 +106,7 @@ public class FirstFlightTest {
 
         //questi sono metodi che non vengono implementati in FirstFlight a causa della specifica del gioco
         shipTest_Game.componentFromSideBoard(PlayerColor.GREEN, 0);
-        shipTest_Game.componentToSideBoard(PlayerColor.RED);
+        assertThrows(InvalidStateExc.class, ()->shipTest_Game.componentToSideBoard(PlayerColor.RED));
         shipTest_Game.scryPrepDeck(PlayerColor.GREEN, 0);
         shipTest_Game.stopScrying(PlayerColor.GREEN);
     }
@@ -308,19 +309,26 @@ public class FirstFlightTest {
     @Test
     public void test_setSecretPile() throws IOException {
         tested_game.addPlayer("green", PlayerColor.GREEN);
-        File jsonComponentFile = new File("src/main/resources/it/polimi/ingsw/app/json/Components.json");
-        assertTrue(jsonComponentFile.exists());
-        assertTrue(tested_game.getSecret_components().isEmpty()); //still havent set secret pile
+
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json")) {
+            assertNotNull(jsonStream, "File Components.json non trovato");
+            assertTrue(tested_game.getSecret_components().isEmpty());
+
+            tested_game.setSecretPile(jsonStream);
+
+            assertFalse(tested_game.getSecret_components().isEmpty());
+            assertEquals(152, tested_game.getSecret_components().size());
+        }
+
+
         assertThrows(InvalidStateExc.class, ()-> tested_game.pickSeenComponent(PlayerColor.GREEN, 0));
         assertThrows(InvalidStateExc.class, ()-> tested_game.pickSecretComponent(PlayerColor.GREEN));
         assertThrows(InvalidStateExc.class, ()-> tested_game.discardComponent(PlayerColor.GREEN));
-        assertThrows(InvalidStateExc.class, ()-> tested_game.weldComponent(PlayerColor.GREEN, 2,4));
+        assertThrows(InvalidStateExc.class, ()-> tested_game.weldComponent(PlayerColor.GREEN, 2,4, Orientation.NORTH));
         assertThrows(InvalidStateExc.class, ()-> tested_game.rightRotatePickedComponent(PlayerColor.GREEN));
         assertThrows(InvalidStateExc.class, ()-> tested_game.leftRotatePickedComponent(PlayerColor.GREEN));
 
         tested_game.setState(State.ASSEMBLING);
-        tested_game.setSecretPile(jsonComponentFile);
-        assertEquals(152, tested_game.getSecret_components().size()); //il json dovrebbe correttamente avere 152 elementi (157 grafiche - 1 sfondo finale - 4 cabine centrali)
         assertThrows(EmptyExc.class, ()->tested_game.pickSeenComponent(PlayerColor.GREEN, 0 ));//non ho nemmeno pescato un secretComponent, per cui non ho nessun seenComponent
 
         tested_game.pickSecretComponent(PlayerColor.GREEN);
@@ -328,7 +336,7 @@ public class FirstFlightTest {
         assertEquals(151,tested_game.getSecret_components().size());
         tested_game.rightRotatePickedComponent(PlayerColor.GREEN);
         tested_game.leftRotatePickedComponent(PlayerColor.GREEN);
-        tested_game.weldComponent(PlayerColor.GREEN, 3,3);
+        tested_game.weldComponent(PlayerColor.GREEN, 3,3, Orientation.NORTH);
 
         assertThrows(HandEmptyExc.class, ()->tested_game.leftRotatePickedComponent(PlayerColor.GREEN));
         assertThrows(HandEmptyExc.class, ()->tested_game.rightRotatePickedComponent(PlayerColor.GREEN));
@@ -342,7 +350,7 @@ public class FirstFlightTest {
         assertEquals(1,tested_game.getSeen_components().size());
 
         tested_game.pickSeenComponent(PlayerColor.GREEN, 0);
-        tested_game.weldComponent(PlayerColor.GREEN, 3,4); //dopo questa non dovrei più avere nulla nei seenComponents
+        tested_game.weldComponent(PlayerColor.GREEN, 3,4, Orientation.NORTH); //dopo questa non dovrei più avere nulla nei seenComponents
         assertEquals(0, tested_game.getSeen_components().size()); //dopo che l'ho weldato dovrebbe tornare vuota la seenComponents
 
         tested_game.pickSecretComponent(PlayerColor.GREEN);
@@ -374,9 +382,12 @@ public class FirstFlightTest {
 
         tested_game.setState(State.PREPARING_FLIGHT);
 
-        File jsonCardFile = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
-        assertTrue(jsonCardFile.exists());
-        tested_game.setDecks(jsonCardFile);
+        //corretto con gli InputStream
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json")) {
+            assertNotNull(jsonStream, "File JSON non trovato!");
+            tested_game.setDecks(jsonStream);
+            assertFalse(tested_game.getFlightboard().getPlayDeck().isEmpty());
+        }
 
         Deque<Card> initialDeck= tested_game.getFlightboard().getPlayDeck();
         Deque<Card> deckCopy = new ArrayDeque<>(initialDeck);
@@ -385,8 +396,6 @@ public class FirstFlightTest {
         tested_game.shufflePlayDeck();
 
         Deque<Card> shuffledDeck = tested_game.getFlightboard().getPlayDeck();
-
-        int secondSize = tested_game.getFlightboard().getPlayDeck().size();
 
         //sto controllando che sia solo mischiato e non "modificato"
         assertEquals(initialSize, shuffledDeck.size()); // Controlla la dimensione
@@ -400,18 +409,6 @@ public class FirstFlightTest {
 
         tested_game.orderActivePlayers();
         tested_game.drawCard(PlayerColor.GREEN);
-
-        //todo. da qui
-        Player player1 = shipTest_Game.getPlayerFromColor(PlayerColor.GREEN);
-
-        assertFalse(player1.isValidShip());
-        shipTest_Game.destroyComponent(PlayerColor.GREEN,3,1);
-
-        player1.destroyComponent(1,2);
-        player1.destroyComponent(3,2);
-        player1.destroyComponent(4,4);
-
-        assertTrue(shipTest_Game.getPlayerFromColor(PlayerColor.GREEN).isValidShip());
 
     }
 
@@ -488,10 +485,14 @@ public class FirstFlightTest {
 
     @Test
     void test_destroyComponent() throws IOException {
+        //corretto con gli input stream
+        try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json")) {
+            assertNotNull(jsonStream, "File JSON non trovato!");
+            shipTest_Game.setDecks(jsonStream);
+            assertFalse(shipTest_Game.getFlightboard().getPlayDeck().isEmpty());
+        }
 
-        File jsonCardFile = new File("src/main/resources/it/polimi/ingsw/app/json/Card.json");
         shipTest_Game.setState(State.PREPARING_FLIGHT);
-        shipTest_Game.setDecks(jsonCardFile);
         shipTest_Game.shufflePlayDeck();
 
         shipTest_Game.setState(State.FLIGHT);
