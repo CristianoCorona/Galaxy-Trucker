@@ -88,6 +88,7 @@ public class AbandonedShip extends Card{
         catch(IndexOutOfBoundsException e){
             context.setCurrentContextType(ContextType.END);//nobody landed
             effect();
+            return;
         }
     }
 

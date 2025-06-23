@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
@@ -27,6 +28,11 @@ public class EndGame extends TUIState {
     public void render() {
         clearScreen();
         printBanner("ENDGAME");
+
+        if(game.getActive_players().isEmpty()){
+            System.out.println(TerminalHelper.ANSI_RED + "Oh no! No traveller survived the galaxy adventure :(" +TerminalHelper.ANSI_RESET);
+            return;
+        }
 
         //reward and penalty
         System.out.println("Total credits: " + credits);

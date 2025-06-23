@@ -44,6 +44,7 @@ public class Stardust extends Card{
         catch (IndexOutOfBoundsException e){ //active players are finished
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         ArrayList<Player> playersInvolved = new ArrayList<>();
         playersInvolved.add(currentPlayer);

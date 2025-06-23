@@ -113,6 +113,7 @@ public class Pirates extends Card {
             count=0; //used to iterate over the hit list
             context.setCurrentContextType(ContextType.ATTACK);
             effect();
+            return;
         }
         //setting player involved
         List<Player> playersInvolved = new ArrayList<Player>();

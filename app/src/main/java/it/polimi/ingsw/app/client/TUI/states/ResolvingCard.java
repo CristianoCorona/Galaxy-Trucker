@@ -112,13 +112,22 @@ public class ResolvingCard extends TUIState {
 
     @Override
     public TUIState getNextState() {
-        if(game.getState().equals(State.RESOLVING_CARD))
-            return new ResolvingCard(model,playerColor,client);
-        if(game.getState().equals(State.FLIGHT))
-            return new Flight(model,playerColor,client);
-        if(game.getState().equals(State.VALIDATION))
-            return new Validation(model,playerColor,client);
-        else
-            throw new RuntimeException("Invalid state exception");
+        switch(game.getState()){
+            case RESOLVING_CARD -> {
+                return new ResolvingCard(model,playerColor,client);
+            }
+            case FLIGHT -> {
+                return new Flight(model,playerColor,client);
+            }
+            case VALIDATION -> {
+                return new Validation(model,playerColor,client);
+            }
+            case ENDGAME -> {
+                return new EndGame(model,playerColor,client);
+            }
+            default -> {
+                throw new RuntimeException("Invalid state exception");
+            }
+        }
     }
 }

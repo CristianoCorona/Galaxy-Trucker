@@ -67,6 +67,7 @@ public class MeteorSwarm extends Card {
             //Every meteor has been processed
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         //set meteor
         context.setIncomingHit(currentMeteor);

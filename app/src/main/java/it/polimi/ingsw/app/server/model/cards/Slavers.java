@@ -113,6 +113,7 @@ public class Slavers extends Card{
         catch (IndexOutOfBoundsException e){ //every player has faced the card: time to attack losers
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         //setting player involved
         List<Player> playersInvolved = new ArrayList<Player>();

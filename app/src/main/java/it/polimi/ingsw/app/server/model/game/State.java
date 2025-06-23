@@ -127,11 +127,17 @@ public enum State{
     RESOLVING_CARD{
         @Override
         public boolean canAdvance(Game game){
+            if(game.getActive_players().isEmpty()){ //everyone lost; we can move to the EndGame
+                return true;
+            }
             return game.getContext().getCurrentContextType().equals(ContextType.END);
         }
         @Override
         public void advanceAndStart(Game game){
             game.updatePreviousState();
+            if(game.getActive_players().isEmpty()){ //we move directly to Endgame //TODO check there if is there any player left to assign bonus
+                game.setState(State.ENDGAME);
+            }
             game.setState(State.FLIGHT);
             if (game.getCurr_state().canAdvance(game))
                 game.getCurr_state().advanceAndStart(game); // goes to ENDGAME

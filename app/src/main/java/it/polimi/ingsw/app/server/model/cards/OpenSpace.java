@@ -9,6 +9,7 @@ import it.polimi.ingsw.app.server.model.player.*;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -58,6 +59,7 @@ public class OpenSpace extends Card {
         catch (IndexOutOfBoundsException e){ //active players are finished
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         usedDoubleEngines.clear();
         ArrayList<Player> playersInvolved = new ArrayList<>();
@@ -113,12 +115,12 @@ public class OpenSpace extends Card {
     public void end() {
         //1) check loss
         // no engine power OR he has been dubbed
-        for(Player player : game.getActive_players()){
+        List<Player> currActivePlayers = new ArrayList<>(game.getActive_players());
+        for(Player player : currActivePlayers){
             if(player.getEnginePower()==0 || player.isLapped(game.getActive_players().size())){ game.handleLoss(player.getRocket().getColor());}
         }
         //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
         game.orderActivePlayers();
-        //3) Clean up context
     }
 
     @Override
