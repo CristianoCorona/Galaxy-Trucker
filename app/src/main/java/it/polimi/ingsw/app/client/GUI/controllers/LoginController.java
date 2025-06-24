@@ -9,12 +9,15 @@ import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -140,8 +143,38 @@ public class LoginController extends GUIview implements Initializable {
 
     @Override
     public View advance() {
-       // return new AssemblingController(client, model ,color,stage);
-        return null;
+        try {
+            // 1) Punto al tuo FXML
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/it/polimi/ingsw/app/fxml/AssemblingView.fxml")
+            );
+
+            // 2) Creo il controller già completo (model != null)
+            AssemblingController asmCtrl = new AssemblingController(
+                    client,   // il Client in uso
+                    model,    // il ModelUpdater già settato
+                    color,    // il PlayerColor scelto
+                    stage     // il tuo Stage
+            );
+            // Inietto il controller PRIMA del load
+            loader.setController(asmCtrl);
+
+            // 3) Carico l’FXML: initialize() gira su asmCtrl pienamente inizializzato
+            Parent root = loader.load();
+
+            // 4) Sostituisco la root della scena (swap Login → Assembling)
+            stage.getScene().setRoot(root);
+
+            // 5) Registro la nuova view sul client e lancio la UI
+            client.view = asmCtrl;
+            asmCtrl.start_view();
+            return asmCtrl;
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            displayException(e);
+            return this;
+        }
     }
 
     @Override

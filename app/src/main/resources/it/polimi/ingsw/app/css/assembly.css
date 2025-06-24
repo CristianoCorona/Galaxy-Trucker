@@ -1,5 +1,5 @@
 .main-bg {
-    -fx-background-image: url("/it/polimi/ingsw/app/images/generic/background.png");
+    -fx-background-image: url("../images/generic/background.png");
     -fx-background-size: cover;
     -fx-background-position: center center;
 }
