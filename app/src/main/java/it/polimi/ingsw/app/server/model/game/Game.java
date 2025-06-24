@@ -49,7 +49,7 @@ public abstract class Game{
             throw new IllegalArgumentException("This player is not active");
     }
 
-    public HourGlass getHourglass() { return hourglass; }
+    public abstract HourGlass getHourglass();
     public void setState(State next_state){
         this.curr_state = next_state;
     }
@@ -252,19 +252,7 @@ public abstract class Game{
 
     public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
-    public void flipHourGlass(PlayerColor color){
-        if(curr_state != State.ASSEMBLING){
-            throw new InvalidStateExc();
-        }
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
-        
-        int remaining_flip = hourglass.getRemainingFlips();
-        if(remaining_flip == 1 && !target.getShipReady())
-            throw new CannotFlipHourglassExc();
-        hourglass.flipHourglass();
-
-    }
+    public abstract void flipHourGlass(PlayerColor color);
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
         if(curr_state != State.ASSEMBLING){

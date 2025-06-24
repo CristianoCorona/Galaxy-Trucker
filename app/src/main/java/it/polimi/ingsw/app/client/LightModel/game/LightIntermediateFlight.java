@@ -38,5 +38,6 @@ public class LightIntermediateFlight extends LightGame {
         target.fromSideBoard(index);
     }
 
-
+    @Override
+    public boolean isFirstFlight() { return false;}
 }

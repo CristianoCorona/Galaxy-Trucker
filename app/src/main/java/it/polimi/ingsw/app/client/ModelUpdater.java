@@ -132,7 +132,7 @@ public class ModelUpdater implements VirtualClient {
     public void updateState(State newState) throws RuntimeException {
         game.setPrevState(game.getState());
         game.setState(newState);
-        if (game.getPrev_state() == State.ASSEMBLING)
+        if (game.getPrev_state() == State.ASSEMBLING && !game.isFirstFlight())
             game.getHourGlass().stop();
     }
 

@@ -388,9 +388,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
             view = view.advance();
-            if(newState.equals(State.ASSEMBLING))
-                modelUpdater.getGame().getHourGlass().start();
+            if(newState.equals(State.ASSEMBLING)) {
+                if(!modelUpdater.getGame().isFirstFlight()) {
+                    modelUpdater.getGame().getHourGlass().start();
+                }
                 inputThread.start();
+            }
             synchronized (this) {
                 taskCompleted = true;
                 this.notifyAll();

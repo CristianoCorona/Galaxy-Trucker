@@ -189,18 +189,27 @@ public abstract class Server implements VirtualServer{
                 State.SET_UP.advanceAndStart(controller.getGame());
                 System.out.println("Game started: assembling state");
                 effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
-                timerThread = new Thread(() -> {
-                    while(!controller.getGame().getHourglass().getTimerEnded())
-                        synchronized (controller){
+                if(controller.getGameType().equals("IntermediateFlight")) {
+                    timerThread = new Thread(() -> {
+                        while (!controller.getGame().getHourglass().getTimerEnded()) {
+                            try {
+                                Thread.sleep(500);
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
+                        synchronized (controller) {
                             for (VirtualClient client : clients.values()) {
                                 try {
-                                    client.updateState(State.VALIDATION);
+                                    client.updateState(controller.getGame().getCurr_state());
                                 } catch (IOException e) {
                                     throw new RuntimeException(e);
                                 }
                             }
                         }
-                });
+                    });
+                    timerThread.start();
+                }
                 for (VirtualClient client : clients.values()) {
                     try {
                         client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
@@ -319,7 +328,7 @@ public abstract class Server implements VirtualServer{
     public void flipHourglass(PlayerColor color) throws RemoteException, CannotFlipHourglassExc{
         try {
             synchronized (controller) {
-                controller.getGame().getHourglass().flipHourglass();
+                controller.getGame().flipHourGlass(color);
             }
             int remainingFlips = controller.getGame().getHourglass().getRemainingFlips();
             System.out.println(color+" player flipped the hourglass! Remaining flips: "+remainingFlips);

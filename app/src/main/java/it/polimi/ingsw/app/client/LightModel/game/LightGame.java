@@ -262,6 +262,8 @@ public abstract class LightGame {
     public LightContext getContext() {
         return context;
     }
+
+    public abstract boolean isFirstFlight();
 }
 
 

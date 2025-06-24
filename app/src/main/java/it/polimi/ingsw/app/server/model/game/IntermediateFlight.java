@@ -28,6 +28,7 @@ public class IntermediateFlight extends Game {
         super();
         this.type = "IntermediateFlight";
         flightboard = new FlightBoard(tracksize, starting_positions);
+        hourglass = new HourGlass(this, 2);
     }
 
    @Override
@@ -262,4 +263,19 @@ public class IntermediateFlight extends Game {
            winner.addCredits(4);
    }
 
+    @Override
+    public void flipHourGlass(PlayerColor color) {
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
+        checkInputPlayer(color);
+        Player target = starting_player.get(color);
+
+        int remaining_flip = hourglass.getRemainingFlips();
+        if(remaining_flip == 1 && !target.getShipReady())
+            throw new CannotFlipHourglassExc();
+        hourglass.flipHourglass();
+    }
+
+    public HourGlass getHourglass(){ return hourglass; }
 }

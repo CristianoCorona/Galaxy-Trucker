@@ -28,6 +28,7 @@ public class FirstFlight extends Game {
         super();
         this.type = "FirstFlight";
         flightboard = new FlightBoard(tracksize, starting_positions);
+        hourglass = null;
    }
 
    @Override
@@ -216,4 +217,10 @@ public class FirstFlight extends Game {
             super.addCrewmate(color,row,col,type);
     }
 
+    @Override
+    public void flipHourGlass(PlayerColor color) {
+        throw new InvalidStateExc("Hourglass not available in FirstFlight");
+    }
+
+    public HourGlass getHourglass(){ throw new InvalidStateExc("No Hourglass in FirstFlight");}
 }

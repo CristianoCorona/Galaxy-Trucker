@@ -16,8 +16,8 @@ public enum State{
         public void advanceAndStart(Game game){
 
             try {
-                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestComponents.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
-                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
+                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
+                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
 
@@ -34,12 +34,9 @@ public enum State{
 
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
-            
-            if (game.type == "FirstFlight")
-                game.hourglass = new HourGlass(game, 1);
-            else if (game.type == "IntermediateFlight")
-                game.hourglass = new HourGlass(game, 2); 
-            game.hourglass.start();
+            if(!game.isFirstFlight()){
+                game.hourglass.start();
+            }
         }
     }, 
     ASSEMBLING{
@@ -55,7 +52,9 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
-            game.getHourglass().stop();
+            if(!game.isFirstFlight()) {
+                game.getHourglass().stop();
+            }
             game.updatePreviousState();
             game.setState(State.VALIDATION);
             game.secret_components.clear();

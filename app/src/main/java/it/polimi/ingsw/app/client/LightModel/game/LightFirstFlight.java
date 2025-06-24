@@ -40,6 +40,6 @@ public class LightFirstFlight extends LightGame {
     public void componentFromSideBoard(PlayerColor color, int index) {
     }
 
-
-    
+    @Override
+    public boolean isFirstFlight() { return true;}
 }
