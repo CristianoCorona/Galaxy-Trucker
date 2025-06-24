@@ -39,8 +39,9 @@ public class LoginController extends GUIview implements Initializable {
 
     private String nickname;
     private PlayerColor color;
-    private boolean createGame;
+    private boolean createGame=false;
     private Stage stage;
+    private boolean connected=false;
 
     public LoginController(Client client) {
         super(client);
@@ -109,7 +110,29 @@ public class LoginController extends GUIview implements Initializable {
             alert.setContentText(e.getMessage());
             alert.initOwner(stage);
             alert.showAndWait();
+
+            if (!connected) {
+                start_view();
+            } else if (!createGame) {
+                showColorStep();
+            }  else {
+                display();
+            }
+
         });
+    }
+
+    private void showColorStep() {
+        nicknamePane.setVisible(false);
+        nicknamePane.setManaged(false);
+        colorPane.setVisible(true);
+        colorPane.setManaged(true);
+        joinPane.setVisible(false);
+        joinPane.setManaged(false);
+        flightModePane.setVisible(false);
+        flightModePane.setManaged(false);
+        lobbyPane.setVisible(false);
+        lobbyPane.setManaged(false);
     }
 
     @Override
@@ -152,6 +175,7 @@ public class LoginController extends GUIview implements Initializable {
             nickname = nick;
             try{
                 client.connect(client,nickname);
+                connected=true;
                 showColorPane();
             }catch(Exception e){
                 displayException(e);
@@ -169,20 +193,20 @@ public class LoginController extends GUIview implements Initializable {
 
         //join or create
         joinButton.setOnAction(event->{
-            createGame=false;
             joinOrCreate();
         });
         createButton.setOnAction(event->{
-            createGame=true;
             showFlightPane();
         });
 
         //if create->mode
         firstFlightButton.setOnAction(event -> {
             doCreateGame("FirstFlight");
+            createGame=true;
         });
         intermediateFlightButton.setOnAction(event->{
             doCreateGame("IntermediateFlight");
+            createGame=true;
         });
 
         Platform.runLater(this::start_view);        //metodo JavaFX che gestisce thread  (quando puoi esegui start_view())
