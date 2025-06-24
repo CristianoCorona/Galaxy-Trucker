@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.server.model.components.*;
 
 import it.polimi.ingsw.app.server.model.components.connectors.*;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -105,12 +106,32 @@ class PlayerTest {
         player.setCurrentPick(doubleCannon);
         player.weldComponent(4,5);
 
+        if(player.getComponent(2,1).isPresent()){
+            assertEquals(2,player.getComponent(2,1).get().getRow());
+            assertEquals(1,player.getComponent(2,1).get().getCol());
+        }
+
+
+    }
+
+    @Test
+    void test_ShouldNotWeldComponent(){
+    assertThrows(HandEmptyExc.class, ()-> player.weldComponent(0,3));
+    player.setCurrentPick(null);
+    assertThrows(WrongItemExc.class, ()-> player.weldComponent(0,3));
+    }
+
+    @Test
+    void test_ShouldNotPutInSideBoard(){
+        player.setCurrentPick(null);
+        assertThrows(WrongItemExc.class, ()-> player.toSideBoard(new StructuralModule(smooth,smooth,smooth,smooth)));
     }
 
 
     @Test
     void test_ShouldHaveStartingCabin(){
         assertEquals("Cabin" ,player.getComponent(2,3).get().getComponentCode());
+        assertEquals(PlayerColor.BLUE, player.getRocket().getColor());
     }
 
     @Test
@@ -158,8 +179,8 @@ class PlayerTest {
     @Test
     void test_ShouldNot_AddCrewmates(){
         assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(2, 3, 2)); //can't add aliens to starting cabin
-        assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(2, 2, 2)); //can't add different color alien next to support system
-        assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(4, 2, 1));
+        assertThrows(NoSupportSystemExc.class, ()->player.addCrewmate(2, 2, 2)); //can't add different color alien next to support system
+        assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(4, 2, 1)); //can't add aliens to engine
 
         player.addCrewmate(2, 2, 1);
         assertEquals(Type.PURPLE_ALIEN, player.getComponent(2,2).get().getType()); //checks if correct type is added
@@ -272,14 +293,28 @@ class PlayerTest {
         assertEquals(5, player.getEnginePower());
         assertEquals(40, player.getCannonPower());
 
-        player.improveCriterion(4,5,2,4); //improving rotated double cannon on bottom right
-        player.improveCriterion(4,1,2,4); //improving double engine bottom left
-        player.improveCriterion(2,1,2,4);
-        player.improveCriterion(2,1,2,4);
-        assertEquals(50, player.getCannonPower());
-        assertEquals(7, player.getEnginePower());
+        assertThrows(EmptyExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,1,1,2,4));
+        assertThrows(EmptyExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,0,3,2,4));
+        assertThrows(EmptyExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,4,1,0,3));
+        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,5));
 
-        assertEquals(0, player.getComponent(2,4).get().getPrimaryInfo());
+        player.setChoiceNeeded(true);  //metto manualmente la choiceNeeded a true per poter controllare che mi venga messo a falso da improveCriterion se li ho già usati
+
+        player.improveCriterion(CriterionType.CANNON_POWER,4,5,2,4); //improving rotated double cannon on bottom right
+        player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4); //improving double engine bottom left
+        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4)); //already used this double engine
+        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.CANNON_POWER,4,5,2,4)); //already used this double cannon
+        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.CANNON_POWER,2,1,2,4)); //single cannon
+        assertThrows(InvalidComponentExc.class, ()->player.improveCriterion(CriterionType.ENGINE_POWER,4,2,2,4)); //single engine
+        assertEquals(7, player.getEnginePower());
+        assertEquals(50, player.getCannonPower());
+
+        assertEquals(1, player.getComponent(2,4).get().getPrimaryInfo()); //assicurati che le batterie siano correttamente rimosse
+        player.getComponent(2,4).get().removeUnit(1);
+        assertThrows(InvalidComponentExc.class, ()->player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4));
+        assertFalse(player.getChoiceNeeded());
+        player.setShipSafe(true);
+        assertTrue(player.getShipSafe());
 
     }
 
@@ -339,9 +374,12 @@ class PlayerTest {
 
         player.destroyComponent(2,4); //distruggo l'unico vano batterie
         assertFalse(player.hasBatteries());
-
     }
 
-
+    @RepeatedTest(20)
+    void rollDice(){
+        int result = player.rollDices();
+        assertTrue(result >= 2 && result <= 12);
+    }
 
 }
