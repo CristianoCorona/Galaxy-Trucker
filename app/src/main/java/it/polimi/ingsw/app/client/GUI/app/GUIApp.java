@@ -50,19 +50,17 @@ public class GUIApp extends Application {
         );
 
         //Scene con css
-        Scene scene = new Scene(root, 800,720);
+        Scene scene = new Scene(root);
         scene.getStylesheets().add(
                 getClass().getResource("/it/polimi/ingsw/app/css/login.css")
                         .toExternalForm());
         stage.setScene(scene);
         stage.setTitle("GALAXY TRUCKER");
+        stage.setMaximized(true);
+
         stage.show();
 
 
     }
-
-//    public static void main(String[] args) {
-//        launch(args);
-//    }
 
 }
