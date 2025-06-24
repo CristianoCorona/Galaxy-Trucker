@@ -200,6 +200,7 @@ public class FirstFlightTest {
 
     @Test
     public void test_sellGoods(){
+        assertThrows(MethodNotFoundExc.class, ()-> player1.getComponent(1,3).get().getPrimaryInfo());
         player1.destroyComponent(1,2); //player1 should get 3 credits removed as penalty
         player1.destroyComponent(3,2);
         player1.destroyComponent(4,4);
@@ -332,11 +333,13 @@ public class FirstFlightTest {
         assertThrows(EmptyExc.class, ()->tested_game.pickSeenComponent(PlayerColor.GREEN, 0 ));//non ho nemmeno pescato un secretComponent, per cui non ho nessun seenComponent
 
         tested_game.pickSecretComponent(PlayerColor.GREEN);
+        int componentID = tested_game.getPlayerFromColor(PlayerColor.GREEN).getCurrentPick().getComponentID();
         assertThrows(HandFullExc.class, ()-> tested_game.placeRocket(PlayerColor.GREEN,1));
         assertEquals(151,tested_game.getSecret_components().size());
         tested_game.rightRotatePickedComponent(PlayerColor.GREEN);
         tested_game.leftRotatePickedComponent(PlayerColor.GREEN);
         tested_game.weldComponent(PlayerColor.GREEN, 3,3, Orientation.NORTH);
+        assertEquals(componentID, tested_game.getPlayerFromColor(PlayerColor.GREEN).getComponent(3,3).get().getComponentID());
 
         assertThrows(HandEmptyExc.class, ()->tested_game.leftRotatePickedComponent(PlayerColor.GREEN));
         assertThrows(HandEmptyExc.class, ()->tested_game.rightRotatePickedComponent(PlayerColor.GREEN));
@@ -498,13 +501,17 @@ public class FirstFlightTest {
         shipTest_Game.setState(State.FLIGHT);
         shipTest_Game.drawCard(PlayerColor.GREEN);
 
+        shipTest_Game.setState(State.ASSEMBLING);
+        shipTest_Game.updatePreviousState();
+        shipTest_Game.setState(State.VALIDATION);
+
+        //assertFalse(player1.isValidShip());  these were needed only if this test is ran isolated, if you run whole FirstFlightTest class it doesn't
+        //player1.destroyComponent(1,2);
+        //player1.destroyComponent(3,2);
+        //player1.destroyComponent(4,4);
+
         assertFalse(player1.isValidShip());
         shipTest_Game.destroyComponent(PlayerColor.GREEN,3,1);
-
-        player1.destroyComponent(1,2);
-        player1.destroyComponent(3,2);
-        player1.destroyComponent(4,4);
-        assertTrue(shipTest_Game.getPlayerFromColor(PlayerColor.GREEN).isValidShip());
-
+        assertTrue(player1.isValidShip());
     }
 }
