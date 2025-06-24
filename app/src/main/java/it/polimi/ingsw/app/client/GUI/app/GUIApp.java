@@ -33,7 +33,7 @@ public class GUIApp extends Application {
         ModelUpdater model = new ModelUpdater();
         ctrl.initContext(client, model, stage);
 
-        client.view=ctrl;
+        client.setView(ctrl);
         client.setModelUpdater(model);
 
         ctrl.start_view();

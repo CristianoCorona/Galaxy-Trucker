@@ -22,10 +22,12 @@ public class ResolvingCard extends TUIState {
     private final PlayerColor playerColor;
     private final LightPlayer myPlayer;
     private final LightGame game;
-    private boolean choiceNeeded = false;
+    private static boolean choiceNeeded = false;
     private static boolean ready = false;
 
     public static void setReady(){ ready = true;} //To use when the player can directly call "effect"
+
+    public static void setChoiceNeeded(){ choiceNeeded = true;}
 
     public ResolvingCard(ModelUpdater model, PlayerColor playerColor, Client client) {
         super(client,model);
@@ -102,8 +104,8 @@ public class ResolvingCard extends TUIState {
             }
         }
         else if(choiceNeeded){ //If there's a pending choice and I'm involved
-                game.getContext().getCurrentCard().handleChoice(input);
-                choiceNeeded = false;
+            choiceNeeded = false;
+            game.getContext().getCurrentCard().handleChoice(input);
         }
         else {
             System.out.println(TerminalHelper.ANSI_RED + "Invalid command! Type V <color>. example: V red" + TerminalHelper.ANSI_RESET);

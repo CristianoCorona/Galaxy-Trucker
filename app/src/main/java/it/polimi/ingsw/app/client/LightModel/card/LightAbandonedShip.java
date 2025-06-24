@@ -16,6 +16,8 @@ import it.polimi.ingsw.app.server.model.player.Player;
 import java.io.IOException;
 
 public class LightAbandonedShip extends LightCard{
+    private boolean isFirstChoice=true;
+    private int currCrew;
     private int prevCrew;
 
     public LightAbandonedShip(
@@ -35,8 +37,13 @@ public class LightAbandonedShip extends LightCard{
         LightPlayer target = game.getPlayerFromColor(view.getClient().getMyColor());
         CardTUI.drawCard(this);
         ShipTUI.drawShip(target.getShip());
-        System.out.println("Would you like to explore the abandoned ship? You need to loose "+ (lostThings - (prevCrew - target.getValueFromCriterion(LightCriterionType.CREW_NUMBER))) +" crewmates.");
-        prevCrew = target.getValueFromCriterion(LightCriterionType.CREW_NUMBER);
+        currCrew = target.getValueFromCriterion(LightCriterionType.CREW_NUMBER);
+        if(isFirstChoice){
+            isFirstChoice=false;
+            prevCrew = currCrew;
+        }
+        System.out.println("Would you like to explore the abandoned ship? You need to loose "+ (lostThings - (prevCrew - currCrew)) +" crewmates.");
+        prevCrew = currCrew;
         System.out.println("Keep in mind you will also loose "+ lostDays + " day"+(lostDays>1?"s":""));
         System.out.println("* Yes -> type \"R row col num\" to kick #num crewmates out of cabin (row,col)");
         System.out.println("*  No ->  type \"next\" ");
@@ -48,7 +55,7 @@ public class LightAbandonedShip extends LightCard{
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
-        if (parts[0].toUpperCase().equals("R")) {
+        if (parts[0].toUpperCase().equals("R") && parts.length == 4) {
             int row_cab = Integer.parseInt(parts[1]);
             int col_cab = Integer.parseInt(parts[2]);
             int numCrew = Integer.parseInt(parts[3]);
@@ -59,6 +66,7 @@ public class LightAbandonedShip extends LightCard{
             }
         } else {
             System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+            ResolvingCard.setChoiceNeeded();
         }
     }
 

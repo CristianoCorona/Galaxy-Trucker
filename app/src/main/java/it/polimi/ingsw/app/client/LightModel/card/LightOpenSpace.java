@@ -43,7 +43,7 @@ public class LightOpenSpace extends LightCard{
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
-        if (parts[0].toUpperCase().equals("I")) {
+        if (parts[0].toUpperCase().equals("I") && parts.length == 5) {
             int row_bat = Integer.parseInt(parts[1]);
             int col_bat = Integer.parseInt(parts[2]);
             int row_doubleEng = Integer.parseInt(parts[3]);
@@ -55,6 +55,7 @@ public class LightOpenSpace extends LightCard{
             }
         } else {
             System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+            ResolvingCard.setChoiceNeeded();
         }
     }
 

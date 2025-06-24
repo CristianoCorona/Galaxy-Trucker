@@ -90,6 +90,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     public PlayerColor getMyColor() { return myColor;}
 
+    public static View getView(){
+        return view;
+    }
+
+    public static void setView(View toSet){ view = toSet;}
+
     public void displayException(Exception e){
         viewQueue.add(() -> view.displayException(e));
     }

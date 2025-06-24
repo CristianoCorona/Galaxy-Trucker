@@ -56,6 +56,9 @@ public class AbandonedShip extends Card{
 
         context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
         currPlayerLostCrew+=num;
+        super.criterion();
+        Map<PlayerColor,Integer> result = context.evaluateCriterion();
+        EffectUpdater.setCriterionResult(result);
         if(currPlayerLostCrew>=lostThings){ //player has paid is debt; time to reward
             player.addCredits(rewardCredits);
             game.getFlightboard().moveBackward(lostDays,player.getRocket());

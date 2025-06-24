@@ -45,7 +45,7 @@ public abstract class TUIState extends View {
 
     @Override
     public void handleException(Exception e) {
-        client.enqueueView(()->Client.view.displayException(e));
+        client.enqueueView(()->Client.getView().displayException(e));
     }
 
     @Override
