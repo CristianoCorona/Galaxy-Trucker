@@ -44,6 +44,13 @@ public interface VirtualClientSocket extends VirtualClient{
     // Validation
     @Override
     void reportValidShips(Map<PlayerColor, Boolean> valid) throws IOException;
+    @Override
+    void fillWithHumans() throws IOException;
+    //PreparingFlight
+    @Override
+    void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws IOException;
+    @Override
+    void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws IOException;
     // Flight
     @Override
     void updateContext(DTOContext context) throws IOException;

@@ -137,7 +137,7 @@ public class LightPlayer {
         return ship;
     }
     public void weldComponent(int row , int col){
-        ship.setComponent(col,row,currentPick);
+        ship.weldComponent(currentPick,row,col);
     }
 
     public void setFullHand(boolean handFull) {

@@ -449,6 +449,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().handleChoice(color,true,0,0,row,col,num);
                 for(VirtualClient client : clients.values()){
                     try {
+                        client.updateUnitRemoved(color,row,col,num);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
                         //Updates due to card's effect

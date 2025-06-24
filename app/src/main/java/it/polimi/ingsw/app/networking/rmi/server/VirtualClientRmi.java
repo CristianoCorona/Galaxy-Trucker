@@ -44,6 +44,15 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     // Validation
     @Override
     void reportValidShips(Map<PlayerColor, Boolean> valid) throws RemoteException;
+    @Override
+    void fillWithHumans() throws RemoteException;
+
+    //PreparingFlight
+    @Override
+    void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws RemoteException;
+    @Override
+    void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws RemoteException;
+
     // Flight
     @Override
     void updateContext(DTOContext context) throws RemoteException;

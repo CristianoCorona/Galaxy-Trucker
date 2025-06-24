@@ -105,6 +105,17 @@ public class SocketServerHandler implements VirtualServerSocket{
                             );
                     client.reportValidShips(valid);
                     break;
+                case "fill_with_humans":
+                    client.fillWithHumans();
+                    break;
+                case "update_primary_info":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updatePrimaryInfo(color,Integer.parseInt(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                    break;
+                case "update_unit_removed":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updateUnitRemoved(color,Integer.parseInt(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                    break;
                 case "update_context":
                     DTOContext dto = mapper.treeToValue(paramNode.get(0), DTOContext.class);
                     client.updateContext(dto);

@@ -343,6 +343,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
 
                             }
                             case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
+                                client.fillWithHumans();
                                 client.reportPlayerPlacedRocket(color, position);
                                 client.updateState(curr);
                             }
@@ -381,7 +382,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
                             //TODO aggiorna stato
                             client.updateState(currState);
                         } else if (currState.equals(State.FLIGHT)){ //FirstFlight
-                            //TODO aggiorna stato
+                            client.fillWithHumans();
                             client.updateState(currState);
                         }
                     } catch (IOException e) {
@@ -470,6 +471,7 @@ public class RmiServer extends Server implements VirtualServerRmi{
                 controller.getGame().handleChoice(color,true,0,0,row,col,num);
                 for(VirtualClient client : clients.values()){
                     try {
+                        client.updateUnitRemoved(color,row,col,num);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
                         //Updates due to card's effect

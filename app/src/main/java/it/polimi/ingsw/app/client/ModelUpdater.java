@@ -151,13 +151,13 @@ public class ModelUpdater implements VirtualClient {
     @Override
     public void updateComponent(PlayerColor color, int component_id, int x, int y, Orientation orientation) throws RuntimeException{
         if(component_id ==-1){ //distruzione
-            game.getPlayerFromColor(color).getShip().setComponent(x,y,null);
+            game.getPlayerFromColor(color).getShip().destroyComponent(x,y);
             return;
         }
         //altrimenti, piazzamento
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
-        game.getPlayerFromColor(color).getShip().setComponent(x,y,component);
+        game.getPlayerFromColor(color).getShip().weldComponent(component,x,y);
         if(color.equals(myPlayer.getColor())){ //se è un mio placement, svuoto la mano
             myPlayer.setCurrentPick(null);
         }
@@ -209,6 +209,26 @@ public class ModelUpdater implements VirtualClient {
         for(PlayerColor color : valid.keySet()){
             game.getPlayerFromColor(color).setValidShip(valid.get(color));
         }
+    }
+
+    @Override
+    public void fillWithHumans() throws RuntimeException {
+        for(LightPlayer p:game.getActive_players()){
+            int count = p.getShip().equipeWithHumans();
+            p.setValueFromCriterion(LightCriterionType.CREW_NUMBER,count);
+        }
+    }
+
+    @Override
+    public void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        target.getShip().getComponent(row, col).get().setPrimaryInfo(type);
+    }
+
+    @Override
+    public void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        target.getShip().getComponent(row, col).get().removeUnit(num);
     }
 
     @Override

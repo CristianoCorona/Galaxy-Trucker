@@ -30,6 +30,11 @@ public interface VirtualClient {
 
     //Validation
     void reportValidShips(Map<PlayerColor,Boolean> valid) throws IOException;
+    void fillWithHumans() throws IOException;
+
+    //PreparingFlight
+    void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws IOException;
+    void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws IOException;
 
     //Flight
     void updateContext(DTOContext context) throws IOException;

@@ -288,6 +288,39 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
+    public void fillWithHumans() throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "fill_with_humans");
+        map.put("params", new Object[]{});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_primary_info");
+        map.put("params", new Object[]{color.ordinal(), row, col, type});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_unit_removed");
+        map.put("params", new Object[]{color.ordinal(), row, col, num});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void updateContext(DTOContext dtoContext) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();

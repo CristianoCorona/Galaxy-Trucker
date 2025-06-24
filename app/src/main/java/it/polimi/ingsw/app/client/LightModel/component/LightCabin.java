@@ -42,6 +42,9 @@ public class LightCabin extends LightComponent{
 
     public void removeUnit(int tokill){
         num_crewmates -= tokill;
+        if(num_crewmates==0){
+            type = null;
+        }
     }
 
     @Override

@@ -2,9 +2,11 @@ package it.polimi.ingsw.app.client.LightModel.card;
 
 import com.fasterxml.jackson.annotation.JacksonInject;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.TUI.components.CardTUI;
+import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
 import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.states.ResolvingCard;
@@ -14,6 +16,7 @@ import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.io.IOException;
+import java.util.List;
 
 public class LightAbandonedShip extends LightCard{
     private boolean isFirstChoice=true;
@@ -41,6 +44,15 @@ public class LightAbandonedShip extends LightCard{
         if(isFirstChoice){
             isFirstChoice=false;
             prevCrew = currCrew;
+        }
+        System.out.println("Your cabins are: ");
+        List<LightComponent> cabs = target.getShip().getComponents_map().get("Cab");
+        int count = 1;
+        for (LightComponent c: cabs){
+            System.out.println((count++)+") ");
+            ComponentTUI.drawComponent(c);
+            System.out.println();
+            System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
         }
         System.out.println("Would you like to explore the abandoned ship? You need to loose "+ (lostThings - (prevCrew - currCrew)) +" crewmates.");
         prevCrew = currCrew;

@@ -470,6 +470,27 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void fillWithHumans() throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.fillWithHumans();
+        });
+    }
+
+    @Override
+    public void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updatePrimaryInfo(color,row,col,type);
+        });
+    }
+
+    @Override
+    public void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateUnitRemoved(color,row,col,num);
+        });
+    }
+
+    @Override
     public void updateContext(DTOContext context) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateContext(context);

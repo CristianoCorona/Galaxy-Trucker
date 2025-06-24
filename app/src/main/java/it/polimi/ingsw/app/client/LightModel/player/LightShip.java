@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Cabin;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.components.connectors.Connector;
 import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
 
@@ -19,6 +20,8 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
     private final int firstRowIndex=5; //cardboard coordinates don't start from 0
     private final int firstColIndex=4;
+
+    private final HashMap<String,ArrayList<LightComponent>> components_map = new HashMap<>();
 
 
     public LightShip(boolean[][] constraints) {
@@ -41,14 +44,14 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
         LightComponent starting_cabin=new LightCabin(conn); //TODO use the actual starting cabin code!
         try{
-            setComponent(starting_row,starting_col,starting_cabin);
+            weldComponent(starting_cabin,starting_row,starting_col);
         }
         catch (InvalidSpaceExc e){
             System.out.println(e.getMessage());
         }
         sideboard = new ArrayList<>(Collections.nCopies(2,Optional.empty()));
     }
-
+    /*
     //place or remove a component
     public void setComponent(int row, int col,LightComponent component) {
         if(component==null){
@@ -56,10 +59,18 @@ public class LightShip { //TODO: sincronizzare su risorsa
             return;
         }
         grid.get(row).set(col, Optional.of(component));
-    }
+    }*/
 
     public void destroyComponent(int row, int col) {
-        grid.get(row).set(col, Optional.empty());
+        LightComponent target = getFromGrid(row,col).get();
+        String code = target.getComponentCode();
+        components_map.get(code).remove(target);
+        //if the list is now empty, I can destroy it
+        if(components_map.get(code).isEmpty()){
+            components_map.remove(code);
+        }
+        //remove from grid
+        grid.get(row).set(col,Optional.empty());
     }
 
     public Optional<LightComponent> getComponent(int row, int col) {
@@ -93,22 +104,29 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
     public boolean[][] getConstraints(){return constraints;}
 
-    /* no need in CLI, use only setComponent
-    public void weldComponent(Component component, int row, int col) {
+    public int equipeWithHumans(){
+        int count = 0;
+        for (LightComponent c: components_map.get("Cab")){
+            c.setPrimaryInfo(Type.HUMAN.ordinal());
+            count+=2;
+        }
+        return count;
+    }
 
+    public HashMap<String,ArrayList<LightComponent>> getComponents_map() { return components_map;}
+
+    public void weldComponent(LightComponent component, int row, int col) {
         component.setPosition(row,col);
         grid.get(row).set(col,Optional.of(component));
 
         //insertion in the map
         String code = component.getComponentCode();
 
-        //todo:controllare se effettivamente serva
         if(!components_map.containsKey(code))
-            components_map.put(code,new ArrayList<Component>());
+            components_map.put(code,new ArrayList<LightComponent>());
         components_map.get(code).add(component);
-        return;
     }
-    */
+
 
 
 }

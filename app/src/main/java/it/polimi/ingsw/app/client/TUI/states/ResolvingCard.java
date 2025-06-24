@@ -68,8 +68,10 @@ public class ResolvingCard extends TUIState {
         for(LightPlayer p : game.getContext().getPlayersInvolved()){
             System.out.println("* "+p.getRocket().getColor());
             ShipTUI.drawShip(p.getShip());
-            if(game.getContext().getCurrentCriterion()!=null)
-                System.out.println(TerminalHelper.ANSI_CYAN + "Current criterion value:"+TerminalHelper.ANSI_RESET+p.getValueFromCriterion(game.getContext().getCurrentCriterion()));
+            if(game.getContext().getCurrentCriterion()!=null) {
+                System.out.println(TerminalHelper.ANSI_CYAN + "Current criterion: " + TerminalHelper.ANSI_RESET + game.getContext().getCurrentCriterion());
+                System.out.println(TerminalHelper.ANSI_CYAN + "Player value: " + TerminalHelper.ANSI_RESET + p.getValueFromCriterion(game.getContext().getCurrentCriterion()));
+            }
         }
         FlightBoardTUI.draw(game.getFlightboard());
 
