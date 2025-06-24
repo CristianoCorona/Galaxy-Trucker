@@ -15,7 +15,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
@@ -62,7 +61,7 @@ public class LoginController extends GUIview implements Initializable {
             lobbyPane.setVisible(true);
             lobbyPane.setManaged(true);
 
-
+            // per aggiornare giocatori e tipo partita
             lobbyGameTypeLabel.setText("GameType: " + model.getGameType());
             playersListView.getItems().setAll(
                     model.getGame()
@@ -101,7 +100,7 @@ public class LoginController extends GUIview implements Initializable {
     public void displayException(Exception e) {
         Platform.runLater(()->{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
+            alert.setTitle("Errore");
             alert.setHeaderText(null);
             alert.setContentText(e.getMessage());
             alert.initOwner(stage);
@@ -132,7 +131,7 @@ public class LoginController extends GUIview implements Initializable {
     }
 
     @Override
-    public void waitState() {
+    public void waitState() {       //todo: fare come in tui, mostra tipo partita, giocatori ecc
         statusLabel.setText("will start the game as soon as everyone's ready!");
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
@@ -141,30 +140,8 @@ public class LoginController extends GUIview implements Initializable {
 
     @Override
     public View advance() {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/AssemblingView.fxml"));
-            //controller factory nella speranza che risolva problemi (chatGpt)
-            loader.setControllerFactory(clazz->{
-                if(clazz==AssemblingController.class){
-                    return new AssemblingController(client,model,color,stage);
-                }else{
-                    try {
-                        return clazz.getDeclaredConstructor().newInstance();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            });
-
-            Parent root = loader.load();stage.getScene().setRoot(root);
-            stage.getScene().setRoot(root);
-            return loader.getController();
-
-        } catch (Exception e) {
-            e.printStackTrace();
-            displayException(e);
-            return this;
-        }
+       // return new AssemblingController(client, model ,color,stage);
+        return null;
     }
 
     @Override
