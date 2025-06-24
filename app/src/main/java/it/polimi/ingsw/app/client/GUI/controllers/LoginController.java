@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.GUI.controllers;
 
 
+import it.polimi.ingsw.app.client.GUI.GUIview;
 import it.polimi.ingsw.app.client.GUI.models.LoginModel;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
@@ -26,7 +27,7 @@ import java.util.ResourceBundle;
 import java.util.stream.Collectors;
 
 
-public class LoginController extends View implements Initializable {
+public class LoginController extends GUIview implements Initializable {
 
     @FXML private VBox nicknamePane,colorPane,joinPane,flightModePane;
     @FXML private TextField nicknameField ;

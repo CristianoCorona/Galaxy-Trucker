@@ -81,6 +81,10 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
         });
     }
+    
+    public void enqueueView(Runnable r){
+        viewQueue.add(r);
+    }
 
     @Override
     public void connect(VirtualClient client, String nickname) throws IOException,IllegalArgumentException{
@@ -102,7 +106,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.createGame(gameType, nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -114,7 +118,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.joinGame(nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));;
+                view.handleException(e);;
             }
         });
     }
@@ -125,7 +129,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.rejoinGame(nickname);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -136,7 +140,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.startGame();
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -147,7 +151,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSecretComponent(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -158,7 +162,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSeenComponent(myColor,idx);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -195,7 +199,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.weldComponent(myColor, x, y, orientation);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -206,7 +210,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentToSideboard(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -217,7 +221,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentFromSideboard(myColor, index);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -228,7 +232,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.discartComponent(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -239,7 +243,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.scryDeck(myColor, index);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -250,7 +254,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.stopScrying(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -261,7 +265,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.placeRocket(myColor, position);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -272,7 +276,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.destroyComponent(color, x, y);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
