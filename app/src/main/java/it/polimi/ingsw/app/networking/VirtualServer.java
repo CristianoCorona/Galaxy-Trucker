@@ -21,6 +21,7 @@ public interface VirtualServer {
     void componentToSideboard(PlayerColor color) throws IOException;
     void componentFromSideboard(PlayerColor color, int index) throws IOException;
     void discartComponent(PlayerColor color) throws IOException;
+    void flipHourglass(PlayerColor color) throws IOException;
     void scryDeck(PlayerColor color, int index) throws IOException;
     void stopScrying(PlayerColor color) throws IOException;
     // TODO: fliphourglass

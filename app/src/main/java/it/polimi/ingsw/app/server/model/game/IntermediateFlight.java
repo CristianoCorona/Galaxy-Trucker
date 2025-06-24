@@ -21,14 +21,12 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import java.io.IOException;
 
 public class IntermediateFlight extends Game {
-    private final int hourglass_flips = 2;
     private final int tracksize = 24;
     private final int[] starting_positions = {0, 1, 3, 6};
 
     public IntermediateFlight(){
         super();
         this.type = "IntermediateFlight";
-        hourglass = new HourGlass(hourglass_flips);
         flightboard = new FlightBoard(tracksize, starting_positions);
     }
 

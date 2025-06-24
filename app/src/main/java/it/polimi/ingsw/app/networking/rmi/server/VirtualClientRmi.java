@@ -36,6 +36,8 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     @Override
     void reportDiscart(int component_id, PlayerColor color) throws RemoteException;
     @Override
+    void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RemoteException;
+    @Override
     void reportDeckTaken(PlayerColor color, int index) throws RemoteException;
     @Override
     void reportDeckAvailable(PlayerColor color, int index) throws RemoteException;

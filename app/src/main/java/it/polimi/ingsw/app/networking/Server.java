@@ -1,10 +1,8 @@
 package it.polimi.ingsw.app.networking;
 
-import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Context;
-import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -24,6 +22,7 @@ public abstract class Server implements VirtualServer{
     static protected PlayerColor hostColor;
     static protected final HashMap<PlayerColor,String> colorToNick = new HashMap<>();
     static protected EffectUpdater effectUpdater;
+    protected Thread timerThread;
 
     @Override
     public void connect(VirtualClient client, String nickname) throws RemoteException, IllegalNicknameExc {
@@ -190,6 +189,18 @@ public abstract class Server implements VirtualServer{
                 State.SET_UP.advanceAndStart(controller.getGame());
                 System.out.println("Game started: assembling state");
                 effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
+                timerThread = new Thread(() -> {
+                    while(!controller.getGame().getHourglass().getTimerEnded())
+                        synchronized (controller){
+                            for (VirtualClient client : clients.values()) {
+                                try {
+                                    client.updateState(State.VALIDATION);
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        }
+                });
                 for (VirtualClient client : clients.values()) {
                     try {
                         client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
@@ -302,6 +313,26 @@ public abstract class Server implements VirtualServer{
             }catch (IOException exc) {
                 //disconnection
             }
+        }
+    }
+    @Override
+    public void flipHourglass(PlayerColor color) throws RemoteException, CannotFlipHourglassExc{
+        try {
+            synchronized (controller) {
+                controller.getGame().getHourglass().flipHourglass();
+            }
+            int remainingFlips = controller.getGame().getHourglass().getRemainingFlips();
+            System.out.println(color+" player flipped the hourglass! Remaining flips: "+remainingFlips);
+            for (VirtualClient client : clients.values()) {
+                try {
+                    client.reportHourglassFlipped(color, remainingFlips);
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+        catch (RuntimeException e) {
+            throw e;
         }
     }
     @Override

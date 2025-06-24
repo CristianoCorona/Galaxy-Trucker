@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.LightModel.game.LightHourGlass;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -251,6 +252,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void flipHourglass(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.flipHourglass(myColor);
+            } catch (Exception e) {
+                view.handleException(e);
+            }
+        });
+    }
+
+    @Override
     public void scryDeck(PlayerColor color, int index) throws IOException {
         serverQueue.add(()-> {
             try {
@@ -377,6 +389,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.updateState(newState);
             view = view.advance();
             if(newState.equals(State.ASSEMBLING))
+                modelUpdater.getGame().getHourGlass().start();
                 inputThread.start();
             synchronized (this) {
                 taskCompleted = true;
@@ -440,6 +453,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.reportDiscart(component_id,color);
             if(color.equals(myColor))
                 viewQueue.add(()->view.display()); //Osservo che lo scarto è andato a buon fine solo se sono io l'autore; altrimenti aggiorno solo il modello e lo vedrò alla mia prossima azione!
+        });
+    }
+
+    @Override
+    public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportHourglassFlipped(color, remainingFlips);
+            viewQueue.add(()->view.display()); 
         });
     }
 

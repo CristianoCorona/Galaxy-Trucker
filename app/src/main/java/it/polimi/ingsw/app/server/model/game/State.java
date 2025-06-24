@@ -34,6 +34,12 @@ public enum State{
 
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
+            
+            if (game.type == "FirstFlight")
+                game.hourglass = new HourGlass(game, 1);
+            else if (game.type == "IntermediateFlight")
+                game.hourglass = new HourGlass(game, 2); 
+            game.hourglass.start();
         }
     }, 
     ASSEMBLING{
@@ -43,19 +49,20 @@ public enum State{
                 if(!player.getShipReady())
                     return false;
             }
-            for (Player player: game.active_players){
-                player.setShipReady(false);
+            for (Player player: game.active_players){ // TODO Does not convince me
             }
             return true;
         }
         @Override
         public void advanceAndStart(Game game){
+            game.getHourglass().stop();
             game.updatePreviousState();
             game.setState(State.VALIDATION);
             game.secret_components.clear();
             game.seen_components.clear();
             for(Player player : game.active_players){
                 player.emptySideBoard();
+                player.setShipReady(false);
                 player.checkShip();
             }
             if(game.curr_state.canAdvance(game))

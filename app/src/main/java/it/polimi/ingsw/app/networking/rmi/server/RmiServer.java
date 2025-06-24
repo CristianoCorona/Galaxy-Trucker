@@ -28,6 +28,4 @@ public class RmiServer extends Server implements VirtualServerRmi{
 
         System.out.println("RMI Server bound; registry on port: " + args[0]);
     }
-
-
 }

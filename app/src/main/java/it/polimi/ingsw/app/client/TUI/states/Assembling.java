@@ -107,17 +107,12 @@ public class Assembling extends TUIState {
                     displayException(e);
                 }
             }
-            case "T" -> { //TODO da implementare
-                HourGlassTUI.draw(game.getHourGlass());
-                System.out.println("Press Enter to continue...");
-                break;
-            }
             case "H" -> {
-    try {
-        game.flipHourGlass(playerColor); //TODO Da implementare
-    } catch (CannotFlipHourglassExc e) {
-        System.out.println(e.getMessage());
-    }
+                try {
+                    client.flipHourglass(playerColor); 
+                } catch (IOException e) {
+                    System.out.println(e.getMessage());
+                }
             }
             case "V" -> {
                 if(parts.length < 2){
@@ -209,6 +204,13 @@ public class Assembling extends TUIState {
             System.out.println("  (none)");
         }
 
+        //remaining time and flips
+        int time = model.getGame().getHourGlass().getRemainingTime();
+        int flips = model.getGame().getHourGlass().getRemainingFlips();
+        System.out.println("\n Hourglass - time: "+time+ " flips: "+flips);
+
+// TODO Print remaining time followed up by the remaining flips
+
         //instructions                        TODO potremmo aggiungere un comando per refreshare la view di proposito senza fare azioni (ex U per Update)
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok
@@ -219,7 +221,7 @@ public class Assembling extends TUIState {
         System.out.println("  P r c      -> place pick at row r, col c"); //ok
         System.out.println("  E          -> discard current pick"); //ok
         System.out.println("  S          -> current pick to sideboard"); //ok in first (non lo fa)
-        System.out.println("  T          -> display remaining time");
+        //System.out.println("  T          -> display remaining time"); // want to put in in general informations
         System.out.println("  H          -> flip hourglass");
         System.out.println("  v color    -> view ship of color"); //ok
         System.out.println("  F i        -> finish assembly and place rocket in position i");

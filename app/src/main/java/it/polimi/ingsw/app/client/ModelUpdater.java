@@ -1,7 +1,5 @@
 package it.polimi.ingsw.app.client;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,20 +13,8 @@ import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.DTOPlanet;
 import it.polimi.ingsw.app.networking.VirtualClient;
-import it.polimi.ingsw.app.server.model.cards.Context;
-import it.polimi.ingsw.app.server.model.cards.Hit;
-import it.polimi.ingsw.app.server.model.cards.Planet;
-import it.polimi.ingsw.app.server.model.components.Cabin;
-import it.polimi.ingsw.app.server.model.components.LifeSupportSystem;
 import it.polimi.ingsw.app.server.model.components.Orientation;
-import it.polimi.ingsw.app.server.model.components.StructuralModule;
-import it.polimi.ingsw.app.server.model.components.connectors.OnePipe;
-import it.polimi.ingsw.app.server.model.components.connectors.SmoothSide;
-import it.polimi.ingsw.app.server.model.components.connectors.TwoPipe;
-import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
-import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.game.State;
-import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
@@ -146,6 +132,8 @@ public class ModelUpdater implements VirtualClient {
     public void updateState(State newState) throws RuntimeException {
         game.setPrevState(game.getState());
         game.setState(newState);
+        if (game.getPrev_state() == State.ASSEMBLING)
+            game.getHourGlass().stop();
     }
 
     @Override
@@ -184,6 +172,11 @@ public class ModelUpdater implements VirtualClient {
         else{
             game.addSeenComponent(buildComponent(component_id));
         }
+    }
+
+    @Override
+    public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RuntimeException{
+        game.getHourGlass().flipHourglass();
     }
 
     @Override

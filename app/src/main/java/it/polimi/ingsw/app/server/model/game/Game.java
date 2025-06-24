@@ -49,6 +49,7 @@ public abstract class Game{
             throw new IllegalArgumentException("This player is not active");
     }
 
+    public HourGlass getHourglass() { return hourglass; }
     public void setState(State next_state){
         this.curr_state = next_state;
     }

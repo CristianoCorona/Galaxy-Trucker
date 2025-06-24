@@ -38,6 +38,8 @@ public interface VirtualServerSocket extends VirtualServer {
     @Override
     void discartComponent(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc;
     @Override
+    void flipHourglass(PlayerColor color) throws IOException, CannotFlipHourglassExc;
+    @Override
     void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
     @Override
     void stopScrying(PlayerColor color) throws IOException, HandEmptyExc, WrongItemExc;

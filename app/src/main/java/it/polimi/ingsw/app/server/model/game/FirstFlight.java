@@ -8,17 +8,12 @@ import java.util.ArrayDeque;
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import java.io.File;
 
 import it.polimi.ingsw.app.server.model.cards.*;
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.components.*;
 import it.polimi.ingsw.app.server.model.components.connectors.*;
-import it.polimi.ingsw.app.server.model.game.Game;
-import it.polimi.ingsw.app.server.model.game.HourGlass;
-import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.server.exceptions.*;
@@ -26,14 +21,12 @@ import java.io.IOException;
 import java.util.Deque;
 
 public class FirstFlight extends Game {
-    private final int hourglass_flips = 1;
     private final int tracksize = 18;
     private final int[] starting_positions = {0, 1, 2, 4};
 
     public FirstFlight(){
         super();
         this.type = "FirstFlight";
-        hourglass = new HourGlass(hourglass_flips);
         flightboard = new FlightBoard(tracksize, starting_positions);
    }
 

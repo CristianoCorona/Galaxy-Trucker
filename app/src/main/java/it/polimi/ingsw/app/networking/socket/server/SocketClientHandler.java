@@ -88,6 +88,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.discartComponent(color);
                      break;
+                 case "flip_hourglass":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.flipHourglass(color);
+                     break;
                  case "scry_deck":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.scryDeck(color, Integer.parseInt(params.get(1)));
@@ -242,6 +246,17 @@ public class SocketClientHandler implements VirtualClientSocket{
         output.println(json);
         output.flush();
     }
+
+    @Override
+    public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_hourglass_flipped");
+        map.put("params", new Object[]{color.ordinal(), remainingFlips});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    } 
 
     @Override
     public void reportDeckTaken(PlayerColor color, int index) throws IOException {

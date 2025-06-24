@@ -86,6 +86,10 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(1))];
                     client.reportDiscart(Integer.parseInt(params.get(0)), color);
                     break;
+                case "report_hourglass_flipped":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportHourglassFlipped(color, Integer.parseInt(params.get(1)));
+                    break;
                 case "report_deckTaken":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
                     client.reportDeckTaken(color, Integer.parseInt(params.get(1)));
@@ -274,6 +278,17 @@ public class SocketServerHandler implements VirtualServerSocket{
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "discart_component");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void flipHourglass(PlayerColor color) throws IOException, CannotFlipHourglassExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "flip_hourglass");
         map.put("params", new Object[]{color.ordinal()});
         String json = mapper.writeValueAsString(map);
         output.println(json);

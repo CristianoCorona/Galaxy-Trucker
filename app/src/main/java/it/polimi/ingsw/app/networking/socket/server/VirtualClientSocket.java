@@ -36,6 +36,8 @@ public interface VirtualClientSocket extends VirtualClient{
     @Override
     void reportDiscart(int component_id, PlayerColor color) throws IOException;
     @Override
+    void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws IOException;
+    @Override
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     @Override
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;

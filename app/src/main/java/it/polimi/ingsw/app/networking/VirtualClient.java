@@ -24,6 +24,7 @@ public interface VirtualClient {
     void reportInsertionToSideboard(int index) throws IOException; 
     void reportPickedFromSideboard(int component_id, int index) throws IOException;
     void reportDiscart(int component_id, PlayerColor color) throws IOException;
+    void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws IOException;
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
