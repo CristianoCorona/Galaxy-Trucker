@@ -1,12 +1,15 @@
 package it.polimi.ingsw.app.client.LightModel.card;
 
+import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public class LightContext {
     private final LightGame game;
@@ -19,6 +22,7 @@ public class LightContext {
     private List<LightGoodsType> currentReward;
     private LightContextType currentContextType;
     private LightCard currentCard;
+    private Map<PlayerColor, LightComponent> hitComponents;
 
     public LightContext(LightGame game) {
         this.game = game;
@@ -104,4 +108,7 @@ public class LightContext {
 
     public void setCurrentCard(LightCard currentCard) {this.currentCard=currentCard; }
 
+    public Map<PlayerColor, LightComponent> getHitComponents() {return hitComponents;}
+
+    public void setHitComponents(Map<PlayerColor, LightComponent> hitComponents) {this.hitComponents = hitComponents;}
 }

@@ -401,6 +401,7 @@ public abstract class Server implements VirtualServer{
                 for (VirtualClient client : clients.values()) {
                     try {
                         State curr = controller.getGame().getCurr_state();
+                        client.reportPlayerPlacedRocket(color, position);
                         switch (curr) {
                             case VALIDATION -> { //qualche nave non va
                                 HashMap<PlayerColor, Boolean> valid = new HashMap<>();
@@ -416,11 +417,9 @@ public abstract class Server implements VirtualServer{
                             }
                             case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
                                 client.fillWithHumans();
-                                client.reportPlayerPlacedRocket(color, position);
                                 client.updateState(curr);
                             }
                             default -> { //still in ASSEMBLING
-                                client.reportPlayerPlacedRocket(color, position);
                                 break;
                             }
                         }
@@ -513,7 +512,7 @@ public abstract class Server implements VirtualServer{
                         client.updateContext(dto);
                         //Updates due to card's effect
                         effectUpdater.updateEffect();
-                        client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame(?)
+                        client.updateState(controller.getGame().getCurr_state()); //TODO potresti finire in Flight/Validation/Endgame
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
@@ -564,6 +563,35 @@ public abstract class Server implements VirtualServer{
                 for (VirtualClient client : clients.values()) {
                     try {
                         client.updateUnitRemoved(color, row, col, num);
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
+
+    @Override
+    public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws RemoteException {
+        synchronized (controller) {
+            try {
+                controller.getGame().handleChoice(color, true, 0, 0, row, col, 0);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        Map<PlayerColor,Boolean> safe = new HashMap<>();
+                        safe.put(color,controller.getGame().getPlayerFromColor(color).getShipSafe());
+                        client.reportShipSafe(safe);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
                         //Updates due to card's effect

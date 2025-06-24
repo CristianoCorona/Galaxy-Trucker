@@ -46,4 +46,6 @@ public interface VirtualClient {
     void updateRocketPositions(Map<PlayerColor,Integer[]> rocketPositions) throws IOException; //[rocket_pos, player_pos]
     void updateCredits(Map<PlayerColor,Integer> credits) throws IOException;
     void updatePlayers(List<PlayerColor> players) throws IOException;
+    void updateHitComponents(Map<PlayerColor,Integer[]> hitComponents) throws IOException;
+    void reportShipSafe(Map<PlayerColor,Boolean> shipSafes) throws IOException;
 }

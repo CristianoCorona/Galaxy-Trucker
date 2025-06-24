@@ -1,29 +1,25 @@
 [
   {
-    "name": "AbandonedShip",
-    "firstFlight": true,
-    "level": 1,
-    "lostDays": 1,
-    "rewardCredits": 4,
-    "lostThings": 3,
-    "image": "GT-cards-I-IT_0118.jpg"
-  },
-  {
-    "name": "OpenSpace",
+    "name": "MeteorSwarm",
     "firstFlight": true,
     "level": 1,
     "lostDays": 0,
     "rewardCredits": 0,
-    "lostThings":0,
-    "image": "GT-cards-I-IT_015.jpg"
-  },
-  {
-    "name": "Stardust",
-    "firstFlight":true,
-    "level": 1,
-    "lostDays": 0,
-    "rewardCredits": 0,
-    "lostThings":0,
-    "image": "GT-cards-I-IT_014.jpg"
+    "lostThings": 0,
+    "incomingMeteors": [
+      {
+        "orientation": "NORTH",
+        "type": "LARGE_METEOR"
+      },
+      {
+        "orientation": "WEST",
+        "type": "SMALL_METEOR"
+      },
+      {
+        "orientation": "EAST",
+        "type": "SMALL_METEOR"
+      }
+    ],
+    "image": "GT-cards-I-IT_019.jpg"
   }
 ]

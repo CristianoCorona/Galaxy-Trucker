@@ -24,7 +24,7 @@ public class Pirates extends Card {
     private final List<Component> usedDoubleCannons = new ArrayList<>();
     private Player currentPlayer = null;
     private final List<Player> losers = new ArrayList<>();
-    private final HashMap<String,Component> targets = new HashMap<>();
+    private final HashMap<PlayerColor,Component> targets = new HashMap<>();
     private boolean choiceForHit=false;
 
     @JsonCreator
@@ -190,7 +190,7 @@ public class Pirates extends Card {
                 Optional<Component> target = currentHit.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
                 if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
                 else{
-                    targets.put(player.getNickname(),target.get());
+                    targets.put(player.getRocket().getColor(),target.get());
                     if(currentHit.requiresChoice(player,target.get())) {
                         choiceForHit = true;
                         choosers.add(player);

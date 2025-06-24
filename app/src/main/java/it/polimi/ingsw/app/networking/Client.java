@@ -348,6 +348,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.useBatteryForHit(color,choice,row,col);
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
@@ -557,6 +567,20 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updatePlayers(List<PlayerColor> players) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updatePlayers(players);
+        });
+    }
+
+    @Override
+    public void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateHitComponents(hitComponents);
+        });
+    }
+
+    @Override
+    public void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportShipSafe(shipSafes);
         });
     }
 }

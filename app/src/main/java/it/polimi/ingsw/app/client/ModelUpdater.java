@@ -315,6 +315,24 @@ public class ModelUpdater implements VirtualClient {
     }
 
     @Override
+    public void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws RuntimeException {
+        Map<PlayerColor,LightComponent> toSet = new HashMap<>();
+        for(PlayerColor color : hitComponents.keySet()){
+            int row = hitComponents.get(color)[0];
+            int col = hitComponents.get(color)[1];
+            toSet.put(color,game.getPlayerFromColor(color).getShip().getComponent(row,col).get());
+        }
+        game.getContext().setHitComponents(toSet);
+    }
+
+    @Override
+    public void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws RuntimeException {
+        for(PlayerColor color : shipSafes.keySet()){
+            game.getPlayerFromColor(color).setShipSafe(shipSafes.get(color));
+        }
+    }
+
+    @Override
     public void reportError(String error) throws RuntimeException{
     }
 }

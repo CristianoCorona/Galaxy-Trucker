@@ -69,4 +69,8 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void updateCredits(Map<PlayerColor, Integer> credits) throws RemoteException;
     @Override
     void updatePlayers(List<PlayerColor> players) throws RemoteException;
+    @Override
+    void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws RemoteException;
+    @Override
+    void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws RemoteException;
 }

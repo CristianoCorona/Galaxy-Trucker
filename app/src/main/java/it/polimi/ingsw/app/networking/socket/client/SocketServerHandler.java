@@ -156,6 +156,20 @@ public class SocketServerHandler implements VirtualServerSocket{
                             );
                     client.updatePlayers(playersColors);
                     break;
+                case "update_hit_components":
+                    Map<PlayerColor,Integer[]> hitComponents = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Integer[]>>() {}
+                            );
+                    client.updateHitComponents(hitComponents);
+                    break;
+                case "report_ship_safes":
+                    Map<PlayerColor,Boolean> shipSafes = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Boolean>>() {}
+                            );
+                    client.reportShipSafe(shipSafes);
+                    break;
                 default : System.err.println("[INVALID MESSAGE]");
             }
         }
@@ -378,6 +392,17 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "handle_crew_choice");
         map.put("params", new Object[]{color.ordinal(),row,col,num});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "use_battery_hit");
+        map.put("params", new Object[]{color.ordinal(),row,col});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

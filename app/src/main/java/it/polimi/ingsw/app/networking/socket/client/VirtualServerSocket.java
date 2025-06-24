@@ -55,4 +55,6 @@ public interface VirtualServerSocket extends VirtualServer {
     void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
     @Override
     void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException;
+    @Override
+    void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException;
 }

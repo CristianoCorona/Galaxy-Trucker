@@ -55,7 +55,7 @@ public class LightAbandonedShip extends LightCard{
             System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
         }
         System.out.println("Would you like to explore the abandoned ship? You need to loose "+ (lostThings - (prevCrew - currCrew)) +" crewmates.");
-        prevCrew = currCrew;
+        prevCrew = currCrew; //TODO fix
         System.out.println("Keep in mind you will also loose "+ lostDays + " day"+(lostDays>1?"s":""));
         System.out.println("* Yes -> type \"R row col num\" to kick #num crewmates out of cabin (row,col)");
         System.out.println("*  No ->  type \"next\" ");

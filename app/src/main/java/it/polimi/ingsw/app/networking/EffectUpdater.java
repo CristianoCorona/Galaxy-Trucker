@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.networking;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.cards.ContextType;
+import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -16,6 +17,7 @@ public class EffectUpdater {
     private final Game game;
     private static final Queue<ContextType> happened = new ArrayDeque<>();
     private static Map<PlayerColor,Integer> criterionResult = new HashMap<>();
+    private static Map<PlayerColor, Component> hitComponent = new HashMap<>();
 
 
     public EffectUpdater(List<VirtualClient> clients,Game game) {
@@ -28,6 +30,8 @@ public class EffectUpdater {
     }
 
     public static void setCriterionResult(Map<PlayerColor,Integer> results){ criterionResult = results;}
+
+    public static void setHitComponent(Map<PlayerColor,Component> targets){ hitComponent = targets;}
 
     public void updateEffect(){
         while(!happened.isEmpty()) {
@@ -53,14 +57,28 @@ public class EffectUpdater {
     }
 
     public void updateAttack(){ //TODO forse non è necessario
+        //aggiorna components target
+        Map<PlayerColor,Integer[]> dtoHitComponent = new HashMap<>();
+        for(PlayerColor col : hitComponent.keySet()){
+            Integer[] componentCoords = new Integer[2];
+            componentCoords[0] = hitComponent.get(col).getRow();
+            componentCoords[1] = hitComponent.get(col).getCol();
+            dtoHitComponent.put(col,componentCoords);
+        }
         //aggiorna situazione delle shipSafe
-        /*Map<PlayerColor, Boolean> safety = new HashMap<>();
+        Map<PlayerColor, Boolean> safety = new HashMap<>();
         for (PlayerColor col : game.getActive_players().stream().map(p->p.getRocket().getColor()).toList()) {
             safety.put(col, game.getPlayerFromColor(col).getShipSafe());
         }
-        for(VirtualClient client : clients){
-            client.updateSafety(safety);
-        }*/
+        for (VirtualClient client : clients) {
+            try {
+                client.updateHitComponents(dtoHitComponent);
+                client.reportShipSafe(safety);
+
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
     //updateChoiceResult(PlayerColor color, int result, int row_, )
     public void updateChoice(){ //TODO aggiorna applicando l'effetto della scelta
@@ -85,6 +103,22 @@ public class EffectUpdater {
         switch(game.getContext().getCurrentPenalty().getPenaltyType()){
             case HIT -> {
 
+                //TODO riporta distruzione componenti
+
+                Map<PlayerColor,Integer[]> dtoHitComponent = new HashMap<>();
+                for(PlayerColor col : hitComponent.keySet()){
+                    Integer[] componentCoords = new Integer[2];
+                    componentCoords[0] = hitComponent.get(col).getRow();
+                    componentCoords[1] = hitComponent.get(col).getCol();
+                    dtoHitComponent.put(col,componentCoords);
+                }
+                for (VirtualClient client : clients) {
+                    try {
+                        client.updateHitComponents(dtoHitComponent);
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
             }
             case FLIGHT_DAYS -> {
                 Map<PlayerColor, Integer[]> rocketPositions = new HashMap<>();
@@ -131,9 +165,20 @@ public class EffectUpdater {
     }
 
     public void updateEnd(){ //TODO aggiorna con i giocatori che hanno perso
+
+        Map <PlayerColor,Integer[]> rocketPositions = new HashMap<>(); //if anyone ahs lost, he has been removed from board
+
+        for (Player player : game.getActive_players()){
+            Integer[] pos_arr = new Integer[2]; //Array containing 1) rocket position on the board 2)player position in the game
+            pos_arr[0] = player.getRocket().getPosition();
+            pos_arr[1] = player.getPosition();
+            rocketPositions.put(player.getRocket().getColor(), pos_arr);
+        }
+
         for(VirtualClient client : clients){
             try {
                 client.updatePlayers(game.getActive_players().stream().map(p -> p.getRocket().getColor()).toList());
+                client.updateRocketPositions(rocketPositions);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

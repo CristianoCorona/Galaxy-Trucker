@@ -15,7 +15,7 @@ import com.fasterxml.jackson.annotation.JacksonInject;
 public class Penalty {
     private final Game game;
     private final int toLoose;
-    private final HashMap<String,Component> targets;
+    private final HashMap<PlayerColor,Component> targets;
     private final PenaltyType penaltyType;
     private final Queue<Hit> hit;
 
@@ -23,7 +23,7 @@ public class Penalty {
     public Penalty(
             @JacksonInject Game game,
             @JsonProperty("toLoose") int toLoose,
-            @JsonProperty("targets") HashMap<String,Component> targets,
+            @JsonProperty("targets") HashMap<PlayerColor,Component> targets,
             @JsonProperty("penaltyType") PenaltyType penaltyType,
             @JsonProperty("hit") Queue<Hit> hit
             ){
@@ -40,7 +40,7 @@ public class Penalty {
     }
 
     public void addTarget(Player player, Component target){
-        targets.put(player.getNickname(),target);
+        targets.put(player.getRocket().getColor(),target);
     }
 
     public PenaltyType getPenaltyType() {

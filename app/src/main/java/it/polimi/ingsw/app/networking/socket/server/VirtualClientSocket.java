@@ -67,4 +67,8 @@ public interface VirtualClientSocket extends VirtualClient{
     void updateCredits(Map<PlayerColor, Integer> credits) throws IOException;
     @Override
     void updatePlayers(List<PlayerColor> players) throws IOException;
+    @Override
+    void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws IOException;
+    @Override
+    void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws IOException;
 }

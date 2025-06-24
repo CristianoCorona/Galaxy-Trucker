@@ -131,6 +131,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      int num = Integer.parseInt(params.get(3));
                      server.handleCrewChoice(color,row_cab,col_cab,num);
                      break;
+                 case "use_battery_hit":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.useBatteryForHit(color,Boolean.parseBoolean(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                     break;
                  default : System.err.println("[INVALID MESSAGE]");
             }
 
@@ -396,6 +400,28 @@ public class SocketClientHandler implements VirtualClientSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "update_players");
         map.put("params", new Object[]{players});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "update_hit_components");
+        map.put("params", new Object[]{hitComponents});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "report_ship_safes");
+        map.put("params", new Object[]{shipSafes});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

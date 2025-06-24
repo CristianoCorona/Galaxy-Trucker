@@ -1,32 +1,106 @@
 [
   {
-    "type": "Cabin",
-    "componentID": 20,
+    "type": "Cannon",
+    "componentID": 63,
+    "connection":[
+      {"type": "OnePipe"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"}
+    ]
+  },
+  {
+    "type": "Cannon",
+    "componentID": 64,
+    "connection":[
+      {"type": "SmoothSide"},
+      {"type": "OnePipe"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"}
+    ]
+  },
+  {
+    "type": "DoubleCannon",
+    "componentID": 87,
     "connection":[
       {"type": "SmoothSide"},
       {"type": "UniversalPipe"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"}
+    ]
+  },
+  {
+    "type": "DoubleCannon",
+    "componentID": 88,
+    "connection":[
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"},
+      {"type": "UniversalPipe"}
+    ]
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 45,
+    "connection":[
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"}
+    ],
+    "maxCapacity": 2
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 46,
+    "connection":[
+      {"type": "UniversalPipe"},
+      {"type": "SmoothSide"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"}
+    ],
+    "maxCapacity": 2
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 47,
+    "connection":[
+      {"type": "UniversalPipe"},
+      {"type": "OnePipe"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"}
+    ],
+    "maxCapacity": 2
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 48,
+    "connection":[
+      {"type": "UniversalPipe"},
+      {"type": "OnePipe"},
       {"type": "OnePipe"},
       {"type": "OnePipe"}
-    ]
+    ],
+    "maxCapacity": 2
   },
   {
-    "type": "Cabin",
-    "componentID": 21,
+    "type": "ShieldGenerator",
+    "componentID": 37,
     "connection":[
-      {"type": "TwoPipe"},
-      {"type": "OnePipe"},
       {"type": "SmoothSide"},
-      {"type": "SmoothSide"}
-    ]
-  },
-  {
-    "type": "Cabin",
-    "componentID": 22,
-    "connection":[
       {"type": "UniversalPipe"},
       {"type": "TwoPipe"},
-      {"type": "SmoothSide"},
-      {"type": "SmoothSide"}
+      {"type": "TwoPipe"}
+    ]
+  },
+  {
+    "type": "ShieldGenerator",
+    "componentID": 38,
+    "connection":[
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"}
     ]
   }
 ]
