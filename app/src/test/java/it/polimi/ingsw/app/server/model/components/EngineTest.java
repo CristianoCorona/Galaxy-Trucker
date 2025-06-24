@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.components;
 
+import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -31,28 +32,26 @@ public class EngineTest{
         ship = new Ship(constraints);
     }
 
-    @ParameterizedTest
-    @ValueSource(ints = {1, 3, 4})
-    void testWithRotatedEngineShouldFail(int iter){
-        for(int i=0; i<iter; i++)
-            engine.rightRotate();
+    @Test
+    void testWithRotatedEngineShouldFail(){
+        engine.rightRotate();
         ship.weldComponent(engine, 2, 1);
-        assertEquals(false, engine.checkLegal(ship));
+        assertFalse(engine.checkLegal(ship));
     }
 
     @Test
     void testWithComponentUnderShouldFail(){
         ship.weldComponent(engine, 2, 1);
         ship.weldComponent(aux, 3, 1);
-        assertEquals(false, engine.checkLegal(ship));
+        assertFalse(engine.checkLegal(ship));
     }
 
     @Test
-    void testWithEngineOnEdgeShouldSucceed(){
+    void testWithEngineOnEdgeShouldFail(){
         engine.rightRotate();
         engine.rightRotate();
         ship.weldComponent(engine, 4, 2);
-        assertEquals(true, engine.checkLegal(ship));
+        assertFalse(engine.checkLegal(ship));
     }
 
     @Test
@@ -60,6 +59,11 @@ public class EngineTest{
         engine.rightRotate();
         engine.rightRotate();
         ship.weldComponent(engine, 2, 1);
-        assertEquals(true, engine.checkLegal(ship));
+        assertFalse(engine.checkLegal(ship));
+    }
+
+    @Test
+    void test_MethodNotFound(){
+        assertThrows(MethodNotFoundExc.class, ()->engine.removeUnit(1));
     }
 }

@@ -39,6 +39,7 @@ public class CabinTest{
         } 
         catch(NoMoreSpaceExc e){};
         assertThrows(NoMoreToRemoveExc.class, ()->cabin.removeUnit(4));
+        assertThrows(MethodNotFoundExc.class, ()->cabin.getCargoArray());
     }
     @Test
     void testShouldRemoveCrewmates(){

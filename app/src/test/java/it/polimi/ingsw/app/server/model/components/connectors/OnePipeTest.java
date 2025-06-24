@@ -11,6 +11,7 @@ public class OnePipeTest{
         one_pipe = new OnePipe();
         aux_pipe = new OnePipe();
         Assertions.assertEquals(true, one_pipe.checkConnector(aux_pipe));
+        Assertions.assertTrue(one_pipe.equals(aux_pipe));
     }
     @Test
     void onePipeUniversalPipeShouldConnect(){
