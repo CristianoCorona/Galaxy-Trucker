@@ -6,7 +6,7 @@ import it.polimi.ingsw.app.server.model.player.Player;
 public class HourGlass implements Runnable{
     private Game game;
     private int remaining_flips;
-    private int duration = 120; //2min
+    private int duration = 10; //2min
     private int remainingTime = duration;
     private Thread timerthread;
     private boolean timerEnded = false;

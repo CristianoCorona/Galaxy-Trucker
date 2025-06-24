@@ -244,6 +244,11 @@ public class Assembling extends TUIState {
         done = true;
         clearScreen();
         System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
+        if(!game.isFirstFlight()) {
+            int time = model.getGame().getHourGlass().getRemainingTime();
+            int flips = model.getGame().getHourGlass().getRemainingFlips();
+            System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
+        }
         System.out.println("\nCommands:");
         System.out.println("  H          -> flip hourglass (if still possible)");
         System.out.println("  T          -> display remaining time");

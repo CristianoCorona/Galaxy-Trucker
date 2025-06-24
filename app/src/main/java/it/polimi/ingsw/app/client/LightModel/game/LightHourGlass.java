@@ -1,9 +1,9 @@
 package it.polimi.ingsw.app.client.LightModel.game;
 
-public class LightHourGlass implements Runnable{
+public class LightHourGlass implements Runnable{ //local timer for displaying purposes
     private int remaining_flips;
     private int duration=120;
-    private int remainingTime;
+    private int remainingTime=120;
     private Thread timerthread;
 
     public LightHourGlass(int remaning_flips){
