@@ -1,42 +1,48 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
 <BorderPane xmlns:fx="http://javafx.com/fxml"
+            stylesheets="../css/assembly.css"
             fx:controller="it.polimi.ingsw.app.client.GUI.controllers.AssemblingController"
-            prefWidth="1000" prefHeight="800"
-            style="-fx-background-color: #1a1a1a;">
+            prefWidth="1200" prefHeight="900" styleClass="main-bg">
 
-    <!--Center-->
+    <!--Center: ship-->
     <center>
-        <GridPane fx:id="boardGrid" hgap="2" vgap="2" padding="10"
-                  style="-fx-background-color: #222; -fx-border-color: #555; -fx-border-width: 2;">
-        </GridPane>
+        <Pane fx:id="shipPane" styleClass="ship-pane"/>
+
     </center>
 
-    <!--right-->
-    <right>
-        <VBox fx:id="sideboardBox"
-              spacing="5"
-              padding="10"
-              style="-fx-background-color: rgba(0,0,0,0.6); -fx-border-color: #555; -fx-border-width: 2;">
-          <Label text="Sideboard" style="-fx-text-fill: white; -fx-font-size: 16px;"/>
-
-        </VBox>
-    </right>
-
-    <!-- bottom:action-->
-    <bottom>
-        <HBox fx:id="controlsBox"
-              spacing="15" alignment="CENTER"
-              padding="10"
-              style="-fx-background-color: rgba(0,0,0,0.8);">
-            <Button fx:id="drawNextBtn"    text="Draw Next"    styleClass="large-button"/>
-            <Button fx:id="rotateLeftBtn"  text="Rotate ⟲"     styleClass="large-button"/>
-            <Button fx:id="rotateRightBtn" text="Rotate ⟳"     styleClass="large-button"/>
-            <Button fx:id="placeBtn"       text="Place"        styleClass="large-button"/>
-            <Button fx:id="toSideBtn"      text="To Sideboard" styleClass="large-button"/>
-            <Button fx:id="discardBtn"     text="Discard"      styleClass="large-button"/>
-            <Button fx:id="finishBtn"      text="Finish"       styleClass="large-button"/>
+    <!--right: controls, component ...-->
+    <VBox alignment="TOP_CENTER" spacing="15" styleClass="panel-bg" padding="20">
+        <Button fx:id="drawNextBtn" text="Draw Next Component" styleClass="action-button" />
+        <Label text="Picked Component:" styleClass="section-label" />
+        <Pane fx:id="pickedComponentPane" styleClass="component-slot" />
+        <HBox spacing="10" alignment="CENTER">
+            <Button fx:id="rotateLeftBtn" text="⟲ Rotate" styleClass="action-button" />
+            <Button fx:id="rotateRightBtn" text="Rotate ⟳" styleClass="action-button" />
         </HBox>
-    </bottom>
+        <Label text="Sideboard:" styleClass="section-label" />
+        <HBox spacing="10" alignment="CENTER">
+            <Pane fx:id="sideSlot1" styleClass="small-slot" />
+            <Pane fx:id="sideSlot2" styleClass="small-slot" />
+        </HBox>
+        <Label text="Discard Pile:" styleClass="section-label" />
+        <ScrollPane fx:id="discardScroll" fitToWidth="true" styleClass="scroll-pane">
+            <FlowPane fx:id="discardPane" hgap="5" vgap="5" padding="5" />
+        </ScrollPane>
+    </VBox>
+
+    <!-- bottom  right:FlightBoard-->
+    <AnchorPane styleClass="mini-panel" prefWidth="220" prefHeight="220">
+        <ImageView fx:id="miniFlightBoard" styleClass="flightboard-mini" />
+        <Button fx:id="flipHourglassBtn" text="Flip Hourglass" styleClass="small-button"
+                AnchorPane.leftAnchor="60" AnchorPane.topAnchor="80" />
+    </AnchorPane>
+
+    <!--bottom center:playerList -->
+    <HBox alignment="CENTER" spacing="15" styleClass="panel-bg" padding="10">
+        <Label text="Players:" styleClass="section-label" />
+        <HBox fx:id="playerListBox" spacing="10" />
+    </HBox>
 </BorderPane>

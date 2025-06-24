@@ -2,11 +2,8 @@ package it.polimi.ingsw.app.client.GUI.controllers;
 
 
 import it.polimi.ingsw.app.client.GUI.GUIview;
-import it.polimi.ingsw.app.client.GUI.models.LoginModel;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
-import it.polimi.ingsw.app.client.TUI.core.TUIState;
-import it.polimi.ingsw.app.client.TUI.states.Assembling;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -18,11 +15,9 @@ import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 
 public class LoginController extends GUIview implements Initializable {
@@ -145,7 +140,8 @@ public class LoginController extends GUIview implements Initializable {
 
     @Override
     public View advance() {
-        return new Assembling(model,color,client);
+       // return new AssemblingController(client, model ,color,stage);
+        return null;
     }
 
     @Override
