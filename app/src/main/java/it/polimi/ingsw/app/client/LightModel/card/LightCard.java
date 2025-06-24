@@ -6,6 +6,8 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
+import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.client.View;
 
 
 @JsonTypeInfo(
@@ -39,6 +41,9 @@ public abstract class LightCard {
     final protected int rewardCredits;
     final protected int lostThings;
     final protected String image;
+    static protected View view;
+
+    public static void setView(View setView) { view = setView;}
 
     public LightCard(String name, LightGame game, LightContext context, int level, int lostDays, int rewardCredits, int lostThings, String image) {
         this.name = name;
@@ -62,13 +67,19 @@ public abstract class LightCard {
     public void display(){ //TODO ragionare sulla necessità del visitor o di overridare in ogni carta
         context.getCurrentContextType().display(context);
     }
-
+    public void displayChoice() { context.getCurrChoice().displayChoice(this);}
+    public void displayBatteryChoice(){}
+    public void displayCrewChoice(){}
+    public void displayGoodsChoice(){}
+    public void displayLandingPlanetChoice(){}
+    public void displayYesOrNoChoice(){}
+    
     //TODO per debugging, poi astratti
     public void setUp(){
         System.out.println("setUp");
     }
     public void show(){
-        System.out.println("show: " + this);
+        System.out.println("\uD83D\uDE80YOUR TURN\uD83D\uDE80");
     }
     public void criterion(){
         System.out.println("criterion");
@@ -88,25 +99,12 @@ public abstract class LightCard {
     public void end(){
         System.out.println("end");
     }
-    /*
-    public abstract void setUp();
-    public abstract void show();
-    public abstract void criterion();
-    public abstract void attack();
-    public abstract void choice();
-    public abstract void penalty();
-    public abstract void reward();
-    public abstract void end();
-
-    public void handleBatteryChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }
-    public void handleCrewChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }
-    public void handleGoodsChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }
-    public void handleLandingPlanetChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }
-    public void handleYesOrNoChoice(LightGame game, LightPlayer player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
-    }*/
+    
+    public void handleChoice(String input){ context.getCurrChoice().handle(this, input);}
+    public void handleBatteryChoice(String input){}
+    public void handleCrewChoice(String input){}
+    public void handleGoodsChoice(String input){}
+    public void handleLandingPlanetChoice(String input){}
+    public void handleYesOrNoChoice(String input){}
 
 }

@@ -5,6 +5,8 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public interface VirtualClient {
@@ -22,13 +24,26 @@ public interface VirtualClient {
     void reportInsertionToSideboard(int index) throws IOException; 
     void reportPickedFromSideboard(int component_id, int index) throws IOException;
     void reportDiscart(int component_id, PlayerColor color) throws IOException;
+    void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws IOException;
     void reportDeckTaken(PlayerColor color, int index) throws IOException;
     void reportDeckAvailable(PlayerColor color, int index) throws IOException;
     void reportPlayerPlacedRocket(PlayerColor color, int position) throws IOException;
 
     //Validation
     void reportValidShips(Map<PlayerColor,Boolean> valid) throws IOException;
+    void fillWithHumans() throws IOException;
+
+    //PreparingFlight
+    void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws IOException;
+    void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws IOException;
 
     //Flight
     void updateContext(DTOContext context) throws IOException;
+
+    //Cards
+    void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws IOException;
+    void reportImprovedCriterion(PlayerColor color, int result) throws IOException;
+    void updateRocketPositions(Map<PlayerColor,Integer[]> rocketPositions) throws IOException; //[rocket_pos, player_pos]
+    void updateCredits(Map<PlayerColor,Integer> credits) throws IOException;
+    void updatePlayers(List<PlayerColor> players) throws IOException;
 }

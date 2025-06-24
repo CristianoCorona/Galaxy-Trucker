@@ -32,7 +32,8 @@ public class Start {
             }
         }
         else if(args[0].equals("client")){
-            if(args[1].equals("rmi")){ //jar _name_ClientJar_ rmi ServerIP RmiRegistryPort view_type
+            //jar _name_ClientJar_ rmi ServerIP RmiRegistryPort view_type
+            if(args[1].equals("rmi")){
                 try {
                     temp =  Arrays.copyOfRange(args, 2, args.length);
                     args = temp;

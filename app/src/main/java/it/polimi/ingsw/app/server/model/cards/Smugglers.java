@@ -96,6 +96,7 @@ public class Smugglers extends Card {
         catch (IndexOutOfBoundsException e){ //every player has been defeated
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         //setting player involved
         List<Player> playersInvolved = new ArrayList<Player>();
@@ -109,9 +110,9 @@ public class Smugglers extends Card {
 
     @Override
     public void show() {
-        HashMap<String,Integer> results;
+        HashMap<PlayerColor,Integer> results;
         results=context.evaluateCriterion();
-        currPlayerPower=results.get(currentPlayer.getNickname());
+        currPlayerPower=results.get(currentPlayer.getRocket().getColor());
         if(currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);

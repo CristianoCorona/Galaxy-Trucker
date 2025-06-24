@@ -7,8 +7,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public class LightFirstFlight extends LightGame {
     private final int hourglass_flips = 1;
-    private final int tracksize = 24;
-    private final int[] starting_positions = {0, 1, 3, 6};
+    private final int tracksize = 18;
+    private final int[] starting_positions = {0, 1, 2, 4};
     public LightFirstFlight(){
         super();
         this.type = "FirstFlight";
@@ -40,6 +40,6 @@ public class LightFirstFlight extends LightGame {
     public void componentFromSideBoard(PlayerColor color, int index) {
     }
 
-
-    
+    @Override
+    public boolean isFirstFlight() { return true;}
 }

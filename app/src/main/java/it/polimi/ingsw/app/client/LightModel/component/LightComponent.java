@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.client.LightModel.component;
 
 import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.NoMoreToRemoveExc;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 
 import com.fasterxml.jackson.annotation.*;
@@ -84,6 +85,10 @@ public abstract class LightComponent {
     }
 
     public void setPrimaryInfo(int type) throws MethodNotFoundExc, NoMoreSpaceExc {
+        throw new MethodNotFoundExc();
+    }
+
+    public void removeUnit(int to_remove) throws MethodNotFoundExc, NoMoreToRemoveExc {
         throw new MethodNotFoundExc();
     }
 

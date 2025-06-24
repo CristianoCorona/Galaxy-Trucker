@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 import com.fasterxml.jackson.annotation.JsonSubTypes;
 
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.player.*;
 
@@ -67,14 +68,32 @@ public abstract class Card {
         Player player = game.getPlayerFromColor(color);
         context.getChoice().visit(game,player,choice,row_battery,row_target,col_battery,col_target, num);
     }
-    public abstract void setUp();
-    public abstract void show();
-    public abstract void criterion();
-    public abstract void attack();
-    public abstract void choice();
-    public abstract void penalty();
-    public abstract void reward();
-    public abstract void end();
+    public void setUp(){ //TODO super at the beginning of every method
+        EffectUpdater.enqueueContextType(ContextType.SETUP);
+    }
+    public void show(){
+        EffectUpdater.enqueueContextType(ContextType.SHOW);
+    }
+    public void criterion(){
+        EffectUpdater.enqueueContextType(ContextType.CRITERION);
+
+    }
+    public void attack(){
+        EffectUpdater.enqueueContextType(ContextType.ATTACK);
+
+    }
+    public void choice(){
+        EffectUpdater.enqueueContextType(ContextType.CHOICE);
+    }
+    public void penalty(){
+        EffectUpdater.enqueueContextType(ContextType.PENALTY);
+    }
+    public void reward(){
+        EffectUpdater.enqueueContextType(ContextType.REWARD);
+    }
+    public void end(){
+        EffectUpdater.enqueueContextType(ContextType.END);
+    }
 
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
     }

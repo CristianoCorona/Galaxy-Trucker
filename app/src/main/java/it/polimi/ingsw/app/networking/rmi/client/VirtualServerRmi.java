@@ -41,6 +41,8 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     @Override
     void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
     @Override
+    void flipHourglass(PlayerColor color) throws RemoteException, CannotFlipHourglassExc;
+    @Override
     void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc;
     @Override
     void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
@@ -52,4 +54,8 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void drawCard(PlayerColor color) throws RemoteException;
     @Override
     void effect(PlayerColor color) throws RemoteException;
+    @Override
+    void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws RemoteException;
+    @Override
+    void handleCrewChoice(PlayerColor color, int row, int col, int num) throws RemoteException;
 }

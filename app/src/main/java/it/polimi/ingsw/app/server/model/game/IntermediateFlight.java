@@ -21,15 +21,14 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import java.io.IOException;
 
 public class IntermediateFlight extends Game {
-    private final int hourglass_flips = 2;
     private final int tracksize = 24;
     private final int[] starting_positions = {0, 1, 3, 6};
 
     public IntermediateFlight(){
         super();
         this.type = "IntermediateFlight";
-        hourglass = new HourGlass(hourglass_flips);
         flightboard = new FlightBoard(tracksize, starting_positions);
+        hourglass = new HourGlass(this, 2);
     }
 
    @Override
@@ -100,7 +99,6 @@ public class IntermediateFlight extends Game {
 
        try {
            JsonNode aux = mapper.readTree(jsonfile);
-
            if (aux.isArray()){
                for (JsonNode node : aux){
                    JsonNode levelNode = node.get("level");
@@ -265,4 +263,19 @@ public class IntermediateFlight extends Game {
            winner.addCredits(4);
    }
 
+    @Override
+    public void flipHourGlass(PlayerColor color) {
+        if(curr_state != State.ASSEMBLING){
+            throw new InvalidStateExc();
+        }
+        checkInputPlayer(color);
+        Player target = starting_player.get(color);
+
+        int remaining_flip = hourglass.getRemainingFlips();
+        if(remaining_flip == 1 && !target.getShipReady())
+            throw new CannotFlipHourglassExc();
+        hourglass.flipHourglass();
+    }
+
+    public HourGlass getHourglass(){ return hourglass; }
 }

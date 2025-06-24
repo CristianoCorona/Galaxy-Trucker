@@ -1,7 +1,5 @@
 package it.polimi.ingsw.app.client;
 
-import com.fasterxml.jackson.core.JsonFactory;
-import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.databind.InjectableValues;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -15,20 +13,8 @@ import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.networking.DTOContext;
 import it.polimi.ingsw.app.networking.DTOPlanet;
 import it.polimi.ingsw.app.networking.VirtualClient;
-import it.polimi.ingsw.app.server.model.cards.Context;
-import it.polimi.ingsw.app.server.model.cards.Hit;
-import it.polimi.ingsw.app.server.model.cards.Planet;
-import it.polimi.ingsw.app.server.model.components.Cabin;
-import it.polimi.ingsw.app.server.model.components.LifeSupportSystem;
 import it.polimi.ingsw.app.server.model.components.Orientation;
-import it.polimi.ingsw.app.server.model.components.StructuralModule;
-import it.polimi.ingsw.app.server.model.components.connectors.OnePipe;
-import it.polimi.ingsw.app.server.model.components.connectors.SmoothSide;
-import it.polimi.ingsw.app.server.model.components.connectors.TwoPipe;
-import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
-import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.game.State;
-import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
@@ -146,18 +132,20 @@ public class ModelUpdater implements VirtualClient {
     public void updateState(State newState) throws RuntimeException {
         game.setPrevState(game.getState());
         game.setState(newState);
+        if (game.getPrev_state() == State.ASSEMBLING && !game.isFirstFlight())
+            game.getHourGlass().stop();
     }
 
     @Override
     public void updateComponent(PlayerColor color, int component_id, int x, int y, Orientation orientation) throws RuntimeException{
         if(component_id ==-1){ //distruzione
-            game.getPlayerFromColor(color).getShip().setComponent(x,y,null);
+            game.getPlayerFromColor(color).getShip().destroyComponent(x,y);
             return;
         }
         //altrimenti, piazzamento
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
-        game.getPlayerFromColor(color).getShip().setComponent(x,y,component);
+        game.getPlayerFromColor(color).getShip().weldComponent(component,x,y);
         if(color.equals(myPlayer.getColor())){ //se è un mio placement, svuoto la mano
             myPlayer.setCurrentPick(null);
         }
@@ -187,6 +175,11 @@ public class ModelUpdater implements VirtualClient {
     }
 
     @Override
+    public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RuntimeException{
+        game.getHourGlass().flipHourglass();
+    }
+
+    @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RuntimeException{
         //TODO with cards
     }
@@ -200,7 +193,8 @@ public class ModelUpdater implements VirtualClient {
     public void reportPlayerPlacedRocket(PlayerColor color, int position) throws RuntimeException{
         LightPlayer finished = game.getPlayerFromColor(color);
         finished.setShipReady(true);
-        game.getFlightboard().setRocket(finished.getRocket(),position);
+        game.placeRocket(finished,position);
+        game.orderActivePlayers();
     }
 
     @Override
@@ -208,6 +202,26 @@ public class ModelUpdater implements VirtualClient {
         for(PlayerColor color : valid.keySet()){
             game.getPlayerFromColor(color).setValidShip(valid.get(color));
         }
+    }
+
+    @Override
+    public void fillWithHumans() throws RuntimeException {
+        for(LightPlayer p:game.getActive_players()){
+            int count = p.getShip().equipeWithHumans();
+            p.setValueFromCriterion(LightCriterionType.CREW_NUMBER,count);
+        }
+    }
+
+    @Override
+    public void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        target.getShip().getComponent(row, col).get().setPrimaryInfo(type);
+    }
+
+    @Override
+    public void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        target.getShip().getComponent(row, col).get().removeUnit(num);
     }
 
     @Override
@@ -256,6 +270,48 @@ public class ModelUpdater implements VirtualClient {
             lightCont.setCurrentReward(null);
         //9) Card
         lightCont.setCurrentCard(buildCard(context.getCurrentCard()));
+    }
+
+    @Override
+    public void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws RuntimeException{
+        for(PlayerColor color : criterionResult.keySet()){
+            game.getPlayerFromColor(color).setValueFromCriterion(game.getContext().getCurrentCriterion(), criterionResult.get(color));
+        }
+    }
+
+    @Override
+    public void reportImprovedCriterion(PlayerColor color, int result) throws RuntimeException {
+        LightPlayer target = game.getPlayerFromColor(color);
+        LightCriterionType type = game.getContext().getCurrentCriterion();
+        int currCrit = target.getValueFromCriterion(type);
+        target.setValueFromCriterion(type,currCrit+result);
+
+    }
+
+    @Override
+    public void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws RuntimeException {
+        Map<LightPlayer,Integer[]> positions = new HashMap<>();
+        for(PlayerColor color : rocketPositions.keySet()){
+            positions.put(game.getPlayerFromColor(color),rocketPositions.get(color));
+        }
+        game.getFlightboard().updatePositions(positions);
+        game.orderActivePlayers();
+    }
+
+    @Override
+    public void updateCredits(Map<PlayerColor, Integer> credits) throws RuntimeException {
+        for(PlayerColor color : credits.keySet()){
+            game.getPlayerFromColor(color).setCredits(credits.get(color));
+        }
+    }
+
+    @Override
+    public void updatePlayers(List<PlayerColor> players) throws RuntimeException {
+        for(LightPlayer player : game.getActive_players()){
+            if(!players.contains(player.getColor())){
+                game.removeActivePlayer(player);
+            }
+        }
     }
 
     @Override

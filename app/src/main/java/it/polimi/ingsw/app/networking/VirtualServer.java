@@ -21,6 +21,7 @@ public interface VirtualServer {
     void componentToSideboard(PlayerColor color) throws IOException;
     void componentFromSideboard(PlayerColor color, int index) throws IOException;
     void discartComponent(PlayerColor color) throws IOException;
+    void flipHourglass(PlayerColor color) throws IOException;
     void scryDeck(PlayerColor color, int index) throws IOException;
     void stopScrying(PlayerColor color) throws IOException;
     // TODO: fliphourglass
@@ -31,4 +32,6 @@ public interface VirtualServer {
     void drawCard(PlayerColor color) throws IOException;
     //ResolvingCard
     void effect(PlayerColor color) throws IOException;
+    void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
+    void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException;
 }

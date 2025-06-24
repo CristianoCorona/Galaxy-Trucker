@@ -22,9 +22,16 @@ module it.polimi.ingsw.app {
             to com.fasterxml.jackson.databind;
     opens it.polimi.ingsw.app.client.LightModel.card
             to com.fasterxml.jackson.databind;
+    opens it.polimi.ingsw.app.networking
+            to com.fasterxml.jackson.databind;
 
+    opens it.polimi.ingsw.app.client.GUI.controllers to javafx.fxml;
 
     exports it.polimi.ingsw.app;
     exports it.polimi.ingsw.app.networking.rmi.client to java.rmi;
     exports it.polimi.ingsw.app.networking.rmi.server to java.rmi;
+    exports it.polimi.ingsw.app.networking to com.fasterxml.jackson.databind;
+    exports it.polimi.ingsw.app.client.GUI.app to javafx.graphics;
+    exports it.polimi.ingsw.app.client.GUI.controllers to javafx.fxml;
+
 }

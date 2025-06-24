@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.client.LightModel.game.LightHourGlass;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -9,6 +10,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
 import java.util.concurrent.BlockingQueue;
@@ -82,6 +85,22 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    public void enqueueView(Runnable r){
+        viewQueue.add(r);
+    }
+
+    public PlayerColor getMyColor() { return myColor;}
+
+    public static View getView(){
+        return view;
+    }
+
+    public static void setView(View toSet){ view = toSet;}
+
+    public void displayException(Exception e){
+        view.handleException(e);
+    }
+
     @Override
     public void connect(VirtualClient client, String nickname) throws IOException,IllegalArgumentException{
         try {
@@ -93,7 +112,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
         }
     }
 
-
     //TODO: il working thread è anche lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws IOException {
@@ -102,7 +120,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.createGame(gameType, nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -114,7 +132,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
                 server.joinGame(nickname, color);
                 myColor = color;
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));;
+                view.handleException(e);;
             }
         });
     }
@@ -125,7 +143,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.rejoinGame(nickname);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -136,7 +154,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.startGame();
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -147,7 +165,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSecretComponent(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -158,7 +176,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.pickSeenComponent(myColor,idx);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -167,7 +185,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
             if (curr == null){
-                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                view.handleException(new Exception("You don't have a current pick!"));
                 return;
             }
             Orientation[] directions = Orientation.values();
@@ -180,7 +198,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
             if (curr == null){
-                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                view.handleException(new Exception("You don't have a current pick!"));
                 return;
             }
             Orientation[] directions = Orientation.values();
@@ -195,7 +213,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.weldComponent(myColor, x, y, orientation);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -206,7 +224,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentToSideboard(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -217,7 +235,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.componentFromSideboard(myColor, index);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -228,7 +246,18 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.discartComponent(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
+            }
+        });
+    }
+
+    @Override
+    public void flipHourglass(PlayerColor color) throws IOException {
+        serverQueue.add(()-> {
+            try {
+                server.flipHourglass(myColor);
+            } catch (Exception e) {
+                view.handleException(e);
             }
         });
     }
@@ -239,7 +268,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.scryDeck(myColor, index);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -250,7 +279,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.stopScrying(myColor);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -261,7 +290,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.placeRocket(myColor, position);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -272,7 +301,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.destroyComponent(color, x, y);
             } catch (Exception e) {
-                viewQueue.add(() -> view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -283,7 +312,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try{
                 server.drawCard(color);
             } catch (IOException e) {
-                viewQueue.add(()->view.displayException(e));
+                view.handleException(e);
             }
         });
     }
@@ -294,16 +323,35 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try{
                 server.effect(color);
             } catch (IOException e) {
-                viewQueue.add(()->view.displayException(e));
+                view.handleException(e);            }
+        });
+    }
+
+    @Override
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
+            } catch (Exception e) {
+                view.handleException(e);
             }
+        });
+    }
+
+    @Override
+    public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleCrewChoice(color,row,col,num);
+            } catch (Exception e) {
+                view.handleException(e);             }
         });
     }
 
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        viewQueue.add(() -> view.displayException(new Exception(error)));
-    }
+        view.handleException(new Exception(error));    }
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {
@@ -340,8 +388,12 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.updateState(newState);
             view = view.advance();
-            if(newState.equals(State.ASSEMBLING))
+            if(newState.equals(State.ASSEMBLING)) {
+                if(!modelUpdater.getGame().isFirstFlight()) {
+                    modelUpdater.getGame().getHourGlass().start();
+                }
                 inputThread.start();
+            }
             synchronized (this) {
                 taskCompleted = true;
                 this.notifyAll();
@@ -408,6 +460,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RemoteException{
+        updaterQueue.add(()->{
+            modelUpdater.reportHourglassFlipped(color, remainingFlips);
+            viewQueue.add(()->view.display()); 
+        });
+    }
+
+    @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
         System.out.println(color+" Player took deck in position "+index);
     }
@@ -434,9 +494,69 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void fillWithHumans() throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.fillWithHumans();
+        });
+    }
+
+    @Override
+    public void updatePrimaryInfo(PlayerColor color, int row, int col, int type) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updatePrimaryInfo(color,row,col,type);
+        });
+    }
+
+    @Override
+    public void updateUnitRemoved(PlayerColor color, int row, int col, int num) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateUnitRemoved(color,row,col,num);
+        });
+    }
+
+    @Override
     public void updateContext(DTOContext context) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updateContext(context);
+        });
+    }
+
+    public void setModelUpdater(ModelUpdater model) {
+        modelUpdater = model;       //per risolvere un problema nella gui
+    }
+
+    @Override
+    public void reportBasicCriterion(Map<PlayerColor, Integer> criterionResult) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportBasicCriterion(criterionResult);
+        });
+    }
+
+    @Override
+    public void reportImprovedCriterion(PlayerColor color, int result) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportImprovedCriterion(color,result);
+        });
+    }
+
+    @Override
+    public void updateRocketPositions(Map<PlayerColor, Integer[]> rocketPositions) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateRocketPositions(rocketPositions);
+        });
+    }
+
+    @Override
+    public void updateCredits(Map<PlayerColor, Integer> credits) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateCredits(credits);
+        });
+    }
+
+    @Override
+    public void updatePlayers(List<PlayerColor> players) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updatePlayers(players);
         });
     }
 }

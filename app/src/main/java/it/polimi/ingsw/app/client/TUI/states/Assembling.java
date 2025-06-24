@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
@@ -106,12 +107,13 @@ public class Assembling extends TUIState {
                     displayException(e);
                 }
             }
-            case "T" -> { //TODO da implementare
-                HourGlassTUI.draw(game.getHourGlass());
-                System.out.println("Press Enter to continue...");
-                break;
+            case "H" -> {
+                try {
+                    client.flipHourglass(playerColor); 
+                } catch (IOException e) {
+                    displayException(e);
+                }
             }
-            case "H" -> game.flipHourGlass(playerColor); //TODO Da implementare
             case "V" -> {
                 if(parts.length < 2){
                     System.out.println("Invalid command! Type V <color>. example: V red");
@@ -168,16 +170,18 @@ public class Assembling extends TUIState {
         System.out.println("\nYour ship:");
         ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
 
-        //sideBoard
-        System.out.println("\nYour sideboard:");
-        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
-        if (side.isEmpty()) {
-            System.out.println("Empty sideboard");
-        } else {
-            for (int i = 0; i < side.size(); i++) {
-                System.out.println("  " + i + ": ");
-                side.get(i).ifPresent(ComponentTUI::drawComponent);
-                System.out.println();
+        if(!game.isFirstFlight()) {
+            //sideBoard
+            System.out.println("\nYour sideboard:");
+            ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(playerColor).getShip().getSideboard();
+            if (side.isEmpty()) {
+                System.out.println("Empty sideboard");
+            } else {
+                for (int i = 0; i < side.size(); i++) {
+                    System.out.println("  " + i + ": ");
+                    side.get(i).ifPresent(ComponentTUI::drawComponent);
+                    System.out.println();
+                }
             }
         }
 
@@ -202,20 +206,28 @@ public class Assembling extends TUIState {
             System.out.println("  (none)");
         }
 
-        //instructions                        TODO potremmo aggiungere un comando per refreshare la view di proposito senza fare azioni (ex U per Update)
+        //remaining time and flips
+        if(!game.isFirstFlight()) {
+            int time = model.getGame().getHourGlass().getRemainingTime();
+            int flips = model.getGame().getHourGlass().getRemainingFlips();
+            System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
+        }
+
+
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok
-        System.out.println("  B i        -> draw component from sideboard (index i)"); //ok in first (non lo fa)
         System.out.println("  D i        -> draw component from discard pile (index i)");
         System.out.println("  R          -> rotate pick right"); //ok
         System.out.println("  L          -> rotate pick left"); //ok
         System.out.println("  P r c      -> place pick at row r, col c"); //ok
         System.out.println("  E          -> discard current pick"); //ok
-        System.out.println("  S          -> current pick to sideboard"); //ok in first (non lo fa)
-        System.out.println("  T          -> display remaining time");
-        System.out.println("  H          -> flip hourglass");
         System.out.println("  v color    -> view ship of color"); //ok
         System.out.println("  F i        -> finish assembly and place rocket in position i");
+        if(!game.isFirstFlight()) {
+            System.out.println("  B i        -> draw component from sideboard (index i)"); //ok in first (non lo fa)
+            System.out.println("  S          -> current pick to sideboard"); //ok in first (non lo fa)
+            System.out.println("  H          -> flip hourglass");
+        }
         System.out.print("\n> ");
     }
 
@@ -232,34 +244,16 @@ public class Assembling extends TUIState {
         done = true;
         clearScreen();
         System.out.println(TerminalHelper.ANSI_MAGENTA + "Wait state" + TerminalHelper.ANSI_RESET);
+        if(!game.isFirstFlight()) {
+            int time = model.getGame().getHourGlass().getRemainingTime();
+            int flips = model.getGame().getHourGlass().getRemainingFlips();
+            System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
+        }
         System.out.println("\nCommands:");
         System.out.println("  H          -> flip hourglass (if still possible)");
         System.out.println("  T          -> display remaining time");
         System.out.println("  v color    -> view ship of color");
         System.out.print("\n> ");
-
-    /*int count = 0;
-        while (game.getState().equals(State.ASSEMBLING)) {
-            try {
-                //Si potrebbe inserire la possibilità di guardare le navi degli altri. Quando tutti hanno piazzato deve essere interrotta in maniera asincrona.
-                //Inserendo un'interazione con l'utente (che sceglie ad esempio quale nave guardare) diventa molto più difficile l'interruzione. Potremmo forse
-                //evitare, stampando semplicemente ad intervalli regolari le navi dei giocatori.
-                Thread.sleep(10); //TODO abbassare il tempo e inserire una clearscreen per dare l'impressione di refresh ? o qualcosa di simile
-                if(count++ == 1000) { //stampiamo ogni 10 secondi ma siamo sempre in ascolto sullo stato...tanto sono letture (?)
-                    count = 0;
-                    for (LightPlayer p : game.getActive_players()) {
-                        if (!p.getShipReady()) {
-                            System.out.println(TerminalHelper.ANSI_MAGENTA + "Player: " + p.getNickname() + TerminalHelper.ANSI_RESET);
-                            ShipTUI.drawShip(p.getShip());
-                            System.out.print("\n\n\n");
-                        }
-                    }
-                }
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                return;
-            }
-        }*/
     }
 }
 

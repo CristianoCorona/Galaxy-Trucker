@@ -123,6 +123,7 @@ public class CombatZone extends Card{
         catch (IndexOutOfBoundsException e) { //card has been resolved
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
     }
 

@@ -1,0 +1,59 @@
+/* resources/it/polimi/ingsw/app/css/login.css */
+
+/* 1) sfondo full‐screen */
+.stack-pane {
+    -fx-background-image: url("/it/polimi/ingsw/app/images/generic/background.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+
+/* 2) riquadri semitrasparenti e arrotondati */
+.login-box {
+    -fx-background-color: rgba(0,0,0,0.6);
+    -fx-background-radius: 12;
+    -fx-padding: 20;
+}
+
+/* 3) stili comuni label/text/button */
+.login-label {
+    -fx-text-fill: #FFEE58;
+    -fx-font-size: 30px;
+}
+
+.login-textfield {
+    -fx-pref-width: 250px;
+    -fx-font-size: 16px;
+}
+
+.login-button {
+    -fx-font-size: 16px;
+    -fx-pref-width: 140px;
+}
+
+.login-error {
+    -fx-text-fill: #FF5252;
+    -fx-font-size: 24px;
+}
+
+.large-button {
+    -fx-font-size: 20px;
+    -fx-pref-width: 200px;
+    -fx-pref-height: 50px;
+}
+
+.centered-textfield {
+    -fx-pref-width: 400px;
+    -fx-font-size: 18px;
+    -fx-max-width: 80%;      /* non superare l'80% della finestra */
+    -fx-alignment: center;
+}
+.color-button, .join-button, .create-button, .mode-button {
+    -fx-font-size: 18px;
+    -fx-pref-width: 180px;
+    -fx-pref-height: 45px;
+}
+#colorButton    { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#joinButton     { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#createButton   { -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }
+#firstFlightButton, #intermediateFlightButton {
+    -fx-font-size:18px; -fx-pref-width:180px; -fx-pref-height:45px; }

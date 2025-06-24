@@ -10,7 +10,7 @@ public class LightDoubleEngine extends LightEngine{
             @JsonProperty("connection") LightConnector[] conn
     ){
         super(componentID,conn);
-        component_code = "2ceng";
+        component_code = "2eng";
         strength = 2;
     }
 

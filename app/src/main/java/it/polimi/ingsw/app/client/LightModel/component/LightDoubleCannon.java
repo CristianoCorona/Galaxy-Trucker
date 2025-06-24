@@ -12,7 +12,7 @@ public class LightDoubleCannon extends LightCannon{
             @JsonProperty("connection") LightConnector[] conn
     ){
         super(componentID,conn);
-        component_code = "2cann";
+        component_code = "2can";
         strength = 2;
     }
 

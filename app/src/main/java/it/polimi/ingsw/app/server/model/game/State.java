@@ -1,9 +1,9 @@
 package it.polimi.ingsw.app.server.model.game;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
+import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.player.*;
 
 public enum State{
@@ -16,7 +16,7 @@ public enum State{
         public void advanceAndStart(Game game){
 
             try {
-                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
+                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
                 InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
@@ -34,6 +34,9 @@ public enum State{
 
             game.updatePreviousState();
             game.setState(State.ASSEMBLING);
+            if(!game.isFirstFlight()){
+                game.hourglass.start();
+            }
         }
     }, 
     ASSEMBLING{
@@ -43,19 +46,22 @@ public enum State{
                 if(!player.getShipReady())
                     return false;
             }
-            for (Player player: game.active_players){
-                player.setShipReady(false);
+            for (Player player: game.active_players){ // TODO Does not convince me
             }
             return true;
         }
         @Override
         public void advanceAndStart(Game game){
+            if(!game.isFirstFlight()) {
+                game.getHourglass().stop();
+            }
             game.updatePreviousState();
             game.setState(State.VALIDATION);
             game.secret_components.clear();
             game.seen_components.clear();
             for(Player player : game.active_players){
                 player.emptySideBoard();
+                player.setShipReady(false);
                 player.checkShip();
             }
             if(game.curr_state.canAdvance(game))
@@ -106,6 +112,7 @@ public enum State{
             game.orderActivePlayers();
             game.shufflePlayDeck();
             game.updatePreviousState();
+            game.orderActivePlayers();
             game.setState(State.FLIGHT);
         }
     }, 
@@ -126,13 +133,21 @@ public enum State{
     RESOLVING_CARD{
         @Override
         public boolean canAdvance(Game game){
-            return true; // can alway advance
-                         // anyway i dont have an indicator to know if the card is resolved
+            if(game.getActive_players().isEmpty()){ //everyone lost; we can move to the EndGame
+                return true;
+            }
+            return game.getContext().getCurrentContextType().equals(ContextType.END);
         }
         @Override
         public void advanceAndStart(Game game){
             game.updatePreviousState();
+            if(game.getActive_players().isEmpty()){ //we move directly to Endgame //TODO check there if is there any player left to assign bonus
+                game.setState(State.ENDGAME);
+                return;
+            }
             game.setState(State.FLIGHT);
+            if (game.getCurr_state().canAdvance(game))
+                game.getCurr_state().advanceAndStart(game); // goes to ENDGAME
         }
     }, 
     ENDGAME{

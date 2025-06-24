@@ -49,6 +49,7 @@ public abstract class Game{
             throw new IllegalArgumentException("This player is not active");
     }
 
+    public abstract HourGlass getHourglass();
     public void setState(State next_state){
         this.curr_state = next_state;
     }
@@ -251,19 +252,7 @@ public abstract class Game{
 
     public abstract void stopScrying(PlayerColor color) throws HandEmptyExc, WrongItemExc;
 
-    public void flipHourGlass(PlayerColor color){
-        if(curr_state != State.ASSEMBLING){
-            throw new InvalidStateExc();
-        }
-        checkInputPlayer(color);
-        Player target = starting_player.get(color);
-        
-        int remaining_flip = hourglass.getRemainingFlips();
-        if(remaining_flip == 1 && !target.getShipReady())
-            throw new CannotFlipHourglassExc();
-        hourglass.flipHourglass();
-
-    }
+    public abstract void flipHourGlass(PlayerColor color);
 
     public void placeRocket(PlayerColor color, int position) throws HandFullExc, AlreadyFinishedExc, InvalidSpaceExc{
         if(curr_state != State.ASSEMBLING){
@@ -279,7 +268,7 @@ public abstract class Game{
 
 
         flightboard.placeRocket(position, target.getRocket());
-
+        orderActivePlayers();
         
         target.setShipReady(true);
 
@@ -330,8 +319,12 @@ public abstract class Game{
         if(curr_state != State.FLIGHT)
             throw new InvalidStateExc();
 
+        orderActivePlayers();
+
         if(!target.equals(active_players.getFirst()))
             throw new IllegalArgumentException("This player is not first, so he cannot draw a new card");
+
+        context.reset();
 
         if(curr_state.canAdvance(this)){
             curr_state.advanceAndStart(this);
@@ -358,6 +351,32 @@ public abstract class Game{
             throw new IllegalArgumentException("This player is not involved");
 
         context.getCurrentCard().effect();
+
+        if(curr_state.canAdvance(this))
+            curr_state.advanceAndStart(this);
+    }
+
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws NoMoreToRemoveExc, InvalidStateExc {
+        checkInputPlayer(color);
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        starting_player.get(color).improveCriterion(context.getCurrentCriterion(),row_comp,col_comp,row_bat,col_bat);
+        if(!getPlayerFromColor(color).getChoiceNeeded())
+            effect(color); //if the player cannot improve anymore we can automatically move on TODO we are assuming that this work for every card -> one player improves his stats at a time; if we realize this is not the case we can leverage the handleBatteryInput polymorphism in cards
+    }
+
+    public void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num){
+        checkInputPlayer(color);
+        Player target = starting_player.get(color);
+
+        if(!curr_state.equals(State.RESOLVING_CARD))
+            throw new InvalidStateExc();
+
+        if(!context.getPlayersInvolved().contains(target))
+            throw new IllegalArgumentException("This player is not involved");
+
+        context.getCurrentCard().handleCrewChoice(this,target,choice,row_bat,col_bat,row_comp,col_comp,num);
     }
 
 

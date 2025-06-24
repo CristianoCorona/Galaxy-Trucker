@@ -178,9 +178,8 @@ public abstract class LightGame {
         return hourglass;
     }
 
-    public void placeRocket(PlayerColor color, int position) {
-        LightPlayer target = starting_player.get(color);
-        flightboard.setRocket(target.getRocket(), position);
+    public void placeRocket(LightPlayer target, int position) {
+        flightboard.placeRocket(target.getRocket(), position);
     }
 
 
@@ -263,6 +262,8 @@ public abstract class LightGame {
     public LightContext getContext() {
         return context;
     }
+
+    public abstract boolean isFirstFlight();
 }
 
 

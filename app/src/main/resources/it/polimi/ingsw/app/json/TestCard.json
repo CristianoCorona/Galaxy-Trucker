@@ -1,5 +1,14 @@
 [
   {
+    "name": "AbandonedShip",
+    "firstFlight": true,
+    "level": 1,
+    "lostDays": 1,
+    "rewardCredits": 4,
+    "lostThings": 3,
+    "image": "GT-cards-I-IT_0118.jpg"
+  },
+  {
     "name": "OpenSpace",
     "firstFlight": true,
     "level": 1,
@@ -7,5 +16,14 @@
     "rewardCredits": 0,
     "lostThings":0,
     "image": "GT-cards-I-IT_015.jpg"
+  },
+  {
+    "name": "Stardust",
+    "firstFlight":true,
+    "level": 1,
+    "lostDays": 0,
+    "rewardCredits": 0,
+    "lostThings":0,
+    "image": "GT-cards-I-IT_014.jpg"
   }
 ]

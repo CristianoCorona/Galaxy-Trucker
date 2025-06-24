@@ -67,6 +67,7 @@ public class MeteorSwarm extends Card {
             //Every meteor has been processed
             context.setCurrentContextType(ContextType.END);
             effect();
+            return;
         }
         //set meteor
         context.setIncomingHit(currentMeteor);
@@ -130,6 +131,7 @@ public class MeteorSwarm extends Card {
 
     @Override
     public void end() {
+        super.end();
         for (Player player : game.getActive_players()){
             if(player.computeCriterion(CriterionType.CREW_NUMBER)==0){
                 game.handleLoss(player.getRocket().getColor());

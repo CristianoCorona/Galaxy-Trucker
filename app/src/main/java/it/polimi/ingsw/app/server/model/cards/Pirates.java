@@ -13,6 +13,7 @@ import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JacksonInject;
+import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 public class Pirates extends Card {
     private final List<Hit> hitPenalties;
@@ -112,6 +113,7 @@ public class Pirates extends Card {
             count=0; //used to iterate over the hit list
             context.setCurrentContextType(ContextType.ATTACK);
             effect();
+            return;
         }
         //setting player involved
         List<Player> playersInvolved = new ArrayList<Player>();
@@ -124,9 +126,9 @@ public class Pirates extends Card {
 
     @Override
     public void show() {
-        HashMap<String,Integer> results;
+        HashMap<PlayerColor,Integer> results;
         results=context.evaluateCriterion();
-        currPlayerPower=results.get(currentPlayer.getNickname());
+        currPlayerPower=results.get(currentPlayer.getRocket().getColor());
         if(currentPlayer.getChoiceNeeded()){
             context.setChoice(Choice.BATTERY_CHOICE);
             context.setCurrentContextType(ContextType.CHOICE);

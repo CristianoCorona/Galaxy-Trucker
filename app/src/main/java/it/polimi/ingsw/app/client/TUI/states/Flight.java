@@ -87,7 +87,7 @@ public class Flight extends TUIState {
 
         //draw if you are the leader
         if (playerColor == leader) {
-            System.out.println("you are the leader, draw a card (type D)");
+            System.out.println(TerminalHelper.ANSI_GREEN +"You are the leader! Draw a card to discover your next adventure (type D):" + TerminalHelper.ANSI_RESET);
         } else {
             System.out.println("waiting for leader (" + leader + ") to draw a card");
         }

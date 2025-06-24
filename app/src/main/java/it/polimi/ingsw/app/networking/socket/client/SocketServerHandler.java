@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -85,6 +86,10 @@ public class SocketServerHandler implements VirtualServerSocket{
                     color = PlayerColor.values()[Integer.parseInt(params.get(1))];
                     client.reportDiscart(Integer.parseInt(params.get(0)), color);
                     break;
+                case "report_hourglass_flipped":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportHourglassFlipped(color, Integer.parseInt(params.get(1)));
+                    break;
                 case "report_deckTaken":
                     color = PlayerColor.values()[Integer.parseInt(params.get(0))];
                     client.reportDeckTaken(color, Integer.parseInt(params.get(1)));
@@ -104,11 +109,53 @@ public class SocketServerHandler implements VirtualServerSocket{
                             );
                     client.reportValidShips(valid);
                     break;
-                case "update_context":
-                    DTOContext context = mapper.convertValue(paramNode.get(0), new TypeReference<DTOContext>(){});
-                    client.updateContext(context);
+                case "fill_with_humans":
+                    client.fillWithHumans();
                     break;
-
+                case "update_primary_info":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updatePrimaryInfo(color,Integer.parseInt(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                    break;
+                case "update_unit_removed":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.updateUnitRemoved(color,Integer.parseInt(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                    break;
+                case "update_context":
+                    DTOContext dto = mapper.treeToValue(paramNode.get(0), DTOContext.class);
+                    client.updateContext(dto);
+                    break;
+                case "report_basic_criterion":
+                    HashMap<PlayerColor, Integer> criterionResult = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<HashMap<PlayerColor, Integer>>() {}
+                            );
+                    client.reportBasicCriterion(criterionResult);
+                    break;
+                case "report_improvedCriterion":
+                    color = PlayerColor.values()[Integer.parseInt(params.get(0))];
+                    client.reportImprovedCriterion(color, Integer.parseInt(params.get(1)));
+                    break;
+                case "update_rocketPositions":
+                    Map<PlayerColor,Integer[]> rocketPositions = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor,Integer[]>>() {}
+                            );
+                    client.updateRocketPositions(rocketPositions);
+                    break;
+                case "update_credits":
+                    Map<PlayerColor,Integer> credits = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor,Integer>>() {}
+                            );
+                    client.updateCredits(credits);
+                    break;
+                case "update_players":
+                    List<PlayerColor> playersColors = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<List<PlayerColor>>() {}
+                            );
+                    client.updatePlayers(playersColors);
+                    break;
                 default : System.err.println("[INVALID MESSAGE]");
             }
         }
@@ -238,6 +285,17 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
+    public void flipHourglass(PlayerColor color) throws IOException, CannotFlipHourglassExc {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "flip_hourglass");
+        map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void scryDeck(PlayerColor color, int index) throws IOException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
@@ -298,6 +356,28 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "effect");
         map.put("params", new Object[]{color.ordinal()});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "improve_criterion");
+        map.put("params", new Object[]{color.ordinal(),row_bat,col_bat,row_comp,col_comp});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_crew_choice");
+        map.put("params", new Object[]{color.ordinal(),row,col,num});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

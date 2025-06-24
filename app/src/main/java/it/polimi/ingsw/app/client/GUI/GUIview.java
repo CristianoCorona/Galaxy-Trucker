@@ -10,7 +10,14 @@ import javafx.application.Application;
 public class GUIview extends View {
     public GUIview(Client client){
         super(client);
+
     }
+
+    @Override
+    public void handleException(Exception e) {
+        displayException(e);
+    }
+
     @Override
     public void start_view(){
         Application.launch(GUIApp.class);
@@ -22,12 +29,11 @@ public class GUIview extends View {
     }
     @Override
     public void displayException(Exception e) {
-        // TODO Auto-generated method stub
-        
+        return;
     }
     @Override
     public void waitState() {
-        // TODO Auto-generated method stub
+        return;
         
     }
     @Override
