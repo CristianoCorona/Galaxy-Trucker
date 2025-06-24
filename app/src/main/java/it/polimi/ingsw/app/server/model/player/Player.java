@@ -47,6 +47,7 @@ public class Player {
         this.rocket = new Rocket(this, color);
     }
 
+
     public boolean getFullHand(){
         return handFull;
     }
@@ -116,7 +117,6 @@ public class Player {
         validShip = hasValidConnections && hasNoIslands;
     }
 
-
     public boolean isValidShip(){
         checkShip();
         return validShip;
@@ -162,12 +162,7 @@ public class Player {
 
         int total = 0;
         for (Component component : components) {
-            if(criterion == CriterionType.CREW_NUMBER) {
-                total += component.getPrimaryInfo();
-            } else {
-                //For the other criterions (cannonPower, enginePower)
-                total += component.getPrimaryInfo();
-            }
+            total += component.getPrimaryInfo();
         }
 
         ArrayList<Component> cabins = componentsMap.getOrDefault("Cabin", new ArrayList<>());
@@ -346,7 +341,7 @@ public class Player {
                 usedForImprovement.add(activatedComponent.get());
                 batteryComponent.get().removeUnit(1);
                 enginePower += activatedComponent.get().getPrimaryInfo();
-                if(usedForImprovement.equals(new HashSet<>(ship.getComponents_map().get("DoubleEngine"))) || !hasBatteries()){ //if there's no battery left or he used every doubleComponent in his ship no choice is required anymore
+                if(usedForImprovement.containsAll(new HashSet<>(ship.getComponents_map().get("DoubleEngine"))) || !hasBatteries()){ //if there's no battery left or he used every doubleComponent in his ship no choice is required anymore
                     choiceNeeded = false;
                 }
             }
@@ -360,7 +355,7 @@ public class Player {
                 usedForImprovement.add(activatedComponent.get());
                 batteryComponent.get().removeUnit(1);
                 cannonPower += activatedComponent.get().getPrimaryInfo();
-                if(usedForImprovement.equals(new HashSet<>(ship.getComponents_map().get("DoubleCannon"))) || !hasBatteries()){
+                if(usedForImprovement.containsAll(new HashSet<>(ship.getComponents_map().get("DoubleCannon"))) || !hasBatteries()){
                     choiceNeeded = false;
                 }
             }
@@ -471,7 +466,7 @@ public class Player {
                 }
             }
             if(!foundSupport) {
-                throw new InvalidComponentExc("You dont have a compatible adjacent life support system to keep aliens");
+                throw new NoSupportSystemExc();
             }
             emptyCabin.get().setPrimaryInfo(type);
         }
