@@ -12,9 +12,7 @@ import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
-import javafx.scene.Parent;
 import javafx.scene.control.*;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.VBox;
@@ -248,9 +246,5 @@ public class LoginController extends GUIview implements Initializable {
 
     }
 
-//    public TUIState getNextState() {
-//        //return new AssemblingController(model,color,client);
-//        return null;
-//    }
 
 }
