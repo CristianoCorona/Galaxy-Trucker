@@ -97,7 +97,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public static void setView(View toSet){ view = toSet;}
 
     public void displayException(Exception e){
-        viewQueue.add(() -> view.displayException(e));
+        view.handleException(e);
     }
 
     @Override
@@ -184,7 +184,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
             if (curr == null){
-                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                view.handleException(new Exception("You don't have a current pick!"));
                 return;
             }
             Orientation[] directions = Orientation.values();
@@ -197,7 +197,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             LightComponent curr = modelUpdater.getGame().getPlayerFromColor(myColor).getCurrentPick();
             if (curr == null){
-                viewQueue.add(()->view.displayException(new Exception("You don't have a current pick!")));
+                view.handleException(new Exception("You don't have a current pick!"));
                 return;
             }
             Orientation[] directions = Orientation.values();
@@ -339,7 +339,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {
-        view.handleException(new RuntimeException(error));    }
+        view.handleException(new Exception(error));    }
 
     @Override //restituisce solo il gameType, così ogni giocatore che lo riceve si crea la partita in locale
     public void reportGameCreationSuccessfull(String gameType, String host, PlayerColor hostColor) throws RemoteException {

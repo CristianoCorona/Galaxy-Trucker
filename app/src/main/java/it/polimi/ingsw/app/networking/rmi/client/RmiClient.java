@@ -41,5 +41,9 @@ public class RmiClient extends Client implements VirtualClientRmi{
         Client client = new RmiClient(server,args[2]);
     }
 
+    @Override
+    public void reportError(String error) throws RemoteException {
+        throw new RuntimeException(error);
+    }
 }
 
