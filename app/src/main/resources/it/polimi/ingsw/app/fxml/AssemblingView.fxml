@@ -1,70 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.control.*?>
-<?import javafx.scene.image.ImageView?>
-<?import javafx.geometry.Insets?>
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="it.polimi.ingsw.app.client.GUI.controllers.AssemblingController"
-            stylesheets="@../css/assembly.css"
-            styleClass="main-bg">
+            prefWidth="1000" prefHeight="800"
+            style="-fx-background-color: #1a1a1a;">
 
-    <!--Center: ship-->
-
+    <!--Center-->
     <center>
-        <AnchorPane fx:id="shipPane" styleClass="ship-pane">
-        </AnchorPane>
+        <GridPane fx:id="boardGrid" hgap="2" vgap="2" padding="10"
+                  style="-fx-background-color: #222; -fx-border-color: #555; -fx-border-width: 2;">
+        </GridPane>
     </center>
 
-    <!--right: controls, component ...-->
+    <!--right-->
     <right>
-        <VBox alignment="TOP_CENTER" styleClass="panel-bg" >
-            <padding>
-                 <Insets top="20" right="20" bottom="20" left="20"/>
-            </padding>
-            <Button fx:id="drawNextBtn" text="Draw Next Component" styleClass="action-button" />
-            <Label text="Picked Component:" styleClass="section-label" />
-            <Pane fx:id="pickedComponentPane" styleClass="component-slot" />
-            <HBox spacing="10" alignment="CENTER">
-                <Button fx:id="rotateLeftBtn" text="⟲ Rotate" styleClass="action-button" />
-                <Button fx:id="rotateRightBtn" text="Rotate ⟳" styleClass="action-button" />
-            </HBox>
-            <Label text="Sideboard:" styleClass="section-label" />
-            <HBox spacing="10" alignment="CENTER">
-                <Pane fx:id="sideSlot1" styleClass="small-slot" />
-                <Pane fx:id="sideSlot2" styleClass="small-slot" />
-            </HBox>
-            <Label text="Discard Pile:" styleClass="section-label" />
-            <ScrollPane fx:id="discardScroll" fitToWidth="true" styleClass="scroll-pane">
-                <content>
-                    <FlowPane fx:id="discardPane" hgap="5" vgap="5"  >
-                        <padding>
-                            <Insets top="5" right="5" bottom="5" left="5"/>
-                        </padding>
-                    </FlowPane>
-                </content>
-            </ScrollPane>
+        <VBox fx:id="sideboardBox"
+              spacing="5"
+              padding="10"
+              style="-fx-background-color: rgba(0,0,0,0.6); -fx-border-color: #555; -fx-border-width: 2;">
+          <Label text="Sideboard" style="-fx-text-fill: white; -fx-font-size: 16px;"/>
+
         </VBox>
     </right>
 
-
-    <!-- bottom:FlightBoard-->
+    <!-- bottom:action-->
     <bottom>
-        <HBox alignment="CENTER" styleClass="mini-panel" spacing="10">
-            <AnchorPane fx:id="flightboardPane" styleClass="flightboard-mini">
-            </AnchorPane>
-            <Button fx:id="flipHourglassBtn" text="Flip Hourglass" styleClass="small-button"/>
+        <HBox fx:id="controlsBox"
+              spacing="15" alignment="CENTER"
+              padding="10"
+              style="-fx-background-color: rgba(0,0,0,0.8);">
+            <Button fx:id="drawNextBtn"    text="Draw Next"    styleClass="large-button"/>
+            <Button fx:id="rotateLeftBtn"  text="Rotate ⟲"     styleClass="large-button"/>
+            <Button fx:id="rotateRightBtn" text="Rotate ⟳"     styleClass="large-button"/>
+            <Button fx:id="placeBtn"       text="Place"        styleClass="large-button"/>
+            <Button fx:id="toSideBtn"      text="To Sideboard" styleClass="large-button"/>
+            <Button fx:id="discardBtn"     text="Discard"      styleClass="large-button"/>
+            <Button fx:id="finishBtn"      text="Finish"       styleClass="large-button"/>
         </HBox>
-        <!--bottom center:playerList -->
-
-        <HBox alignment="CENTER_LEFT" spacing="15" styleClass="panel-bg" >
-            <padding>
-               <Insets top="10" right="10" bottom="10" left="10"/>
-            </padding>
-              <Label text="Players:" styleClass="section-label" />
-             <HBox fx:id="playerListBox" spacing="10" />
-        </HBox>
-
     </bottom>
-
-
 </BorderPane>

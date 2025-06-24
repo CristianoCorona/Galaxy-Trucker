@@ -1,271 +1,161 @@
 package it.polimi.ingsw.app.client.GUI.controllers;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import it.polimi.ingsw.app.client.GUI.GUIview;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
-import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
-
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
-import javafx.scene.control.Alert;
+import javafx.geometry.HPos;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.scene.control.ScrollPane;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.shape.Circle;
-import javafx.stage.Stage;
-
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.VBox;
 
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
-public class AssemblingController  extends GUIview implements Initializable {
+public class AssemblingController extends View implements Initializable {
 
-    private static final int TILE_SIZE = 64;
+    @FXML private GridPane boardGrid;
+    @FXML private VBox sideboardBox;
+    @FXML private Button drawNextBtn, rotateLeftBtn, rotateRightBtn,
+            placeBtn, toSideBtn, discardBtn, finishBtn;
 
-    @FXML private Pane shipPane;
-    @FXML private Button drawNextBtn;
-    @FXML private Button rotateLeftBtn;
-    @FXML private Button rotateRightBtn;
-    @FXML private Button flipHourglassBtn;
-    @FXML private Pane pickedComponentPane;
-    @FXML private Pane sideSlot1;
-    @FXML private Pane sideSlot2;
-    @FXML private ScrollPane discardScroll;
-    @FXML private FlowPane discardPane;
-    @FXML private Pane flightboardPane;
-    @FXML private HBox playerListBox;
-
-
-    private ImageView flightboard;
-    private ImageView shipBg;
+    private LightGame game;
     private PlayerColor color;
-    private ModelUpdater model;
-    private Stage stage;
-    LightGame game ;
 
-
-//    public AssemblingController() {
-//        super(null);
-//    }
-    public AssemblingController(Client client, ModelUpdater model, PlayerColor color, Stage stage) {
-        super(client);
-        this.client=client;
-        this.model=model;
-        this.color=color;
-        this.stage=stage;
-        this.game=model.getGame();
+    public AssemblingController(Client client, ModelUpdater model, PlayerColor color) {
+        super(client, model);
+        this.game  = model.getGame();
+        this.color = color;
     }
 
-    public void initContext(Client client , ModelUpdater model, PlayerColor color,Stage stage){
-        this.client=client;
-        this.model=model;
-        this.stage=stage;
-        this.color=color;
-        this.game=model.getGame();
-    }
-
-    //metto qua le immagini? SI
     @Override
-    public void initialize(URL url, ResourceBundle resourceBundle) {
-        //ship
-        // Background ship image
-        URL shipUrl = getClass().getResource(
-                "/it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg"
-        );
-        if (shipUrl == null) {
-            throw new IllegalStateException("Ship image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg");
-        }
-        shipBg = new ImageView(new Image(shipUrl.toExternalForm()));
-
-        shipBg.setPreserveRatio(true);
-        shipBg.fitWidthProperty().bind(shipPane.widthProperty().multiply(0.9));
-
-        shipPane.getChildren().add(shipBg);
-
-        //controls
-        drawNextBtn.setOnAction(e -> {
+    public void initialize(URL location, ResourceBundle resources) {
+        // Wiring dei bottoni:
+        drawNextBtn   .setOnAction(e -> {
             try {
                 client.pickSecretComponent(color);
-            } catch (Exception ex) {
-                displayException(ex);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
             }
         });
-        rotateLeftBtn.setOnAction(e -> client.rotatePickedLeft());
+        rotateLeftBtn .setOnAction(e -> client.rotatePickedLeft());
         rotateRightBtn.setOnAction(e -> client.rotatePickedRight());
-        //flipHourglassBtn.setOnAction(e -> client.flipHourglass(color)); todo
-
-        //flightboard
-        URL fbUrl = getClass().getResource(
-                "/it/polimi/ingsw/app/images/cardboard/cardboard-3.png"
-        );
-        if (fbUrl == null) {
-            throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-3.png");
-        }
-        flightboard = new ImageView(new Image(fbUrl.toExternalForm()));
-        flightboard.setPreserveRatio(true);
-        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.15));
-        flightboardPane.getChildren().add(flightboard);
-
-        // drag & drop placeholders
-
-        enableDrag(pickedComponentPane);
-        enableDrag(sideSlot1);
-        enableDrag(sideSlot2);
-        enableDrag(discardPane);
-
-        // player list
-        refreshPlayerList();
-
-        start_view();
-    }
-
-    @Override
-    public View advance() {
-        //todo: una volta finito assembling
-        return null;
-    }
-
-    @Override
-    public void display() {
-        System.out.println("displaying assembling view for color: ");
-        Platform.runLater(() -> {
-            pickedComponentPane.getChildren().clear();
-            LightComponent pick = model.getGame()
-                    .getPlayerFromColor(color)
-                    .getCurrentPick();
-            if (pick != null) {
-                addComponentToPane(pickedComponentPane, pick, 100);
+        placeBtn      .setOnAction(e -> handlePlace());
+        toSideBtn     .setOnAction(e -> {
+            try {
+                client.componentToSideboard(color);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
             }
         });
-    }
-
-    @Override
-    public void waitState() {
-        //todo: rivedere se serve
-    }
-
-    @Override
-    public void displayException(Exception e) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText(null);
-            alert.setContentText(e.getMessage());
-            alert.initOwner(stage);
-            alert.showAndWait();
+        discardBtn    .setOnAction(e -> {
+            try {
+                client.discartComponent(color);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
         });
+        finishBtn     .setOnAction(e -> {
+            try {
+                client.placeRocket(color, /*pos*/0);
+            } catch (IOException ex) {
+                throw new RuntimeException(ex);
+            }
+        });
+
+        // Costruisco la griglia: dimensione presa da LightGame, es. 9x9
+        int rows = game.getPlayerFromColor(color).getShip().getGridRowLength();
+        int cols = game.getPlayerFromColor(color).getShip().getGridColLength();
+        for (int r = 0; r < rows; r++) {
+            for (int c = 0; c < cols; c++) {
+                // placeholder per ogni cella
+                var placeholder = new ImageView();
+                placeholder.setFitWidth(64);
+                placeholder.setFitHeight(64);
+                boardGrid.add(placeholder, c, r);
+                GridPane.setHalignment(placeholder, HPos.CENTER);
+            }
+        }
+
+        drawSideboard();
     }
 
-    @Override
-    public void handleInput(String input) {
-        //come in login, non dovrebbe servire nella gui
+    private void handlePlace() {
+        var pick = game.getPlayerFromColor(color).getCurrentPick();
+        if (pick != null) {
+            // qui potresti aprire un small dialog per chiedere r,c, o assumere ultimi selezionati
+            int lastRow = 0, lastCol = 0;
+            try {
+                client.weldComponent(color, lastRow, lastCol, pick.getOrientation());
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     @Override
     public void start_view() {
         Platform.runLater(() -> {
-            drawShip();
+            drawBoard();
             drawSideboard();
-            drawDiscardPile();
         });
     }
 
     @Override
-    public void handleException(Exception e) {
+    public void display() {
+        // viene chiamato ad ogni updateComponent o reportPickedComponent
+        Platform.runLater(this::drawBoard);
     }
 
-
-    private void drawShip() {
-
-
+    private void drawBoard() {
+        // Sovrascrivi le ImageView in boardGrid con l’immagine corretta del componente:
+        List<LightComponent> comps = game.getSeen_components();
+        for (var comp : comps) {
+            int r = comp.getRow(), c = comp.getCol();
+            ImageView iv = (ImageView)getNodeByRowColumnIndex(r, c, boardGrid);
+           // iv.setImage(comp.getImage());  // assume LightComponent ha getImage()
+           // iv.setRotate(comp.getOrientation().toDegrees());
+        }
     }
+
     private void drawSideboard() {
-        sideSlot1.getChildren().clear();
-        sideSlot2.getChildren().clear();
-        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(color)
-                .getShip()
-                .getSideboard();
-        if (side.size() > 0 && side.get(0).isPresent()) {
-            addComponentToPane(sideSlot1, side.get(0).get(), 80);
-        }
-        if (side.size() > 1 && side.get(1).isPresent()) {
-            addComponentToPane(sideSlot2, side.get(1).get(), 80);
-        }
-    }
-
-    private void drawDiscardPile() {
-        discardPane.getChildren().clear();
-        for (LightComponent c : game.getSeen_components()) {
-            addComponentToPane(discardPane, c, 40);
+        sideboardBox.getChildren().clear();
+        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(color).getShip().getSideboard();
+        for (int i = 0; i < side.size(); i++) {
+            Optional<LightComponent> comp = side.get(i);
+           // ImageView iv = new ImageView(comp.getImage());
+           // iv.setFitWidth(48); iv.setFitHeight(48);
+            //sideboardBox.getChildren().add(iv);
+            int idx = i;
+            //iv.setOnMouseClicked(e -> client.pickSeenComponent(color, idx));
         }
     }
 
-    private void addComponentToPane(Pane pane, LightComponent comp, int size) {
-        String fileName = String.format("GT-new_tiles_16_for web%d.jpg", comp.getComponentID());
-        String resourcePath = "/it/polimi/ingsw/app/images/tiles/" +fileName;
-        URL resourceUrl = getClass().getResource(resourcePath);
-        System.out.println("IMMAGINE "+resourcePath +"->"+resourceUrl );
-        if(resourceUrl==null){
-            throw new IllegalStateException("Tile image not found: /it/polimi/ingsw/app/images/tiles/" + fileName);
-        }
-
-        Image img = new Image(resourceUrl.toExternalForm());
-        ImageView iv=new ImageView(img);
-        iv.setFitWidth(size);
-        iv.setFitHeight(size);
-        iv.setPreserveRatio(true);
-        pane.getChildren().add(iv);
-
-        iv.setOnMouseClicked(e -> {
-            // implement pick/drop logic here
-        });
+    // helper per recuperare un nodo dalla grid
+    private javafx.scene.Node getNodeByRowColumnIndex(int row, int col, GridPane grid) {
+        return grid.getChildren().stream()
+                .filter(n -> GridPane.getRowIndex(n)==row && GridPane.getColumnIndex(n)==col)
+                .findAny().orElse(null);
     }
 
-    private void refreshPlayerList() {
-        playerListBox.getChildren().clear();
-        for (LightPlayer p : game.getActive_players()) {
-            Circle token = new Circle(10, toFx(p.getColor()));
-            Label name = new Label(p.getNickname());
-            name.setStyle("-fx-text-fill: white; -fx-font-size:14px;");
-            HBox hb = new HBox(5, token, name);
-            playerListBox.getChildren().add(hb);
-        }
+    @Override public void displayException(Exception e) {
+        // eredita il pop-up da LoginController o copia qui
+       // super.displayException(e);
     }
-    private javafx.scene.paint.Color toFx(PlayerColor pc) {
-        return switch(pc) {
-            case RED    -> javafx.scene.paint.Color.CRIMSON;
-            case GREEN  -> javafx.scene.paint.Color.LIMEGREEN;
-            case BLUE   -> javafx.scene.paint.Color.DODGERBLUE;
-            case YELLOW -> javafx.scene.paint.Color.GOLD;
-        };
+    @Override public void waitState() { /* … */ }
+    @Override public View advance() {
+        // al cambio di stato crei il nuovo controller (es. ValidationController)
+        return this;
     }
-
-
-    private void enableDrag(Pane target) {
-        target.setOnDragOver(event -> {
-            event.acceptTransferModes();
-            event.consume();
-        });
-        target.setOnDragDropped(event -> {
-            // TODO: handle drop logic
-            event.setDropCompleted(true);
-            event.consume();
-        });
-    }
-
-
-
+    @Override public void handleInput(String input) { /* non usato in GUI */ }
 }
