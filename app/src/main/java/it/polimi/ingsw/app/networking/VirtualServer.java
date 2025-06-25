@@ -36,4 +36,6 @@ public interface VirtualServer {
     void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
     void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException;
     void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException;
+    void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException;
+    void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException;
 }

@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.util.ArrayList;

@@ -416,6 +416,28 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_goods_choice_take");
+        map.put("params", new Object[]{color.ordinal(),index,row, col});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_goods_choice_leave");
+        map.put("params", new Object[]{color.ordinal(),index,row, col});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();

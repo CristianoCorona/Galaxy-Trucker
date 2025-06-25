@@ -658,4 +658,58 @@ public abstract class Server implements VirtualServer{
             }
         }
     }
+
+
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+        synchronized (controller) {
+            try {
+                controller.getGame().handleChoice(color, true, 0, 0, row, col, index);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        client.updatePrimaryInfo(color, row, col, index);
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
+
+    @Override
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+        synchronized (controller) {
+            try {
+                controller.getGame().handleChoice(color, false, 0, 0, row, col, index);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        client.updateUnitRemoved(color, row, col, index);
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
 }

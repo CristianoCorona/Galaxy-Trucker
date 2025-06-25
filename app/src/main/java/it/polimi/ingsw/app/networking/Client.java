@@ -368,6 +368,26 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleGoodsChoiceTake(color, index, row, col);;
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
+    @Override
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleGoodsChoiceLeave(color, row, col, index);
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {

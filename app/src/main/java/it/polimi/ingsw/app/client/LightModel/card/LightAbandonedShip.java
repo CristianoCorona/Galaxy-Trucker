@@ -11,9 +11,6 @@ import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.states.ResolvingCard;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
-import it.polimi.ingsw.app.server.model.cards.Context;
-import it.polimi.ingsw.app.server.model.game.Game;
-import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.io.IOException;
 import java.util.List;
@@ -81,7 +78,6 @@ public class LightAbandonedShip extends LightCard{
             ResolvingCard.setChoiceNeeded();
         }
     }
-
 
     @Override
     public void setUp() { //if the player cannot land

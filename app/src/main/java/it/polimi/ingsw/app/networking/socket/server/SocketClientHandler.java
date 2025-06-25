@@ -135,6 +135,20 @@ public class SocketClientHandler implements VirtualClientSocket{
                      int num = Integer.parseInt(params.get(3));
                      server.handleCrewChoice(color,row_cab,col_cab,num);
                      break;
+                 case "handle_goods_choice_take":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     int index = Integer.parseInt(params.get(1));
+                     int row = Integer.parseInt(params.get(2));
+                     int col = Integer.parseInt(params.get(3));
+                     server.handleGoodsChoiceTake(color, index, row, col);
+                     break;
+                 case "handle_goods_choice_leave":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     index = Integer.parseInt(params.get(1));
+                     row = Integer.parseInt(params.get(2));
+                     col = Integer.parseInt(params.get(3));
+                     server.handleGoodsChoiceLeave(color, index, row, col);
+                     break;
                  case "use_battery_hit":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.useBatteryForHit(color,Boolean.parseBoolean(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
