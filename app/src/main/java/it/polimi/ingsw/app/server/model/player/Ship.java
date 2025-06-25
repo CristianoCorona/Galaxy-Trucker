@@ -145,6 +145,28 @@ public class Ship {
         if(outOfBounds(row,col)) throw new InvalidSpaceExc();
         Optional<Component> target =  grid.get(row).get(col);
         if(target.isEmpty()) throw new InvalidSpaceExc();
+        //LifeSupport -> aliens might die
+        if(target.get().getComponentCode().equals("LifeSupportSystem")){ //I need to check whether there is an Alien that cannot live anymore
+            Type type =  target.get().getType();
+            for(Component cabin : components_map.get("Cabin")){
+                if(cabin.getType().equals(type)&&!(cabin.getPrimaryInfo()==0)){ //check if it's still alive
+                    boolean foundSupport = false;
+                    for (Orientation orientation : Orientation.values()) {
+                        Optional<Component> neighbour = cabin.getNeighbor(this, orientation);
+                        if (neighbour.isPresent() && neighbour.get().getComponentCode().equals("LifeSupportSystem")) {
+                            Component support = neighbour.get();
+                            if(support.getType().equals(type) && (support.getComponentID()!=target.get().getComponentID())){ //it has to be a DIFFERENT LifeSupport
+                                foundSupport = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!foundSupport) { //the alien is dead
+                        cabin.removeUnit(1); //TODO we are leaving a cabin with an alien type set, but empty!
+                    }
+                }
+            }
+        }
         //remove from map
         String code = target.get().getComponentCode();
         components_map.get(code).remove(target.get());

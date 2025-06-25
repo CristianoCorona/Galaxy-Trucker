@@ -1,7 +1,11 @@
 package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.networking.EffectUpdater;
+import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.LifeSupportSystem;
+import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.*;
@@ -9,6 +13,7 @@ import it.polimi.ingsw.app.server.model.player.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 public enum PenaltyType {
     FLIGHT_DAYS{

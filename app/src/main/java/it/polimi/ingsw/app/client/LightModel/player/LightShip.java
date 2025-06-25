@@ -3,9 +3,11 @@ package it.polimi.ingsw.app.client.LightModel.player;
 import it.polimi.ingsw.app.client.LightModel.component.LightCabin;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.component.LightConnector;
+import it.polimi.ingsw.app.client.LightModel.component.LightType;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 import it.polimi.ingsw.app.server.model.components.Cabin;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.components.connectors.Connector;
 import it.polimi.ingsw.app.server.model.components.connectors.UniversalPipe;
@@ -63,6 +65,28 @@ public class LightShip { //TODO: sincronizzare su risorsa
 
     public void destroyComponent(int row, int col) {
         LightComponent target = getFromGrid(row,col).get();
+        //LifeSupport -> aliens might die
+        if(target.getComponentCode().equals("LifeSupportSystem")){ //I need to check whether there is an Alien that cannot live anymore
+            LightType type =  target.getType();
+            for(LightComponent cabin : components_map.get("Cabin")){
+                if(cabin.getType().equals(type)&&!(cabin.getPrimaryInfo()==0)){ //check if it's still alive
+                    boolean foundSupport = false;
+                    for (Orientation orientation : Orientation.values()) {
+                        Optional<LightComponent> neighbour = cabin.getNeighbor(this, orientation);
+                        if (neighbour.isPresent() && neighbour.get().getComponentCode().equals("LifeSupportSystem")) {
+                            LightComponent support = neighbour.get();
+                            if(support.getType().equals(type) && (support.getComponentID()!=target.getComponentID())){ //it has to be a DIFFERENT LifeSupport
+                                foundSupport = true;
+                                break;
+                            }
+                        }
+                    }
+                    if(!foundSupport) { //the alien is dead
+                        cabin.removeUnit(1);
+                    }
+                }
+            }
+        }
         String code = target.getComponentCode();
         components_map.get(code).remove(target);
         //if the list is now empty, I can destroy it

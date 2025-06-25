@@ -244,6 +244,7 @@ public class Player {
     public void destroyComponent(int row, int col) throws InvalidSpaceExc{
         ship.destroyComponent(row, col);
         destroyedComponents++;
+        computeCriterion(CriterionType.CREW_NUMBER);
     }
 
     public Optional<Component> getComponent(int row, int col) throws OutOfBoundsExc{
