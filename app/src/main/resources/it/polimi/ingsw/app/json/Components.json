@@ -162,8 +162,8 @@
         "componentID": 15,
         "connection":[
             {"type": "TwoPipe"},
-            {"type": "SmoothSide"},
             {"type": "UniversalPipe"},
+            {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ],
         "color": "Purple"
@@ -653,9 +653,9 @@
         "type": "Cannon",
         "componentID": 62,
         "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
             {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ]
     },
@@ -663,9 +663,9 @@
         "type": "Cannon",
         "componentID": 63,
         "connection":[
+            {"type": "SmoothSide"},
+            {"type": "SmoothSide"},
             {"type": "OnePipe"},
-            {"type": "SmoothSide"},
-            {"type": "SmoothSide"},
             {"type": "SmoothSide"}
         ]
     },
