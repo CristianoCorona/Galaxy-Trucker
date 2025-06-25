@@ -27,4 +27,5 @@ public abstract class View {
     public abstract void handleInput(String input);
     public Client getClient() { return client;}
     public abstract void handleException(Exception e);
+    public abstract void handleDisplay();
 }

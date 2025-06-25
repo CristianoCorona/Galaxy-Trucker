@@ -31,6 +31,10 @@ public class GUIview extends View {
     public void displayException(Exception e) {
         return;
     }
+
+    @Override
+    public void handleDisplay() { display();}
+
     @Override
     public void waitState() {
         return;

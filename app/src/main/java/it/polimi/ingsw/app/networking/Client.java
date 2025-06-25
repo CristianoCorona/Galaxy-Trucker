@@ -190,7 +190,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
             Orientation[] directions = Orientation.values();
             curr.setOrientation(directions[(curr.getOrientation().ordinal() + 3) % directions.length]);
-            viewQueue.add(()->view.display());
+            view.handleDisplay();
         });
     }
 
@@ -203,7 +203,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
             }
             Orientation[] directions = Orientation.values();
             curr.setOrientation(directions[(curr.getOrientation().ordinal() + 1) % directions.length]);
-            viewQueue.add(()->view.display());
+            view.handleDisplay();
         });
     }
 
@@ -420,7 +420,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.reportPickedComponent(component_id, orientation);
-            viewQueue.add(()->view.display());
+            view.handleDisplay();
         });
 
     }
@@ -430,7 +430,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.updateComponent(color, componentID, x, y, orientation);
             if(color.equals(myColor))
-                viewQueue.add(()->view.display()); //Visualizzo l'update solo se è una mia pick
+                view.handleDisplay(); //Visualizzo l'update solo se è una mia pick
         });
     }
 
@@ -438,7 +438,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportInsertionToSideboard(int index) throws RemoteException{
         updaterQueue.add(()->{
             modelUpdater.reportInsertionToSideboard(index);
-            viewQueue.add(()->view.display());
+            view.handleDisplay();
         });
     }
 
@@ -446,7 +446,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportPickedFromSideboard(int component_id, int index) throws RemoteException{
         updaterQueue.add(()->{
             modelUpdater.reportPickedFromSideboard(component_id,index);
-            viewQueue.add(()->view.display());
+            view.handleDisplay();
         });
     }
 
@@ -455,7 +455,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
         updaterQueue.add(()->{
             modelUpdater.reportDiscart(component_id,color);
             if(color.equals(myColor))
-                viewQueue.add(()->view.display()); //Osservo che lo scarto è andato a buon fine solo se sono io l'autore; altrimenti aggiorno solo il modello e lo vedrò alla mia prossima azione!
+                view.handleDisplay(); //Osservo che lo scarto è andato a buon fine solo se sono io l'autore; altrimenti aggiorno solo il modello e lo vedrò alla mia prossima azione!
         });
     }
 
@@ -463,7 +463,7 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void reportHourglassFlipped(PlayerColor color, int remainingFlips) throws RemoteException{
         updaterQueue.add(()->{
             modelUpdater.reportHourglassFlipped(color, remainingFlips);
-            viewQueue.add(()->view.display()); 
+            view.handleDisplay();
         });
     }
 
