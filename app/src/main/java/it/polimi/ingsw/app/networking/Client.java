@@ -112,7 +112,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
         }
     }
 
-    //TODO: il working thread è anche lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws IOException {
         serverQueue.add(()-> {
@@ -425,6 +424,14 @@ public abstract class Client implements VirtualClient, VirtualServer {
         }
     }
 
+    @Override
+    public void initScryDecks(List<List<String>> scryDecks) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.initScryDecks(scryDecks);
+            viewQueue.add(()->view.display());
+        });
+    }
+
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
@@ -432,7 +439,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.reportPickedComponent(component_id, orientation);
             view.handleDisplay();
         });
-
     }
 
     @Override

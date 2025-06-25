@@ -126,6 +126,17 @@ public class ModelUpdater implements VirtualClient {
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
         myPlayer.setCurrentPick(component);
+        myPlayer.setFullHand(true);
+    }
+
+    @Override
+    public void initScryDecks(List<List<String>> scryDecks) throws RuntimeException {
+        int count=0;
+        for(List<String> scryDeck : scryDecks){
+            List<LightCard> deck = scryDeck.stream().map(this::buildCard).toList();
+            game.getFlightboard().setScryDeck(deck,count);
+            count++;
+        }
     }
 
     @Override
@@ -148,6 +159,7 @@ public class ModelUpdater implements VirtualClient {
         game.getPlayerFromColor(color).getShip().weldComponent(component,x,y);
         if(color.equals(myPlayer.getColor())){ //se è un mio placement, svuoto la mano
             myPlayer.setCurrentPick(null);
+            myPlayer.setFullHand(false);
         }
     }
 
@@ -156,11 +168,13 @@ public class ModelUpdater implements VirtualClient {
         LightComponent toSideboard = myPlayer.getCurrentPick();
         myPlayer.toSideBoard(toSideboard,index);
         myPlayer.setCurrentPick(null);
+        myPlayer.setFullHand(false);
     }
 
     @Override
     public void reportPickedFromSideboard(int component_id, int index) throws RuntimeException{
         myPlayer.setCurrentPick(myPlayer.getShip().componentFromSideboard(index));
+        myPlayer.setFullHand(true);
     }
 
     @Override
@@ -168,6 +182,7 @@ public class ModelUpdater implements VirtualClient {
         if(color.equals(myPlayer.getColor())){
             game.addSeenComponent(myPlayer.getCurrentPick());
             myPlayer.setCurrentPick(null);
+            myPlayer.setFullHand(false);
         }
         else{
             game.addSeenComponent(buildComponent(component_id));
@@ -179,9 +194,9 @@ public class ModelUpdater implements VirtualClient {
         game.getHourGlass().flipHourglass();
     }
 
-    @Override
+    @Override //TODO use card ID to build them here
     public void reportDeckTaken(PlayerColor color, int index) throws RuntimeException{
-        //TODO with cards
+        //TODO
     }
 
     @Override

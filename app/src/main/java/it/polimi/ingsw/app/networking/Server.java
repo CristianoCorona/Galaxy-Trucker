@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.server.controller.Controller;
 import it.polimi.ingsw.app.server.exceptions.*;
+import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -12,9 +13,7 @@ import it.polimi.ingsw.app.server.model.player.Ship;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Optional;
+import java.util.*;
 
 public abstract class Server implements VirtualServer{
     static protected final Controller controller = new Controller();
@@ -212,6 +211,15 @@ public abstract class Server implements VirtualServer{
                 }
                 for (VirtualClient client : clients.values()) {
                     try {
+                        if(!controller.getGame().isFirstFlight()){
+                            //scryDecks
+                            List<List<String>> scryDecks = new ArrayList<>();
+                            for(int i=0;i<3;i++){
+                                List<String> deck = controller.getGame().getFlightboard().getScryDeck(i).stream().map(Card::getImage).toList();
+                                scryDecks.add(deck);
+                            }
+                            client.initScryDecks(scryDecks);
+                        }
                         client.updateState(controller.getGame().getCurr_state()); //TODO si potrebbe creare un thread per Client su cui chiamare in maniera asincrona i metodi di update!
                     } catch (IOException e) {
                         throw new RuntimeException(e);
@@ -446,7 +454,7 @@ public abstract class Server implements VirtualServer{
                 System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
                 for(VirtualClient client : clients.values()){
                     try{
-                        client.updateComponent(color,-1,x,y,null); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
+                        client.updateComponent(color,-1,x,y,Orientation.NORTH); //-1 rappresenterà il valore default per indicare il pezzo "nullo", cioè la distruzione
                         if(controller.getGame().getPlayerFromColor(color).isValidShip()){
                             Map<PlayerColor,Boolean> valid  = new HashMap<>();
                             valid.put(color,true);

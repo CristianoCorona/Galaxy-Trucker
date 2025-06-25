@@ -99,7 +99,7 @@ public class LightMeteorSwarm extends LightCard{
         CardTUI.drawCard(this);
         ShipTUI.drawShip(target.getShip());
         System.out.println(TerminalHelper.ANSI_RED + "WATCH OUT! Meteor incoming!" + TerminalHelper.ANSI_RESET);
-        System.out.println(context.getIncomingHit());
+        System.out.println(TerminalHelper.ANSI_YELLOW + context.getIncomingHit() + TerminalHelper.ANSI_RESET);
         if(target.getPosition()==1){
             System.out.println("Type \"next\" to roll the dices and discover your destiny:");
             ResolvingCard.setReady();

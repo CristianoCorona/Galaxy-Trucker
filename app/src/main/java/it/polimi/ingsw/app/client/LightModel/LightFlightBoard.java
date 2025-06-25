@@ -18,8 +18,8 @@ public class LightFlightBoard implements Serializable {
     private List<Optional<LightRocket>> board_track;
     private List<Integer> startingSlots;
     private final int[] starting_positions;
-    Deque<LightCard> playdeck;
-    private final ArrayList<ArrayList<LightCard>> scrydecks;
+    private final List<Optional<List<LightCard>>> scrydecks;
+    private final Boolean[] isAvailable;
 
     public LightFlightBoard(int tracksize, int[] starting_positions) {
         // initialize board_track with correct size
@@ -27,12 +27,14 @@ public class LightFlightBoard implements Serializable {
         this.board_track=new ArrayList<>(Collections.nCopies(tracksize,Optional.empty()));
         this.starting_positions = starting_positions;
 
-        scrydecks = new ArrayList<>(3);
-        scrydecks.add(null);
-        scrydecks.add(null);
-        scrydecks.add(null);
+        scrydecks = new ArrayList<>();
+        scrydecks.add(Optional.empty());
+        scrydecks.add(Optional.empty());
+        scrydecks.add(Optional.empty());
 
-        playdeck = new ArrayDeque<>();
+
+        isAvailable = new Boolean[3];
+
     }
 
     public void updatePositions(Map<LightPlayer, Integer[]> rocketPositions) {
@@ -77,20 +79,18 @@ public class LightFlightBoard implements Serializable {
         }
     }
 
-    public int[] getStartingSlots() {
-        return starting_positions;
+    public void setScryDeck(List<LightCard> scrydeck, int index){
+        if(scrydeck!=null) {
+            scrydecks.set(index, Optional.of(scrydeck));
+            isAvailable[index]=true;
+        } else{
+            scrydecks.set(index,null);
+            isAvailable[index]=false;
+        }
     }
 
-    public Deque<LightCard> getPlayDeck(){
-        return this.playdeck;
-    }
-
-    public void setScryDeck(ArrayList<LightCard> scrydeck, int index){
-        scrydecks.set(index, scrydeck);
-    }
-
-    public void setPlayDeck(Deque<LightCard> playdeck){
-        this.playdeck = playdeck;
+    public List<LightCard> getScryDeck(int index) {
+        return scrydecks.get(index).get();
     }
 }
 

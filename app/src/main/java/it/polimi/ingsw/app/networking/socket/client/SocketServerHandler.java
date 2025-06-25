@@ -69,6 +69,13 @@ public class SocketServerHandler implements VirtualServerSocket{
                 case "report_updateState":
                     client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
                     break;
+                case "init_scry":
+                    List<List<String>> scrys = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<List<List<String>>>() {}
+                    );
+                    client.initScryDecks(scrys);
+                    break;
                 case "report_pickedComponent":
                     client.reportPickedComponent(Integer.parseInt(params.get(0)), Orientation.values()[Integer.parseInt(params.get(1))]);
                     break;

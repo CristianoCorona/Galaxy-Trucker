@@ -2,9 +2,11 @@ package it.polimi.ingsw.app.client.LightModel.player;
 
 import it.polimi.ingsw.app.client.LightModel.card.LightCriterionType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
+import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.cards.CriterionType;
 import it.polimi.ingsw.app.server.model.player.*;
 
+import java.util.ArrayList;
 import java.util.Optional;
 
 public class LightPlayer {
@@ -21,6 +23,8 @@ public class LightPlayer {
     private boolean shipReady = false;
     private boolean shipSafe = true;
     private boolean validShip = true;
+
+    private ArrayList<Card> scryDeck;
 
 
     private LightComponent currentPick;
@@ -63,6 +67,12 @@ public class LightPlayer {
     public PlayerColor getColor() {
         return playerColor;
     }
+
+    /// decks
+
+    public ArrayList<Card> getScryDeck() {return scryDeck;}
+
+    public void setScryDeck(ArrayList<Card> scryDeck) { this.scryDeck = scryDeck;}
 
     /// component
     public int getDestroyedComponents() {
@@ -143,6 +153,8 @@ public class LightPlayer {
     public void setFullHand(boolean handFull) {
         this.handFull = handFull;
     }
+
+    public boolean getFullHand() { return handFull;}
 
     public void toSideBoard(LightComponent component, int index){
         ship.componentToSideboard(currentPick,index);

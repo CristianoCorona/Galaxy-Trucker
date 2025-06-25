@@ -20,10 +20,11 @@ public interface VirtualClientSocket extends VirtualClient{
     void reportError(String error_message) throws IOException;
     @Override
     void reportRejoinedLobby(String nickname) throws IOException;
-
-
     @Override
     void updateState(State newState) throws IOException;
+    @Override
+    void initScryDecks(List<List<String>> scryDecks) throws IOException;
+
     //assembling
     @Override
     void reportPickedComponent(int component_id, Orientation orientation) throws IOException;

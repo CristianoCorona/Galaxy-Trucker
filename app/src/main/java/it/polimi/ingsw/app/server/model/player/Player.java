@@ -156,7 +156,7 @@ public class Player {
         return (random.nextInt(6) + 1) + (random.nextInt(6) + 1);
     }
 
-    public int computeCriterion(CriterionType criterion) { //TODO deve settare il booleano choiceNeeded se il criterio è migliorabile
+    public int computeCriterion(CriterionType criterion) {
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         ArrayList<Component> components = componentsMap.getOrDefault(criterion.getComponentKey(), new ArrayList<>());
 

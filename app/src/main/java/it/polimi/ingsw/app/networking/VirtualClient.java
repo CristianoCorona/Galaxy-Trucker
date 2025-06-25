@@ -18,6 +18,7 @@ public interface VirtualClient {
 
 
     void updateState(State newState) throws IOException;
+    void initScryDecks(List<List<String>> scryDecks) throws IOException;
     //assembling
     void reportPickedComponent(int component_id, Orientation orientation) throws IOException;
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException;

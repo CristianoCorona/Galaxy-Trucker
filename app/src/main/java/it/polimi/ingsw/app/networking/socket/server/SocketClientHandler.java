@@ -186,6 +186,17 @@ public class SocketClientHandler implements VirtualClientSocket{
     }
 
     @Override
+    public void initScryDecks(List<List<String>> scryDecks) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "init_scry");
+        map.put("params", new Object[]{scryDecks});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void updateState(State newState) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();

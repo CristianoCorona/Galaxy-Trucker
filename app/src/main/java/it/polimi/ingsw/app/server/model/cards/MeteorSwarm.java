@@ -131,13 +131,13 @@ public class MeteorSwarm extends Card {
     public void penalty() {
         List<Player> playersInvolved = new ArrayList<>();
         for(Player player: game.getActive_players()){
-            if(player.getShipSafe()){ //if he is safe
+            if(!player.getShipSafe()){ //if he is safe
                 playersInvolved.add(player);  //it's not involved in the penalization
             }
         }
         context.setPlayersInvolved(playersInvolved);
         context.setCurrentContextType(ContextType.SETUP); //we want to move there after the hit penalization
-        super.penalty();
+        super.penalty(); //enqueue this phase in the effectUpdater
         context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT,null));
         context.applyPenalty();
     }

@@ -24,6 +24,9 @@ public interface VirtualClientRmi extends Remote, VirtualClient{
     void reportError(String error_message) throws RemoteException;
     @Override
     void updateState(State newState) throws RemoteException;
+    @Override
+    void initScryDecks(List<List<String>> scryDecks) throws IOException;
+
     //Assembling
     @Override
     void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException;

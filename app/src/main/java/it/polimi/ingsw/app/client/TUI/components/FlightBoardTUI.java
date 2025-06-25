@@ -20,7 +20,7 @@ public class FlightBoardTUI {
             height = 5;
         }else if(fb.getTracksize() == 18){
             width = 7;
-            height = 3;
+            height = 4;
         }
 
 

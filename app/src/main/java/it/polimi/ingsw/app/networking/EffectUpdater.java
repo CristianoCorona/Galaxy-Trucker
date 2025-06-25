@@ -4,6 +4,7 @@ import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.VirtualClient;
 import it.polimi.ingsw.app.server.model.cards.ContextType;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.game.Game;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -102,19 +103,23 @@ public class EffectUpdater {
     public void updatePenalty(){ //TODO aggiorna applicando la penalità
         switch(game.getContext().getCurrentPenalty().getPenaltyType()){
             case HIT -> {
-
-                //TODO riporta distruzione componenti
-
-                Map<PlayerColor,Integer[]> dtoHitComponent = new HashMap<>();
-                for(PlayerColor col : hitComponent.keySet()){
-                    Integer[] componentCoords = new Integer[2];
-                    componentCoords[0] = hitComponent.get(col).getRow();
-                    componentCoords[1] = hitComponent.get(col).getCol();
-                    dtoHitComponent.put(col,componentCoords);
+                //Updating validShips
+                Map<PlayerColor,Boolean> valid = new HashMap<>();
+                for(PlayerColor col: hitComponent.keySet()){
+                    valid.put(col,game.getPlayerFromColor(col).isValidShip());
                 }
-                for (VirtualClient client : clients) {
-                    try {
-                        client.updateHitComponents(dtoHitComponent);
+                //Updating destroyed components
+                for(VirtualClient client : clients) {
+                    for (PlayerColor col : hitComponent.keySet()) {
+                        Component comp = hitComponent.get(col);
+                        try {
+                            client.updateComponent(col, -1, comp.getRow(), comp.getCol(), Orientation.NORTH);
+                        } catch (IOException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                    try{
+                        client.reportValidShips(valid);
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
