@@ -197,9 +197,24 @@ public class Assembling extends TUIState {
             waitState();
             return;
         }
+        //Flightboard
+        System.out.println("Flightboard:");
+        FlightBoardTUI.draw(game.getFlightboard());
+
         //ship
         System.out.println("\nYour ship:");
         ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
+
+        //currentPick
+        System.out.println(TerminalHelper.ANSI_MAGENTA + "\nCurrent Pick:");
+        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
+        if (pick != null) {
+            ComponentTUI.drawComponent(pick);
+        } else {
+            System.out.println("  (none)");
+        }
+        System.out.print(TerminalHelper.ANSI_RESET);
+
 
         if(!game.isFirstFlight()) {
             //sideBoard
@@ -215,14 +230,6 @@ public class Assembling extends TUIState {
                 }
             }
         }
-        //currentPick
-        System.out.println("\nCurrent Pick:");
-        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
-        if (pick != null) {
-            ComponentTUI.drawComponent(pick);
-        } else {
-            System.out.println("  (none)");
-        }
 
         //Discard Pile
         System.out.println("\nDiscarded Components:\n");
@@ -231,7 +238,7 @@ public class Assembling extends TUIState {
             System.out.println("  (none)");
         } else {
             for (int i = 0; i < disc.size(); i++) {
-                System.out.print("  " + i + ": ");
+                System.out.println("  " + i + ": ");
                 ComponentTUI.drawComponent(disc.get(i));
                 System.out.println();
             }

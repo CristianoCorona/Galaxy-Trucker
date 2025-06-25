@@ -271,7 +271,13 @@ public class ModelUpdater implements VirtualClient {
         else
             lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
         //5) Hit
-        LightHit lightHit = new LightHit(context.getIncomingHit()); //TODO
+        LightHit lightHit;
+        if(context.getIncomingHit()==null){
+            lightHit = null;
+        }
+        else {
+            lightHit = new LightHit(context.getIncomingHit());
+        }
         lightCont.setIncomingHit(lightHit);
         //6) CriterionType
         if (context.getCurrentCriterion()<0)

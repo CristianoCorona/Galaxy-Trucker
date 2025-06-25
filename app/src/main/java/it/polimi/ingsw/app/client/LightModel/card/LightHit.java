@@ -20,6 +20,11 @@ public class LightHit {
     }
 
     public LightHit(Hit incomingHit) {
+        if (incomingHit == null){
+            orientation = null;
+            hit = null;
+            return;
+        }
         orientation = incomingHit.getOrientation();
         hit = incomingHit.getType();
     }

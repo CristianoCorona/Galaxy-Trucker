@@ -27,6 +27,8 @@ public interface VirtualServer {
     void placeRocket(PlayerColor color, int position) throws IOException;
     //Validation
     void destroyComponent(PlayerColor color, int x, int y) throws IOException;
+    //PreparingFlight
+    void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException;
     //Flight
     void drawCard(PlayerColor color) throws IOException;
     //ResolvingCard

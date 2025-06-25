@@ -180,7 +180,8 @@ public class Ship {
 
     public void equipeWithHumans(){
         for (Component c: components_map.get("Cabin")){
-            c.setPrimaryInfo(Type.HUMAN.ordinal());
+            if(c.getPrimaryInfo()==0)
+                c.setPrimaryInfo(Type.HUMAN.ordinal());
         }
     }
 

@@ -48,6 +48,8 @@ public interface VirtualServerSocket extends VirtualServer {
     @Override
     void destroyComponent(PlayerColor color, int x, int y) throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc;
     @Override
+    void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException;
+    @Override
     void drawCard(PlayerColor color) throws IOException;
     @Override
     void effect(PlayerColor color) throws IOException;

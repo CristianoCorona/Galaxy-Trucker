@@ -6,6 +6,7 @@ import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
 import it.polimi.ingsw.app.server.model.components.Orientation;
+import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -421,7 +422,13 @@ public abstract class Server implements VirtualServer{
                                 break;
                             }
                             case PREPARING_FLIGHT -> { //tutte le navi vanno && IntermediateFlight
-
+                                Map<PlayerColor,Boolean> ready = new HashMap<>();
+                                for(PlayerColor col : colorToNick.keySet()) { //fill with humans
+                                    client.updatePrimaryInfo(col,2,3, Type.HUMAN.ordinal());
+                                    ready.put(col,controller.getGame().getPlayerFromColor(col).getShipReady());
+                                }
+                                client.reportValidShips(ready); //we use ValidShip as ReadyShip on client for thsi phase. At the end every one will have ValidShip back to true, as it should be
+                                client.updateState(curr);
                             }
                             case FLIGHT -> { //tutte le navi vanno && FirstFlight (non c'è scelta sull'equipaggio)
                                 client.fillWithHumans();
@@ -462,7 +469,12 @@ public abstract class Server implements VirtualServer{
                         }
                         State currState = controller.getGame().getCurr_state();
                         if (currState.equals(State.PREPARING_FLIGHT)){ //Intermediate
-                            //TODO aggiorna stato
+                            Map<PlayerColor,Boolean> ready = new HashMap<>();
+                            for(PlayerColor col : colorToNick.keySet()) { //fill with humans
+                                client.updatePrimaryInfo(col,2,3, Type.HUMAN.ordinal());
+                                ready.put(col,controller.getGame().getPlayerFromColor(col).getShipReady());
+                            }
+                            client.reportValidShips(ready); //we use ValidShip as ReadyShip on client for this phase. At the end every one will have ValidShip back to true, as it should be
                             client.updateState(currState);
                         } else if (currState.equals(State.FLIGHT)){ //FirstFlight
                             client.fillWithHumans();
@@ -474,10 +486,38 @@ public abstract class Server implements VirtualServer{
                 }
             } catch (RuntimeException e) {
                 try {
-                clients.get(colorToNick.get(color)).reportError(e.getMessage());
-            }catch (IOException exc) {
-                //disconnection
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                }catch (IOException exc) {
+                    //disconnection
+                }
             }
+        }
+    }
+
+    @Override
+    public void addCrewmates(PlayerColor color, int row, int col, int type) throws RemoteException {
+        synchronized (controller) {
+            try{
+                controller.getGame().addCrewmate(color,row,col,type);
+                Map<PlayerColor,Boolean> ready = new HashMap<>();
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        for (PlayerColor playCol : colorToNick.keySet()) { //fill with humans
+                            ready.put(playCol, controller.getGame().getPlayerFromColor(playCol).getShipReady());
+                        }
+                        client.reportValidShips(ready);
+                        client.updatePrimaryInfo(color,row,col, type);
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                }catch (IOException exc) {
+                    //disconnection
+                }
             }
         }
     }

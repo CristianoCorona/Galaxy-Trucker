@@ -361,6 +361,17 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
+    public void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "add_crewmates");
+        map.put("params", new Object[]{color.ordinal(), row, col, type});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void drawCard(PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();

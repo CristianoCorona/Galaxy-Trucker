@@ -108,6 +108,10 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.destroyComponent(color, Integer.parseInt(params.get(1)), Integer.parseInt(params.get(2)));
                      break;
+                 case "add_crewmates":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.addCrewmates(color,Integer.parseInt(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
+                     break;
                  case "draw_card":
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.drawCard(color);

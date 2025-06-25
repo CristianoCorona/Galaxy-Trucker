@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 import it.polimi.ingsw.app.server.model.cards.ContextType;
+import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.player.*;
 
 public enum State{
@@ -16,7 +17,7 @@ public enum State{
         public void advanceAndStart(Game game){
 
             try {
-                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
+                InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestComponents.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
                 InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
@@ -62,7 +63,7 @@ public enum State{
             for(Player player : game.active_players){
                 player.emptySideBoard();
                 player.setShipReady(false);
-                player.checkShip();
+                //player.checkShip(); already done in Validation.canAdvance (isValidShip calls checkShip)
             }
             if(game.curr_state.canAdvance(game))
                 game.curr_state.advanceAndStart(game);
@@ -81,9 +82,10 @@ public enum State{
         public void advanceAndStart(Game game){
             game.updatePreviousState();
             game.setState(State.PREPARING_FLIGHT);
+            //Fill central cabins with humans (no choice about it)
             for(Player player : game.active_players){
-                player.setShipReady(false); // Represents the decision of the player to finish placing or not
-                                            // isValidShip represent the fact that all the cabin are full
+                player.addCrewmate(2,3, Type.HUMAN.ordinal());
+                player.isShipEquipped(); //it sets shipReady for the next phase, do not change it!
             }
             if(game.curr_state.canAdvance(game))
                 game.curr_state.advanceAndStart(game);

@@ -306,6 +306,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException {
+        serverQueue.add(()-> {
+            try{
+                server.addCrewmates(color, row, col, type);
+            } catch (IOException e) {
+                view.handleException(e);
+            }
+        });
+    }
+
+    @Override
     public void drawCard(PlayerColor color) throws IOException {
         serverQueue.add(()-> {
             try{
