@@ -130,5 +130,13 @@ public abstract class LightComponent {
         return null;
     }
 
+    public int getRotationAngle(){  //need in GUI
+        return switch(orientation){
+            case NORTH -> 0;
+            case EAST -> 90;
+            case SOUTH -> 180;
+            case WEST -> 270;
+        };
 
+    }
 }

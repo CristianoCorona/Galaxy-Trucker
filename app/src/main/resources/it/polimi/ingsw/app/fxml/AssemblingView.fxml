@@ -11,8 +11,29 @@
     <!--Center: ship-->
 
     <center>
-        <AnchorPane fx:id="shipPane" styleClass="ship-pane">
-        </AnchorPane>
+        <StackPane fx:id="shipPane" prefWidth="800" prefHeight="800">
+            <ImageView fx:id="shipBg" preserveRatio="true" />
+            <GridPane fx:id="shipGrid">
+
+                <columnConstraints>
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="98" prefHeight="98" />
+                    <RowConstraints minHeight="98" prefHeight="98" />
+                    <RowConstraints minHeight="98" prefHeight="98" />
+                    <RowConstraints minHeight="98" prefHeight="98" />
+                    <RowConstraints minHeight="98" prefHeight="98" />
+
+                </rowConstraints>
+            </GridPane>
+        </StackPane>
     </center>
 
     <!--right: controls, component ...-->

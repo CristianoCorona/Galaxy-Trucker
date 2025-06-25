@@ -1,6 +1,5 @@
 package it.polimi.ingsw.app.client.GUI.controllers;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import it.polimi.ingsw.app.client.GUI.GUIview;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
@@ -13,15 +12,17 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
+import javafx.scene.input.ClipboardContent;
+import javafx.scene.input.Dragboard;
+import javafx.scene.input.TransferMode;
+import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
 import javafx.stage.Stage;
 
@@ -34,9 +35,8 @@ import java.util.ResourceBundle;
 
 public class AssemblingController  extends GUIview implements Initializable {
 
-    private static final int TILE_SIZE = 64;
+    private static final int TILE_SIZE = 91;
 
-    @FXML private Pane shipPane;
     @FXML private Button drawNextBtn;
     @FXML private Button rotateLeftBtn;
     @FXML private Button rotateRightBtn;
@@ -48,19 +48,17 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private FlowPane discardPane;
     @FXML private Pane flightboardPane;
     @FXML private HBox playerListBox;
+    @FXML private StackPane shipPane;
+    @FXML private GridPane shipGrid;
 
 
     private ImageView flightboard;
-    private ImageView shipBg;
+    @FXML private ImageView shipBg;
     private PlayerColor color;
     private ModelUpdater model;
     private Stage stage;
     LightGame game ;
 
-
-//    public AssemblingController() {
-//        super(null);
-//    }
     public AssemblingController(Client client, ModelUpdater model, PlayerColor color, Stage stage) {
         super(client);
         this.client=client;
@@ -78,10 +76,13 @@ public class AssemblingController  extends GUIview implements Initializable {
         this.game=model.getGame();
     }
 
-    //metto qua le immagini? SI
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         //ship
+        //per posizioni corrette
+        int rows=game.getPlayerFromColor(color).getShip().getGridRowLength();
+        int cols=game.getPlayerFromColor(color).getShip().getGridColLength();
+
         // Background ship image
         URL shipUrl = getClass().getResource(
                 "/it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg"
@@ -89,12 +90,17 @@ public class AssemblingController  extends GUIview implements Initializable {
         if (shipUrl == null) {
             throw new IllegalStateException("Ship image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg");
         }
-        shipBg = new ImageView(new Image(shipUrl.toExternalForm()));
 
+        shipBg.setImage(new Image(shipUrl.toExternalForm()));
         shipBg.setPreserveRatio(true);
-        shipBg.fitWidthProperty().bind(shipPane.widthProperty().multiply(0.9));
+        shipBg.fitWidthProperty().bind(shipPane.widthProperty().multiply(0.999));
+        shipBg.setMouseTransparent(true); // fondamentale per permettere il drag sulla griglia
 
-        shipPane.getChildren().add(shipBg);
+        shipGrid.setGridLinesVisible(true);
+
+        enableGridDrop();
+
+
 
         //controls
         drawNextBtn.setOnAction(e -> {
@@ -106,18 +112,25 @@ public class AssemblingController  extends GUIview implements Initializable {
         });
         rotateLeftBtn.setOnAction(e -> client.rotatePickedLeft());
         rotateRightBtn.setOnAction(e -> client.rotatePickedRight());
-        //flipHourglassBtn.setOnAction(e -> client.flipHourglass(color)); todo
+        flipHourglassBtn.setOnAction(e -> {
+            try {
+                client.flipHourglass(color);
+            } catch (IOException ex) {
+                displayException(ex);
+            }
+        });
 
         //flightboard
         URL fbUrl = getClass().getResource(
                 "/it/polimi/ingsw/app/images/cardboard/cardboard-3.png"
         );
         if (fbUrl == null) {
+            System.out.println("NOPE");
             throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-3.png");
         }
         flightboard = new ImageView(new Image(fbUrl.toExternalForm()));
         flightboard.setPreserveRatio(true);
-        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.15));
+        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.35));
         flightboardPane.getChildren().add(flightboard);
 
         // drag & drop placeholders
@@ -141,12 +154,16 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     @Override
     public void display() {
-        System.out.println("displaying assembling view for color: ");
         Platform.runLater(() -> {
+           drawShip();
+            drawSideboard();
+            drawDiscardPile();
             pickedComponentPane.getChildren().clear();
+
             LightComponent pick = model.getGame()
                     .getPlayerFromColor(color)
                     .getCurrentPick();
+
             if (pick != null) {
                 addComponentToPane(pickedComponentPane, pick, 100);
             }
@@ -160,13 +177,17 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     @Override
     public void displayException(Exception e) {
-        Platform.runLater(() -> {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setHeaderText(null);
-            alert.setContentText(e.getMessage());
-            alert.initOwner(stage);
-            alert.showAndWait();
-        });
+
+            Platform.runLater(()->{
+                Alert alert = new Alert(Alert.AlertType.ERROR);
+                alert.setTitle("Error");
+                alert.setHeaderText(null);
+                alert.setContentText(e.getMessage());
+                alert.initOwner(stage);
+                alert.showAndWait();
+
+            });
+
     }
 
     @Override
@@ -187,24 +208,124 @@ public class AssemblingController  extends GUIview implements Initializable {
     public void handleException(Exception e) {
     }
 
+    private ImageView createComponentImageView(String filename) {
+        URL url = getClass().getResource("/it/polimi/ingsw/app/images/tiles/" + filename);
+        if (url == null) throw new IllegalStateException("Component image not found: " + filename);
+        ImageView iv = new ImageView(new Image(url.toExternalForm()));
+        iv.setFitWidth(TILE_SIZE);
+        iv.setFitHeight(TILE_SIZE);
+        iv.setPreserveRatio(true);
+        return iv;
+    }
+
+
+
 
     private void drawShip() {
 
+        shipGrid.getChildren().clear();
+
+        LightPlayer player = game.getPlayerFromColor(color);
+        var ship = player.getShip();
+        var constraints = ship.getConstraints();
+
+        //central component
+        int centerRow = game.getPlayerFromColor(color).getShip().getGridRowLength() / 2;
+        int centerCol = game.getPlayerFromColor(color).getShip().getGridColLength() / 2;
+        String centerTilePath = switch (color) {
+            case RED -> "GT-new_tiles_16_for web52.jpg";
+            case GREEN -> "GT-new_tiles_16_for web34.jpg";
+            case BLUE -> "GT-new_tiles_16_for web33.jpg";
+            case YELLOW -> "GT-new_tiles_16_for web61.jpg";
+        };
+        URL centralurl = getClass().getResource("/it/polimi/ingsw/app/images/central_tiles/" + centerTilePath);
+        if (centralurl != null) {
+            ImageView iv = new ImageView(new Image(centralurl.toExternalForm()));
+            iv.setFitWidth(TILE_SIZE);
+            iv.setFitHeight(TILE_SIZE);
+            iv.setPreserveRatio(true);
+            shipGrid.add(iv, 4, 3);
+//            System.out.println("Added center component at (" + centerRow + "," + centerCol + ")");
+//            System.out.println("Total children in shipGrid: " + shipGrid.getChildren().size());
+
+
+        }
+
+        for (int r = 0; r < ship.getGridRowLength(); r++) {
+            for (int c = 0; c < ship.getGridColLength(); c++) {
+                if (!constraints[r][c]) continue;
+
+                Optional<LightComponent> comp = ship.getComponent(r, c);
+                if (comp.isPresent()) {
+                    ImageView iv = createComponentImageView(comp.get().getComponentID() + ".jpg");
+                    iv.setFitWidth(TILE_SIZE);
+                    iv.setFitHeight(TILE_SIZE);
+                    iv.setRotate(comp.get().getRotationAngle());
+                    shipGrid.add(iv, c, r);
+                }
+            }
+        }
+
 
     }
-    private void drawSideboard() {
+
+    private void drawSideboard(){
         sideSlot1.getChildren().clear();
         sideSlot2.getChildren().clear();
-        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(color)
-                .getShip()
-                .getSideboard();
-        if (side.size() > 0 && side.get(0).isPresent()) {
-            addComponentToPane(sideSlot1, side.get(0).get(), 80);
-        }
-        if (side.size() > 1 && side.get(1).isPresent()) {
-            addComponentToPane(sideSlot2, side.get(1).get(), 80);
+
+        ArrayList<Optional<LightComponent>> side = game.getPlayerFromColor(color).getShip().getSideboard();
+
+        setupSideSlot(sideSlot1, side.size() > 0 ? side.get(0) : Optional.empty(), 0);
+        setupSideSlot(sideSlot2, side.size() > 1 ? side.get(1) : Optional.empty(), 1);
+    }
+
+    private void setupSideSlot(Pane slot, Optional<LightComponent> maybeComp, int index) {
+        slot.getChildren().clear();
+
+        LightComponent currentPick = model.getGame().getPlayerFromColor(color).getCurrentPick();
+
+        if (maybeComp.isPresent()) {
+            LightComponent comp = maybeComp.get();
+            addComponentToPane(slot, comp, 80);
+
+            // Se non ho già un componente in mano, posso trascinarlo verso pickedComponentPane
+            slot.getChildren().get(0).setOnDragDetected(event -> {
+                if (currentPick == null) {
+                    Dragboard db = slot.getChildren().get(0).startDragAndDrop(TransferMode.MOVE);
+                    ClipboardContent content = new ClipboardContent();
+                    content.putString("SIDEBOARD_" + index);
+                    db.setContent(content);
+                }
+                event.consume();
+            });
+
+        } else {
+            // Se lo slot è vuoto, ma ho un componente da mettere
+            slot.setOnDragOver(event -> {
+                if (currentPick != null) {
+                    event.acceptTransferModes(TransferMode.MOVE);
+                }
+                event.consume();
+            });
+
+            slot.setOnDragDropped(event -> {
+                if (currentPick != null) {
+                    try {
+                        client.componentToSideboard(color);
+                        event.setDropCompleted(true);
+                    } catch (IOException e) {
+                        displayException(e);
+                        event.setDropCompleted(false);
+                    }
+                } else {
+                    event.setDropCompleted(false);
+                }
+                event.consume();
+            });
         }
     }
+
+
 
     private void drawDiscardPile() {
         discardPane.getChildren().clear();
@@ -214,12 +335,11 @@ public class AssemblingController  extends GUIview implements Initializable {
     }
 
     private void addComponentToPane(Pane pane, LightComponent comp, int size) {
-        String fileName = String.format("GT-new_tiles_16_for web%d.jpg", comp.getComponentID());
+        String fileName = String.format("%d.jpg", comp.getComponentID());
         String resourcePath = "/it/polimi/ingsw/app/images/tiles/" +fileName;
         URL resourceUrl = getClass().getResource(resourcePath);
-        System.out.println("IMMAGINE "+resourcePath +"->"+resourceUrl );
         if(resourceUrl==null){
-            throw new IllegalStateException("Tile image not found: /it/polimi/ingsw/app/images/tiles/" + fileName);
+            throw new IllegalStateException("Tile image not found");
         }
 
         Image img = new Image(resourceUrl.toExternalForm());
@@ -227,12 +347,255 @@ public class AssemblingController  extends GUIview implements Initializable {
         iv.setFitWidth(size);
         iv.setFitHeight(size);
         iv.setPreserveRatio(true);
+
+        //rotation
+        iv.setRotate(comp.getRotationAngle());
+
         pane.getChildren().add(iv);
 
-        iv.setOnMouseClicked(e -> {
-            // implement pick/drop logic here
+        //drag
+        iv.setOnDragDetected(event -> {
+            Dragboard db = iv.startDragAndDrop(TransferMode.MOVE);
+            ClipboardContent content = new ClipboardContent();
+
+            // DRAG TYPE in base al target
+            if (pane == discardPane) {
+                int index = game.getSeen_components().indexOf(comp);
+                content.putString("DISCARD_" + index);
+            } else {
+                content.putString("COMPONENT_" + comp.getComponentID());
+            }
+
+            db.setContent(content);
+            event.consume();
+        });
+
+
+
+
+    }
+
+    private void enableDrag(Pane target) {
+        target.setOnDragOver(event -> {
+            Dragboard db = event.getDragboard();
+            if(db.hasString()){
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        pickedComponentPane.setOnDragOver(event -> {
+            Dragboard db = event.getDragboard();
+            if (db.hasString() && (db.getString().startsWith("SIDEBOARD_") || db.getString().startsWith("DISCARD_"))) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        pickedComponentPane.setOnDragDropped(event -> {
+
+
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString()) {
+                String val = db.getString();
+
+                if (val.startsWith("SIDEBOARD_")) {
+                    int index = Integer.parseInt(val.substring("SIDEBOARD_".length()));
+                    try {
+                        client.componentFromSideboard(color, index); // aggiorna currentPick
+                        success = true;
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }else if(val.startsWith("DISCARD_")){
+                    int index=Integer.parseInt(val.substring("DISCARD_".length()));
+                    try {
+                        client.pickSeenComponent(color, index);
+                        success = true;
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        discardPane.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+            if (db.hasString() && db.getString().startsWith("COMPONENT_")) {
+                try {
+                    client.discartComponent(color);
+                    success = true;
+                } catch (IOException e) {
+                    displayException(e);
+                }
+
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        sideSlot1.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString()) {
+                String val = db.getString();
+
+                if (val.startsWith("SIDESLOT1_")) {
+                    int index = Integer.parseInt(val.substring("SIDESLOT1_".length()));
+                    try {
+                        client.componentFromSideboard(color, index);
+                        success = true;
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        sideSlot1.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString()) {
+                String val = db.getString();
+
+                if (val.startsWith("SIDESLOT2_")) {
+                    int index = Integer.parseInt(val.substring("SIDESLOT2_".length()));
+                    try {
+                        client.componentFromSideboard(color, index);
+                        success = true;
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
         });
     }
+
+    private void enableGridDrop() {
+        shipGrid.setOnDragOver(event -> {
+            if (event.getGestureSource() != shipGrid && event.getDragboard().hasString()) {
+                event.acceptTransferModes(TransferMode.COPY_OR_MOVE);
+            }
+            event.consume();
+        });
+
+        shipGrid.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+            System.out.println("dragged on grid");
+            if (db.hasString() && db.getString().startsWith("COMPONENT_")) {
+                int col = (int)(event.getX() / TILE_SIZE);
+                int row = (int)(event.getY() / TILE_SIZE);
+                System.out.println("dragged on weld");
+                try {
+                    System.out.printf("welding");
+                    client.weldComponent(color, row, col, model.getGame().getPlayerFromColor(color).getCurrentPick().getOrientation());
+                    System.out.println("welded");
+                    success = true;
+                } catch (IOException e) {
+                    System.out.println("welding failed");
+                    displayException(e);
+                }
+
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        discardPane.setOnDragOver(event -> {
+            if (event.getDragboard().hasString()) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        discardPane.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString()) {
+                try {
+                    client.discartComponent(color);
+                    success = true;
+                } catch (IOException e) {
+                    displayException(e);
+                }
+
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        sideSlot1.setOnDragOver(event -> {
+            if (event.getDragboard().hasString()) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        sideSlot1.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString() && db.getString().startsWith("SIDDESLOT1_")) {
+
+                try {
+                    client.componentToSideboard(color);
+                    success = true;
+                } catch (IOException e) {
+                    displayException(e);
+                }
+
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+
+        sideSlot2.setOnDragOver(event -> {
+            if (event.getDragboard().hasString()) {
+                event.acceptTransferModes(TransferMode.MOVE);
+            }
+            event.consume();
+        });
+
+        sideSlot2.setOnDragDropped(event -> {
+            Dragboard db = event.getDragboard();
+            boolean success = false;
+
+            if (db.hasString() && db.getString().startsWith("SIDDESLOT2_")) {
+
+                try {
+                    client.componentToSideboard(color);
+                    success = true;
+                } catch (IOException e) {
+                    displayException(e);
+                }
+
+            }
+
+            event.setDropCompleted(success);
+            event.consume();
+        });
+    }
+
 
     private void refreshPlayerList() {
         playerListBox.getChildren().clear();
@@ -251,19 +614,6 @@ public class AssemblingController  extends GUIview implements Initializable {
             case BLUE   -> javafx.scene.paint.Color.DODGERBLUE;
             case YELLOW -> javafx.scene.paint.Color.GOLD;
         };
-    }
-
-
-    private void enableDrag(Pane target) {
-        target.setOnDragOver(event -> {
-            event.acceptTransferModes();
-            event.consume();
-        });
-        target.setOnDragDropped(event -> {
-            // TODO: handle drop logic
-            event.setDropCompleted(true);
-            event.consume();
-        });
     }
 
 
