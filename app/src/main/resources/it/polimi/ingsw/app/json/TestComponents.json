@@ -1,46 +1,32 @@
 [
   {
-    "type": "CargoHold",
-    "componentID": 128,
+    "type": "Cabin",
+    "componentID": 20,
     "connection":[
       {"type": "SmoothSide"},
       {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "SmoothSide"}
-    ],
-    "maxCompartments": 2
+      {"type": "OnePipe"},
+      {"type": "OnePipe"}
+    ]
   },
   {
-    "type": "CargoHold",
-    "componentID": 129,
+    "type": "Cabin",
+    "componentID": 21,
     "connection":[
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
       {"type": "SmoothSide"},
       {"type": "SmoothSide"}
-    ],
-    "maxCompartments": 2
+    ]
   },
   {
-    "type": "SpecialCargoHold",
-    "componentID": 143,
+    "type": "Cabin",
+    "componentID": 22,
     "connection":[
       {"type": "UniversalPipe"},
-      {"type": "UniversalPipe"},
+      {"type": "TwoPipe"},
       {"type": "SmoothSide"},
       {"type": "SmoothSide"}
-    ],
-    "maxCompartments": 1
-  },
-  {
-    "type": "SpecialCargoHold",
-    "componentID": 144,
-    "connection":[
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"},
-      {"type": "SmoothSide"},
-      {"type": "UniversalPipe"}
-    ],
-    "maxCompartments": 1
+    ]
   }
 ]

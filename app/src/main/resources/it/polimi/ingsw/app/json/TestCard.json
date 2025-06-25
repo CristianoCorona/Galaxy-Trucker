@@ -1,12 +1,11 @@
 [
   {
-    "name": "AbandonedStation",
+    "name": "Epidemic",
     "firstFlight": true,
-    "level": 1,
-    "lostDays": 1,
+    "level": 2,
+    "lostDays": 0,
     "rewardCredits": 0,
-    "lostThings": 1,
-    "goods": ["YELLOW","GREEN","RED"],
-    "image": "GT-cards-I-IT_0119.jpg"
+    "lostThings": 0,
+    "image": "GT-cards-II-IT_015.jpg"
   }
 ]
