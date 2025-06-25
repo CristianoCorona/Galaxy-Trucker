@@ -467,7 +467,7 @@ public class Player {
                 }
             }
             if(!foundSupport) {
-                throw new NoSupportSystemExc();
+                throw new InvalidSpaceExc("This alien cannot survive here! There's no life support!");
             }
             emptyCabin.get().setPrimaryInfo(type);
         }
@@ -503,7 +503,11 @@ public class Player {
         Optional<Component> component = ship.getFromGrid(row, col);
         if(component.isEmpty())
             throw new EmptyExc();
-        if(component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove)
+        if(component.get().getComponentCode().equals("CargoHold")||component.get().getComponentCode().equals("SpecialCargoHold")){
+            component.get().removeUnit(toRemove);
+            return;
+        }
+        if((component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove))
             throw new NoMoreToRemoveExc();
 
         component.get().removeUnit(toRemove); //int toRemove is the index of the removed cargo in case the component is a CargoHold

@@ -51,7 +51,7 @@ public class LightMeteorSwarm extends LightCard{
         LightComponent c = context.getHitComponents().get(target.getRocket().getColor());
         ComponentTUI.drawComponent(c);
         System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
-        List<LightComponent> batteries = target.getShip().getComponents_map().get("bat");
+        List<LightComponent> batteries = target.getShip().getComponents_map().get("Batt");
         System.out.println("Battery components:");
         int count = 0;
         for (LightComponent bat: batteries){

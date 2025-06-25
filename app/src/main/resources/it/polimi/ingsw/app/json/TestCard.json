@@ -1,25 +1,12 @@
 [
   {
-    "name": "MeteorSwarm",
+    "name": "AbandonedStation",
     "firstFlight": true,
     "level": 1,
-    "lostDays": 0,
+    "lostDays": 1,
     "rewardCredits": 0,
-    "lostThings": 0,
-    "incomingMeteors": [
-      {
-        "orientation": "NORTH",
-        "type": "LARGE_METEOR"
-      },
-      {
-        "orientation": "WEST",
-        "type": "SMALL_METEOR"
-      },
-      {
-        "orientation": "EAST",
-        "type": "SMALL_METEOR"
-      }
-    ],
-    "image": "GT-cards-I-IT_019.jpg"
+    "lostThings": 1,
+    "goods": ["YELLOW","GREEN","RED"],
+    "image": "GT-cards-I-IT_0119.jpg"
   }
 ]

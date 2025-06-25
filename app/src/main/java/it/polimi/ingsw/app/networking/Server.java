@@ -659,14 +659,15 @@ public abstract class Server implements VirtualServer{
         }
     }
 
-
-    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws RemoteException {
         synchronized (controller) {
             try {
+                int goodTaken = controller.getGame().getContext().getCurrentReward().get(index).ordinal();
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, index);
                 for (VirtualClient client : clients.values()) {
                     try {
-                        client.updatePrimaryInfo(color, row, col, index);
+                        Player target = controller.getGame().getPlayerFromColor(color);
+                        client.updatePrimaryInfo(color, row, col, goodTaken);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
                         //Updates due to card's effect
@@ -685,9 +686,8 @@ public abstract class Server implements VirtualServer{
             }
         }
     }
-
     @Override
-    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws RemoteException {
         synchronized (controller) {
             try {
                 controller.getGame().handleChoice(color, false, 0, 0, row, col, index);

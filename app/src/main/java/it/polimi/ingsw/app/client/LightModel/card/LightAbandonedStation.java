@@ -17,7 +17,10 @@ import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Set;
 
 public class LightAbandonedStation extends  LightCard {
     private final List<LightGoodsType> goods; 
@@ -26,8 +29,6 @@ public class LightAbandonedStation extends  LightCard {
     int prevCrew; 
     int currCrew; //to determine how many i have already lost
     boolean isFirstChoice = true;
-    private int count = 0;
-    private boolean anybodyLanded = false;
 
     @JsonCreator
     public LightAbandonedStation(
@@ -98,28 +99,31 @@ public class LightAbandonedStation extends  LightCard {
         CardTUI.drawCard(this);
         ShipTUI.drawShip(target.getShip());
 
-        System.out.println("Your cargo holds are: ");
-        List<LightComponent> cargoHolds = target.getShip().getComponents_map().get("Carg");
-        List<LightComponent> specialCargoHolds = target.getShip().getComponents_map().get("SpCa");
         int count = 1;
-        for (LightComponent c: cargoHolds){
-            System.out.println((count++)+") ");
-            ComponentTUI.drawComponent(c);
-            System.out.println();
-            System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
+        if(target.getShip().getComponents_map().containsKey("Carg")) {
+            System.out.println("Your " + TerminalHelper.ANSI_YELLOW + "cargo holds " + TerminalHelper.ANSI_RESET + "are: ");
+            List<LightComponent> cargoHolds = target.getShip().getComponents_map().get("Carg");
+            for (LightComponent c : cargoHolds) {
+                System.out.println((count++) + ") ");
+                ComponentTUI.drawComponent(c);
+                System.out.println();
+                System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "(" + c.getRow() + "," + c.getCol() + ")\n");
+            }
         }
-
-        System.out.println("Your special cargo holds are: ");
-        for (LightComponent c: specialCargoHolds){
-            System.out.println((count++)+") ");
-            ComponentTUI.drawComponent(c);
-            System.out.println();
-            System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
+        if(target.getShip().getComponents_map().containsKey("SpCa")) {
+            List<LightComponent> specialCargoHolds = target.getShip().getComponents_map().get("SpCa");
+            System.out.println("Your " + TerminalHelper.ANSI_YELLOW + "special cargo " + TerminalHelper.ANSI_RESET + "holds are: ");
+            for (LightComponent c : specialCargoHolds) {
+                System.out.println((count++) + ") ");
+                ComponentTUI.drawComponent(c);
+                System.out.println();
+                System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "(" + c.getRow() + "," + c.getCol() + ")\n");
+            }
         }
 
         count = 1;
-        System.out.println("In this abandoned station you can find: ");
-        for (LightGoodsType g: goods) {
+        System.out.println(TerminalHelper.ANSI_CYAN + "In this abandoned station you can find: "+ TerminalHelper.ANSI_RESET);
+        for (LightGoodsType g: context.getCurrentReward()) {
             System.out.println((count++)+") ");
             System.out.println(g.toString()+" ");
         }
@@ -138,7 +142,7 @@ public class LightAbandonedStation extends  LightCard {
         if (parts.length == 0) return;
 
         if (parts[0].toUpperCase().equals("T") && parts.length == 4) {
-            int goodIndex = Integer.parseInt(parts[1]);
+            int goodIndex = Integer.parseInt(parts[1])-1;
             int rowCar = Integer.parseInt(parts[2]);
             int ColCar = Integer.parseInt(parts[3]);
             try{
@@ -170,11 +174,16 @@ public class LightAbandonedStation extends  LightCard {
         LightPlayer target = game.getPlayerFromColor(view.getClient().getMyColor());
         CardTUI.drawCard(this);
         ShipTUI.drawShip(target.getShip());
-        System.out.println(TerminalHelper.ANSI_RED + "You don't have enough crewmates to explore the ship"+ TerminalHelper.ANSI_RESET);
+        Set<String> comps = target.getShip().getComponents_map().keySet();
+        if(!(comps.contains("Carg")||comps.contains("SpCa"))) {
+            System.out.println(TerminalHelper.ANSI_RED + "You don't have any Cargo...nothing interesting here"+ TerminalHelper.ANSI_RESET);
+        }else
+            System.out.println(TerminalHelper.ANSI_RED + "You don't have enough crewmates to explore the ship...keep moving"+ TerminalHelper.ANSI_RESET);
         System.out.println("Type \"next\" to continue:");
         ResolvingCard.setReady();
     }
 
+    //TODO not sure is needed
     @Override
     public void reward() { // TODO fix there is a goods choice in between
         LightPlayer target = game.getPlayerFromColor(view.getClient().getMyColor());

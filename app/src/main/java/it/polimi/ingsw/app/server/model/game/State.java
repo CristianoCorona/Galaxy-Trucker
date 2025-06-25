@@ -18,7 +18,7 @@ public enum State{
 
             try {
                 InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestComponents.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
-                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
+                InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
                 if (inputComponents == null) {
                     throw new RuntimeException("File components.json non trovato nel classpath");
 
@@ -53,7 +53,7 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
-            if(!game.isFirstFlight()) {
+            if(!game.isFirstFlight()&&(!game.getHourglass().getTimerEnded()||game.getHourglass().getRemainingFlips()>0)) {
                 game.getHourglass().stop();
             }
             game.updatePreviousState();
