@@ -12,6 +12,7 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.geometry.Point2D;
 import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -35,7 +36,7 @@ import java.util.ResourceBundle;
 
 public class AssemblingController  extends GUIview implements Initializable {
 
-    private static final int TILE_SIZE = 91;
+    private static final int TILE_SIZE = 100;
 
     @FXML private Button drawNextBtn;
     @FXML private Button rotateLeftBtn;
@@ -50,10 +51,10 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private HBox playerListBox;
     @FXML private StackPane shipPane;
     @FXML private GridPane shipGrid;
-
+    @FXML private ImageView shipBg;
 
     private ImageView flightboard;
-    @FXML private ImageView shipBg;
+
     private PlayerColor color;
     private ModelUpdater model;
     private Stage stage;
@@ -96,6 +97,8 @@ public class AssemblingController  extends GUIview implements Initializable {
         shipBg.fitWidthProperty().bind(shipPane.widthProperty().multiply(0.999));
         shipBg.setMouseTransparent(true); // fondamentale per permettere il drag sulla griglia
 
+        shipGrid.prefWidthProperty().bind(shipBg.fitWidthProperty());
+        shipGrid.prefHeightProperty().bind(shipBg.fitHeightProperty());
         shipGrid.setGridLinesVisible(true);
 
         enableGridDrop();
@@ -244,25 +247,28 @@ public class AssemblingController  extends GUIview implements Initializable {
             iv.setFitWidth(TILE_SIZE);
             iv.setFitHeight(TILE_SIZE);
             iv.setPreserveRatio(true);
-            shipGrid.add(iv, 4, 3);
-//            System.out.println("Added center component at (" + centerRow + "," + centerCol + ")");
-//            System.out.println("Total children in shipGrid: " + shipGrid.getChildren().size());
-
-
+            shipGrid.add(iv, 3, 2);
         }
 
-        for (int r = 0; r < ship.getGridRowLength(); r++) {
-            for (int c = 0; c < ship.getGridColLength(); c++) {
-                if (!constraints[r][c]) continue;
+        for (int r = 0; r < ship.getGridColLength(); r++) {
+            for (int c = 0; c < ship.getGridRowLength(); c++) {
 
-                Optional<LightComponent> comp = ship.getComponent(r, c);
-                if (comp.isPresent()) {
-                    ImageView iv = createComponentImageView(comp.get().getComponentID() + ".jpg");
-                    iv.setFitWidth(TILE_SIZE);
-                    iv.setFitHeight(TILE_SIZE);
-                    iv.setRotate(comp.get().getRotationAngle());
-                    shipGrid.add(iv, c, r);
+                if (constraints[r][c]) {
+                    Region cell = new Region();
+                    cell.setPrefSize(TILE_SIZE, TILE_SIZE);
+                    cell.setStyle("-fx-border-color: green; -fx-border-width: 1;");
+                    shipGrid.add(cell, c, r);
+                    Optional<LightComponent> comp = ship.getComponent(r, c);
+                    if (comp.isPresent() && comp.get().getComponentID() != -1) {
+                        ImageView iv = createComponentImageView(comp.get().getComponentID() + ".jpg");
+                        iv.setFitWidth(TILE_SIZE);
+                        iv.setFitHeight(TILE_SIZE);
+                        iv.setRotate(comp.get().getRotationAngle());
+                        shipGrid.add(iv, c, r);
+                    }
                 }
+
+
             }
         }
 
@@ -499,19 +505,23 @@ public class AssemblingController  extends GUIview implements Initializable {
             boolean success = false;
             System.out.println("dragged on grid");
             if (db.hasString() && db.getString().startsWith("COMPONENT_")) {
-                int col = (int)(event.getX() / TILE_SIZE);
-                int row = (int)(event.getY() / TILE_SIZE);
-                System.out.println("dragged on weld");
-                try {
-                    System.out.printf("welding");
-                    client.weldComponent(color, row, col, model.getGame().getPlayerFromColor(color).getCurrentPick().getOrientation());
-                    System.out.println("welded");
-                    success = true;
-                } catch (IOException e) {
-                    System.out.println("welding failed");
-                    displayException(e);
-                }
+                Point2D gridCoords = shipGrid.sceneToLocal(event.getSceneX(), event.getSceneY());
+                double x = gridCoords.getX();
+                double y = gridCoords.getY();
 
+                int col = (int) (x / shipGrid.getWidth() * shipGrid.getColumnConstraints().size());
+                int row = (int) (y / shipGrid.getHeight() * shipGrid.getRowConstraints().size());
+
+                boolean[][] cons = game.getPlayerFromColor(color).getShip().getConstraints();
+
+                if(row >= 0 && row<cons.length && col >= 0 && col<cons[0].length) {
+                    try {
+                        client.weldComponent(color, row, col, model.getGame().getPlayerFromColor(color).getCurrentPick().getOrientation());
+                        success = true;
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                }
             }
 
             event.setDropCompleted(success);

@@ -13,23 +13,24 @@
     <center>
         <StackPane fx:id="shipPane" prefWidth="800" prefHeight="800">
             <ImageView fx:id="shipBg" preserveRatio="true" />
-            <GridPane fx:id="shipGrid">
+            <GridPane fx:id="shipGrid" alignment="CENTER" GridPane.rowIndex="0"
+                      GridPane.columnIndex="0" >
 
                 <columnConstraints>
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
-                    <ColumnConstraints minWidth="91" prefWidth="91" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
                 </columnConstraints>
                 <rowConstraints>
-                    <RowConstraints minHeight="98" prefHeight="98" />
-                    <RowConstraints minHeight="98" prefHeight="98" />
-                    <RowConstraints minHeight="98" prefHeight="98" />
-                    <RowConstraints minHeight="98" prefHeight="98" />
-                    <RowConstraints minHeight="98" prefHeight="98" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
 
                 </rowConstraints>
             </GridPane>
