@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -64,9 +65,9 @@ class IntermediateFlightTest {
     @Test
     void test_Decks() throws IOException {
         //test for: setDecks(), scryPrepDecks(), stopScrying(), shufflePlayDeck()
-        tested_game.addPlayer("CharlesDarwin", PlayerColor.BLUE);
-        tested_game.addPlayer("LeoDaVinci", PlayerColor.RED);
-        tested_game.addPlayer("JackSparrow", PlayerColor.GREEN);
+        tested_game.addPlayer("playerblue", PlayerColor.BLUE);
+        tested_game.addPlayer("red", PlayerColor.RED);
+        tested_game.addPlayer("green", PlayerColor.GREEN);
         //corretto con gli input stream
         try (InputStream jsonStream = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json")) {
             assertNotNull(jsonStream, "File JSON non trovato!");
@@ -114,7 +115,7 @@ class IntermediateFlightTest {
     @Test
     void componentToSideBoard() throws IOException {
         //ha solo 2 spazi, una volta che riprovi ad aggiungere dopo aver raggiunto il max lancia NoMoreSpaceExc
-        tested_game.addPlayer("BenjaminFranklin", PlayerColor.BLUE);
+        tested_game.addPlayer("player", PlayerColor.BLUE);
 
         //parte di Test_setSecretPile()
 
@@ -142,7 +143,7 @@ class IntermediateFlightTest {
 
     @Test
     void componentFromSideBoard() throws IOException {
-        tested_game.addPlayer("RosaParks", PlayerColor.BLUE);
+        tested_game.addPlayer("blue", PlayerColor.BLUE);
 
 
 
@@ -241,4 +242,14 @@ class IntermediateFlightTest {
     void isFirstFlight() {
         assertFalse(tested_game.isFirstFlight());
     }
+
+    //todo
+    @Test
+    void testFlipHourGlass() throws Exception {
+        HourGlass hourGlass = tested_game.getHourglass();
+        tested_game.addPlayer("flip", PlayerColor.BLUE);
+        Player player = tested_game.getPlayerFromColor(PlayerColor.BLUE);
+        assertEquals(2, hourGlass.getRemainingFlips()); //hourGlass should be created correctly with 2 remaining flips
+    }
+
 }

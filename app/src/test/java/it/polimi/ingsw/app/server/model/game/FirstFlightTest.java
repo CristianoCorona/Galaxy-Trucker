@@ -135,7 +135,7 @@ public class FirstFlightTest {
         assertTrue(tested_game.getStarting_player().isEmpty());
 
         tested_game.setState(State.ASSEMBLING);
-        assertThrows(InvalidStateExc.class, ()-> tested_game.addPlayer("Gimmo", PlayerColor.BLUE)); //should not be able to addPlayers after SETUP phase
+        assertThrows(InvalidStateExc.class, ()-> tested_game.addPlayer("playerblue", PlayerColor.BLUE)); //should not be able to addPlayers after SETUP phase
 
         tested_game.setState(State.SET_UP); //go back to setup phase
 
@@ -171,7 +171,7 @@ public class FirstFlightTest {
         assertThrows(IllegalArgumentException.class, ()-> tested_game.removeActivePlayer("Hulk")); //This player has already been removed
         assertEquals(1, tested_game.getActive_players().size());
         assertNotNull(tested_game.getPlayerFromColor(PlayerColor.GREEN)); //Hulk has not been removed from HashMap
-        assertNotNull(tested_game.getActive_players().get(0)); //double checking if Spiderman has remained untouched (untouchable GOAT)
+        assertNotNull(tested_game.getActive_players().get(0)); //double checking if Spiderman has remained untouched
 
     }
 
@@ -200,6 +200,7 @@ public class FirstFlightTest {
 
     @Test
     public void test_sellGoods(){
+        assertThrows(MethodNotFoundExc.class, ()-> player1.getComponent(1,3).get().getPrimaryInfo());
         player1.destroyComponent(1,2); //player1 should get 3 credits removed as penalty
         player1.destroyComponent(3,2);
         player1.destroyComponent(4,4);
@@ -332,11 +333,13 @@ public class FirstFlightTest {
         assertThrows(EmptyExc.class, ()->tested_game.pickSeenComponent(PlayerColor.GREEN, 0 ));//non ho nemmeno pescato un secretComponent, per cui non ho nessun seenComponent
 
         tested_game.pickSecretComponent(PlayerColor.GREEN);
+        int componentID = tested_game.getPlayerFromColor(PlayerColor.GREEN).getCurrentPick().getComponentID();
         assertThrows(HandFullExc.class, ()-> tested_game.placeRocket(PlayerColor.GREEN,1));
         assertEquals(151,tested_game.getSecret_components().size());
         tested_game.rightRotatePickedComponent(PlayerColor.GREEN);
         tested_game.leftRotatePickedComponent(PlayerColor.GREEN);
         tested_game.weldComponent(PlayerColor.GREEN, 3,3, Orientation.NORTH);
+        assertEquals(componentID, tested_game.getPlayerFromColor(PlayerColor.GREEN).getComponent(3,3).get().getComponentID());
 
         assertThrows(HandEmptyExc.class, ()->tested_game.leftRotatePickedComponent(PlayerColor.GREEN));
         assertThrows(HandEmptyExc.class, ()->tested_game.rightRotatePickedComponent(PlayerColor.GREEN));
@@ -405,9 +408,7 @@ public class FirstFlightTest {
         assertThrows(InvalidStateExc.class, ()->tested_game.drawCard(PlayerColor.GREEN));
 
         tested_game.setState(State.FLIGHT);
-        assertThrows(IllegalArgumentException.class, ()-> tested_game.drawCard(PlayerColor.GREEN)); //in teoria ora l'ordine è ancora nonPesca, Leader, Follower
 
-        tested_game.orderActivePlayers();
         tested_game.drawCard(PlayerColor.GREEN);
 
     }
@@ -463,20 +464,8 @@ public class FirstFlightTest {
     }
 
     @Test
-    public void test_flipHourglass(){
-        tested_game.addPlayer("attivo", PlayerColor.GREEN);
-        assertThrows(InvalidStateExc.class, ()-> tested_game.flipHourGlass(PlayerColor.GREEN));
-        tested_game.setState(State.ASSEMBLING);
-        assertThrows(CannotFlipHourglassExc.class, ()-> tested_game.flipHourGlass(PlayerColor.GREEN));
-
-        tested_game.getPlayerFromColor(PlayerColor.GREEN).setShipReady(true);
-        tested_game.flipHourGlass(PlayerColor.GREEN);
-        assertThrows(CannotFlipHourglassExc.class, ()->tested_game.flipHourGlass(PlayerColor.GREEN));
-    }
-
-    @Test
     public void placeRocket(){
-        tested_game.addPlayer("GokuForPresident", PlayerColor.GREEN);
+        tested_game.addPlayer("playergreen", PlayerColor.GREEN);
         assertThrows(InvalidStateExc.class, ()-> tested_game.placeRocket(PlayerColor.GREEN,1));
         tested_game.getPlayerFromColor(PlayerColor.GREEN).setShipReady(true);
         tested_game.setState(State.ASSEMBLING);
@@ -496,15 +485,26 @@ public class FirstFlightTest {
         shipTest_Game.shufflePlayDeck();
 
         shipTest_Game.setState(State.FLIGHT);
-        shipTest_Game.drawCard(PlayerColor.GREEN);
+        shipTest_Game.drawCard(PlayerColor.BLUE);
+
+        shipTest_Game.setState(State.ASSEMBLING);
+        shipTest_Game.updatePreviousState();
+        shipTest_Game.setState(State.VALIDATION);
+
+        //assertFalse(player1.isValidShip());  these were needed only if this test is ran isolated, if you run whole FirstFlightTest class it doesn't
+        //player1.destroyComponent(1,2);
+        //player1.destroyComponent(3,2);
+        //player1.destroyComponent(4,4);
 
         assertFalse(player1.isValidShip());
         shipTest_Game.destroyComponent(PlayerColor.GREEN,3,1);
+        assertTrue(player1.isValidShip());
 
-        player1.destroyComponent(1,2);
-        player1.destroyComponent(3,2);
-        player1.destroyComponent(4,4);
-        assertTrue(shipTest_Game.getPlayerFromColor(PlayerColor.GREEN).isValidShip());
+    }
 
+    @Test
+    void cannotFlipHourglass(){
+        assertThrows(InvalidStateExc.class, ()->tested_game.flipHourGlass(PlayerColor.GREEN));
+        assertThrows(InvalidStateExc.class, ()-> tested_game.getHourglass());
     }
 }

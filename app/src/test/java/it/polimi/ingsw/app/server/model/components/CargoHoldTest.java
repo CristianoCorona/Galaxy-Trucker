@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model.components;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import it.polimi.ingsw.app.server.exceptions.MethodNotFoundExc;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -67,6 +68,7 @@ public class CargoHoldTest{
     @ValueSource(ints = {-1, 5})
     void testWithInvalidArgumentShouldThrowExc(int index){
         assertThrows(IllegalArgumentException.class, ()-> cargo.removeUnit(index));
+        assertThrows(MethodNotFoundExc.class, ()->cargo.getType());
     }
 
     @Test
