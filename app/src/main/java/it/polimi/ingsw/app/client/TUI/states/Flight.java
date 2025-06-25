@@ -12,11 +12,16 @@ import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class Flight extends TUIState {
     //private final Scanner scanner = new Scanner(System.in);
     private final PlayerColor playerColor;
     private final LightGame game;
+    private static Set<LightPlayer> oldActivePlayers = null;
 
     public Flight(ModelUpdater model, PlayerColor playerColor, Client client) {
         super(client,model);
@@ -72,6 +77,17 @@ public class Flight extends TUIState {
 
     @Override
     public void display() {
+        if(!(oldActivePlayers == null)){
+            if(!oldActivePlayers.equals(new HashSet<>(game.getActive_players()))){
+                System.out.println(TerminalHelper.ANSI_RED + "Bad news...or maybe not. Some players didn't survive last adventure"+TerminalHelper.ANSI_RESET);
+                for(LightPlayer p :  oldActivePlayers){
+                    if(!game.getActive_players().contains(p)){
+                        System.out.println("*Goodbye"+p.getNickname()+"!"); //TODO migliora e pensa a cosa mostrare a chi perde
+                    }
+                }
+            }
+        }
+        oldActivePlayers = new HashSet<>(game.getActive_players()); //refresh
         //show flightboard
         System.out.println("\n--- FLIGHTBOARD  ---");
         FlightBoardTUI.draw(game.getFlightboard());

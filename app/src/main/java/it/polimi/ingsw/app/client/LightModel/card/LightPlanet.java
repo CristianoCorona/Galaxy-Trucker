@@ -1,16 +1,30 @@
 package it.polimi.ingsw.app.client.LightModel.card;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import it.polimi.ingsw.app.client.LightModel.component.LightGoodsType;
 import it.polimi.ingsw.app.networking.DTOPlanet;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class LightPlanet {
     private boolean isOccupied;
     private PlayerColor color;
     private List<LightGoodsType> goods;
 
+
+    @JsonCreator
+    public LightPlanet(@JsonProperty("goods") List<String> goodsStrings){
+        isOccupied = false;
+        PlayerColor color = null;
+        this.goods = goodsStrings.stream()
+                .map(String::toUpperCase)
+                .map(LightGoodsType::valueOf)
+                .collect(Collectors.toList());
+    }
 
 
     public LightPlanet(DTOPlanet planet) {

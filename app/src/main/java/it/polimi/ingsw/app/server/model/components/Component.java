@@ -46,7 +46,7 @@ public abstract class Component{
         connection[2] = south;
         connection[3] = east;
 
-        componentID=-1; //not from Json (maybe for testing purpose)
+        componentID=-10; //not from Json (maybe for testing purpose)
     }
     public Component(int ComponentID, Connector north, Connector west, Connector south, Connector east){
         orientation = Orientation.NORTH;

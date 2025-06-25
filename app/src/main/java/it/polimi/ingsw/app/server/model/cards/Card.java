@@ -66,7 +66,7 @@ public abstract class Card {
     }
     public void handleChoice(PlayerColor color, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num){
         Player player = game.getPlayerFromColor(color);
-        context.getChoice().visit(game,player,choice,row_battery,row_target,col_battery,col_target, num);
+        context.getChoice().visit(game,player,choice,row_battery,col_battery,row_target,col_target, num);
     }
     public void setUp(){ //TODO super at the beginning of every method
         EffectUpdater.enqueueContextType(ContextType.SETUP);

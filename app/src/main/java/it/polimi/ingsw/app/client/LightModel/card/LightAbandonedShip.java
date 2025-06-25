@@ -11,9 +11,6 @@ import it.polimi.ingsw.app.client.TUI.components.FlightBoardTUI;
 import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.states.ResolvingCard;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
-import it.polimi.ingsw.app.server.model.cards.Context;
-import it.polimi.ingsw.app.server.model.game.Game;
-import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.io.IOException;
 import java.util.List;
@@ -55,7 +52,7 @@ public class LightAbandonedShip extends LightCard{
             System.out.println(TerminalHelper.ANSI_MAGENTA + "position: " + TerminalHelper.ANSI_RESET + "("+c.getRow()+","+c.getCol()+")\n");
         }
         System.out.println("Would you like to explore the abandoned ship? You need to loose "+ (lostThings - (prevCrew - currCrew)) +" crewmates.");
-        prevCrew = currCrew;
+        prevCrew = currCrew; //TODO fix
         System.out.println("Keep in mind you will also loose "+ lostDays + " day"+(lostDays>1?"s":""));
         System.out.println("* Yes -> type \"R row col num\" to kick #num crewmates out of cabin (row,col)");
         System.out.println("*  No ->  type \"next\" ");
@@ -81,7 +78,6 @@ public class LightAbandonedShip extends LightCard{
             ResolvingCard.setChoiceNeeded();
         }
     }
-
 
     @Override
     public void setUp() { //if the player cannot land

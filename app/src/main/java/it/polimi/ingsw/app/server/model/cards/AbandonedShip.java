@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.player.Player;
 
 import java.util.ArrayList;
@@ -119,7 +120,7 @@ public class AbandonedShip extends Card{
     @Override
     public void end() {
         if(anybodyLanded){
-            if(currPlayer.isLapped(game.getActive_players().size())) game.handleLoss(currPlayer.getRocket().getColor()); //the player who landed is the active one
+            if(currPlayer.isLapped(game.getActive_players().size())||currPlayer.computeCriterion(CriterionType.CREW_NUMBER)==0) game.handleLoss(currPlayer.getRocket().getColor()); //the player who landed is the active one
         }
     }
 

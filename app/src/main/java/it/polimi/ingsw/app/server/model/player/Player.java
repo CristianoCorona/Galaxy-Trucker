@@ -156,7 +156,7 @@ public class Player {
         return (random.nextInt(6) + 1) + (random.nextInt(6) + 1);
     }
 
-    public int computeCriterion(CriterionType criterion) { //TODO deve settare il booleano choiceNeeded se il criterio è migliorabile
+    public int computeCriterion(CriterionType criterion) {
         HashMap<String, ArrayList<Component>> componentsMap = ship.getComponents_map();
         ArrayList<Component> components = componentsMap.getOrDefault(criterion.getComponentKey(), new ArrayList<>());
 
@@ -244,6 +244,7 @@ public class Player {
     public void destroyComponent(int row, int col) throws InvalidSpaceExc{
         ship.destroyComponent(row, col);
         destroyedComponents++;
+        computeCriterion(CriterionType.CREW_NUMBER);
     }
 
     public Optional<Component> getComponent(int row, int col) throws OutOfBoundsExc{
@@ -388,6 +389,8 @@ public class Player {
         return destroyedComponents;
     }
 
+    public void setDestroyedComponents(int setted) { destroyedComponents=setted;}
+
     public String getNickname() {
         return nickname;
     }
@@ -466,7 +469,7 @@ public class Player {
                 }
             }
             if(!foundSupport) {
-                throw new NoSupportSystemExc();
+                throw new InvalidSpaceExc("This alien cannot survive here! There's no life support!");
             }
             emptyCabin.get().setPrimaryInfo(type);
         }
@@ -502,7 +505,11 @@ public class Player {
         Optional<Component> component = ship.getFromGrid(row, col);
         if(component.isEmpty())
             throw new EmptyExc();
-        if(component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove)
+        if(component.get().getComponentCode().equals("CargoHold")||component.get().getComponentCode().equals("SpecialCargoHold")){
+            component.get().removeUnit(toRemove);
+            return;
+        }
+        if((component.get().getPrimaryInfo() == 0 || component.get().getPrimaryInfo() < toRemove))
             throw new NoMoreToRemoveExc();
 
         component.get().removeUnit(toRemove); //int toRemove is the index of the removed cargo in case the component is a CargoHold

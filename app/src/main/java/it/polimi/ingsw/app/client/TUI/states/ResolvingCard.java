@@ -3,6 +3,7 @@ package it.polimi.ingsw.app.client.TUI.states;
 import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.card.LightContext;
 import it.polimi.ingsw.app.client.LightModel.card.LightContextType;
+import it.polimi.ingsw.app.client.LightModel.card.LightCriterionType;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
@@ -68,9 +69,13 @@ public class ResolvingCard extends TUIState {
         for(LightPlayer p : game.getContext().getPlayersInvolved()){
             System.out.println("* "+p.getRocket().getColor());
             ShipTUI.drawShip(p.getShip());
-            if(game.getContext().getCurrentCriterion()!=null) {
+            if(!game.getContext().getCurrentCriterion().equals(LightCriterionType.NO_CRITERION)) {
                 System.out.println(TerminalHelper.ANSI_CYAN + "Current criterion: " + TerminalHelper.ANSI_RESET + game.getContext().getCurrentCriterion());
                 System.out.println(TerminalHelper.ANSI_CYAN + "Player value: " + TerminalHelper.ANSI_RESET + p.getValueFromCriterion(game.getContext().getCurrentCriterion()));
+            }
+            if(game.getContext().getCurrentContextType().equals(LightContextType.CHOICE)){
+                System.out.println(TerminalHelper.ANSI_CYAN + "Players involved are facing a choice:: " + TerminalHelper.ANSI_RESET + game.getContext().getCurrChoice());
+                //TODO migliora oppure sfrutta visitor con metodo wait generico in LightCard
             }
         }
         FlightBoardTUI.draw(game.getFlightboard());

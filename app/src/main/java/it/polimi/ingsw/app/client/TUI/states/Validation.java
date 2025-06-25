@@ -77,7 +77,7 @@ public class Validation extends TUIState {
                 waitState();
             } else {
                 System.out.println(TerminalHelper.ANSI_RED + " not valid" + TerminalHelper.ANSI_RESET);
-                System.out.println(TerminalHelper.ANSI_MAGENTA + "Destroy components in order to make the ship valid! (Type \"r c\" and press enter:)"); //TODO magari stampiamo in breve le regole
+                System.out.println(TerminalHelper.ANSI_MAGENTA + "Destroy components in order to make the ship valid! (Type \"r c\" and press enter:)" + TerminalHelper.ANSI_RESET); //TODO magari stampiamo in breve le regole
                 System.out.print("\n> ");
             }
         }

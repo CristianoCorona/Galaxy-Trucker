@@ -14,7 +14,7 @@ public enum Orientation{
                 return target; //return empty Optional
             for (int row=0;row<ship.getGridColLength();row++){ //scrolling through the column defined by dices
                 if(ship.getFromGrid(row,scaled_dices).isPresent()) //I return the first Component I find
-                    return target;
+                    return ship.getFromGrid(row,scaled_dices);
             }
             return target; //if I get here I found no Component and player is safe
         }
@@ -27,7 +27,7 @@ public enum Orientation{
                 return target; //return empty Optional
             for (int col=0;col<ship.getGridRowLength();col++){ //scrolling through the row defined by dices
                 if(ship.getFromGrid(scaled_dices,col).isPresent()) //I return the first Component I find
-                    return target;
+                    return ship.getFromGrid(scaled_dices,col);
             }
             return target; //if I get here I found no Component and player is safe
         }
@@ -40,7 +40,7 @@ public enum Orientation{
                 return target; //return empty Optional
             for (int row=ship.getGridColLength()-1;row>=0;row--){ //scrolling (backwards!) through the column defined by dices
                 if(ship.getFromGrid(row,scaled_dices).isPresent()) //I return the first Component I find
-                    return target;
+                    return ship.getFromGrid(row,scaled_dices);
             }
             return target; //if I get here I found no Component and player is safe
         }
@@ -53,7 +53,7 @@ public enum Orientation{
                 return target; //return empty Optional
             for (int col= ship.getGridColLength()-1;col>=0;col--){ //scrolling (backwards!) through the row defined by dices
                 if(ship.getFromGrid(scaled_dices,col).isPresent()) //I return the first Component I find
-                    return target;
+                    return ship.getFromGrid(scaled_dices,col);
             }
             return target; //if I get here I found no Component and player is safe
         }

@@ -30,11 +30,14 @@ public class Epidemic extends Card {
 
     @Override
     public void handleCrewChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) { //note: num might be automatically set to one by the view
-        if(!affected.get(player).contains(player.getShip().getFromGrid(row_target,col_target))||num<=0||num>2){ //if it's not an affected Cabin or num is problematic
-            throw new InvalidComponentExc("Input doesn't respect card rules");
+        if(player.getShip().getFromGrid(row_target,col_target).isEmpty()){
+            throw new InvalidComponentExc("This is not a component");
+        }
+        if(!affected.get(player).contains(player.getShip().getFromGrid(row_target,col_target).get())||num!=1){ //if it's not an affected Cabin or num is problematic
+            throw new InvalidComponentExc("The input doesn't respect card rules");
         }
         context.solveChoice(player,choice,row_battery,col_battery,row_target,col_target,num);
-        affected.get(player).remove(player.getShip().getFromGrid(row_target,col_target)); //cabin has been penalized
+        affected.get(player).remove(player.getShip().getFromGrid(row_target,col_target).get()); //cabin has been penalized
         if(affected.get(player).isEmpty()){ //player has disinfected every cabin
             player.setChoiceNeeded(false);
             List<Player> involvedPlayers = context.getPlayersInvolved();
@@ -68,16 +71,18 @@ public class Epidemic extends Card {
         affected.put(player,new HashSet<>());
         Component currNeigh;
         for (Component cabin : player.getShip().getComponents_map().get("Cabin")){
-            for(Orientation orientation : Orientation.values()){
-                try {
-                    if(cabin.getNeighbor(player.getShip(),orientation).isPresent()) {
-                        currNeigh=cabin.getNeighbor(player.getShip(),orientation).get();
-                        if (currNeigh.getComponentCode().equals("Cabin") && cabin.getPrimaryInfo() != 0) { //if I have neigh cabins and there's at least one crew mate to remove
-                            affected.get(player).add(cabin);
+            if(cabin.getPrimaryInfo()!=0) {
+                for (Orientation orientation : Orientation.values()) {
+                    try {
+                        if (cabin.getNeighbor(player.getShip(), orientation).isPresent()) {
+                            currNeigh = cabin.getNeighbor(player.getShip(), orientation).get();
+                            if (currNeigh.getComponentCode().equals("Cabin") && cabin.getPrimaryInfo() != 0) { //if I have neigh cabins and there's at least one crew mate to remove
+                                affected.get(player).add(cabin);
+                            }
                         }
-                    }
+                    } catch (OutOfBoundsExc e) {
+                    } // no problem for our Criterion
                 }
-                catch (OutOfBoundsExc e){} // no problem for our Criterion
             }
         }
         return !affected.get(player).isEmpty();
@@ -85,13 +90,16 @@ public class Epidemic extends Card {
 
     @Override
     public void end() {
+        super.end();
+        List<Player> lost = new ArrayList<>();
         for(Player p : game.getActive_players()){
             if(p.computeCriterion(CriterionType.CREW_NUMBER)==0){
-                game.handleLoss(p.getRocket().getColor());
+                lost.add(p);
             }
         }
-        context.reset();
-        //todo: game-logic to change state
+        for(Player p:lost){
+            game.handleLoss(p.getRocket().getColor());
+        }
     }
 
     @Override

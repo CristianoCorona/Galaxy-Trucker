@@ -37,13 +37,13 @@ public class OpenSpace extends Card {
         usedDoubleEngines=new HashSet<>();
     }
 
-    @Override
+    /*@Override TODO in teoria si può rimuovere grazie alla logica di improveCriterion
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
         if(usedDoubleEngines.equals(currentPlayer.getShip().getComponents_map().get("DoubleEngine"))||!currentPlayer.hasBatteries()){
             player.setChoiceNeeded(false);
             effect(); //forced to move to the next phase
         }
-    }
+    }*/
 
     @Override
     public void setUp() {

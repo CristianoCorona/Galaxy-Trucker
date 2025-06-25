@@ -126,6 +126,15 @@ public class ModelUpdater implements VirtualClient {
         LightComponent component = buildComponent(component_id);
         component.setOrientation(orientation);
         myPlayer.setCurrentPick(component);
+        myPlayer.setFullHand(true);
+    }
+
+    @Override
+    public void initScryDecks(List<List<String>> scryDecks) throws RuntimeException {
+        for(List<String> scryDeck : scryDecks){
+            List<LightCard> deck = scryDeck.stream().map(this::buildCard).toList();
+            game.getFlightboard().initScryDeck(deck);
+        }
     }
 
     @Override
@@ -148,6 +157,7 @@ public class ModelUpdater implements VirtualClient {
         game.getPlayerFromColor(color).getShip().weldComponent(component,x,y);
         if(color.equals(myPlayer.getColor())){ //se è un mio placement, svuoto la mano
             myPlayer.setCurrentPick(null);
+            myPlayer.setFullHand(false);
         }
     }
 
@@ -156,11 +166,13 @@ public class ModelUpdater implements VirtualClient {
         LightComponent toSideboard = myPlayer.getCurrentPick();
         myPlayer.toSideBoard(toSideboard,index);
         myPlayer.setCurrentPick(null);
+        myPlayer.setFullHand(false);
     }
 
     @Override
     public void reportPickedFromSideboard(int component_id, int index) throws RuntimeException{
         myPlayer.setCurrentPick(myPlayer.getShip().componentFromSideboard(index));
+        myPlayer.setFullHand(true);
     }
 
     @Override
@@ -168,6 +180,7 @@ public class ModelUpdater implements VirtualClient {
         if(color.equals(myPlayer.getColor())){
             game.addSeenComponent(myPlayer.getCurrentPick());
             myPlayer.setCurrentPick(null);
+            myPlayer.setFullHand(false);
         }
         else{
             game.addSeenComponent(buildComponent(component_id));
@@ -181,12 +194,20 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RuntimeException{
-        //TODO with cards
+        if(color.equals(myPlayer.getColor())){
+            myPlayer.setScryDeck(game.getFlightboard().getScryDeck(index).get());
+            myPlayer.setFullHand(true);
+        }
+        game.getFlightboard().setScryDeckAvailable(index,false);
     }
 
     @Override
     public void reportDeckAvailable(PlayerColor color, int index) throws RuntimeException{
-        //TODO with cards
+        if(color.equals(myPlayer.getColor())){
+            myPlayer.setScryDeck(null);
+            myPlayer.setFullHand(false);
+        }
+        game.getFlightboard().setScryDeckAvailable(index,true);
     }
 
     @Override
@@ -250,7 +271,13 @@ public class ModelUpdater implements VirtualClient {
         else
             lightCont.setCurrChoice(LightChoice.values()[context.getChoice()]);
         //5) Hit
-        LightHit lightHit = new LightHit(context.getIncomingHit()); //TODO
+        LightHit lightHit;
+        if(context.getIncomingHit()==null){
+            lightHit = null;
+        }
+        else {
+            lightHit = new LightHit(context.getIncomingHit());
+        }
         lightCont.setIncomingHit(lightHit);
         //6) CriterionType
         if (context.getCurrentCriterion()<0)
@@ -311,6 +338,24 @@ public class ModelUpdater implements VirtualClient {
             if(!players.contains(player.getColor())){
                 game.removeActivePlayer(player);
             }
+        }
+    }
+
+    @Override
+    public void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws RuntimeException {
+        Map<PlayerColor,LightComponent> toSet = new HashMap<>();
+        for(PlayerColor color : hitComponents.keySet()){
+            int row = hitComponents.get(color)[0];
+            int col = hitComponents.get(color)[1];
+            toSet.put(color,game.getPlayerFromColor(color).getShip().getComponent(row,col).get());
+        }
+        game.getContext().setHitComponents(toSet);
+    }
+
+    @Override
+    public void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws RuntimeException {
+        for(PlayerColor color : shipSafes.keySet()){
+            game.getPlayerFromColor(color).setShipSafe(shipSafes.get(color));
         }
     }
 

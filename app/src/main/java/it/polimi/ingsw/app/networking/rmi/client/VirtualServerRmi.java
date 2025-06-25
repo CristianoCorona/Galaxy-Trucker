@@ -48,8 +48,13 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc;
     @Override
     void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc;
+    //Validation
     @Override
     void destroyComponent(PlayerColor color, int x, int y) throws RemoteException,EmptyExc, InvalidSpaceExc, AlreadyFinishedExc;
+    //PreparingFlight
+    @Override
+    void addCrewmates(PlayerColor color, int row, int col, int type) throws RemoteException;
+    //Flight
     @Override
     void drawCard(PlayerColor color) throws RemoteException;
     @Override
@@ -58,4 +63,10 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws RemoteException;
     @Override
     void handleCrewChoice(PlayerColor color, int row, int col, int num) throws RemoteException;
+    @Override
+    void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws RemoteException;
+    @Override
+    void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws RemoteException;
+    @Override
+    void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws RemoteException;
 }

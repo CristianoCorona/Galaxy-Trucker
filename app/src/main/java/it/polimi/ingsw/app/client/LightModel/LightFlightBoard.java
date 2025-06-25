@@ -18,21 +18,17 @@ public class LightFlightBoard implements Serializable {
     private List<Optional<LightRocket>> board_track;
     private List<Integer> startingSlots;
     private final int[] starting_positions;
-    Deque<LightCard> playdeck;
-    private final ArrayList<ArrayList<LightCard>> scrydecks;
+    private List<List<LightCard>> scrydecks = new ArrayList<>();
+    private final Boolean[] deckAvailable = new Boolean[3];
 
     public LightFlightBoard(int tracksize, int[] starting_positions) {
         // initialize board_track with correct size
         this.tracksize = tracksize;
         this.board_track=new ArrayList<>(Collections.nCopies(tracksize,Optional.empty()));
         this.starting_positions = starting_positions;
-
-        scrydecks = new ArrayList<>(3);
-        scrydecks.add(null);
-        scrydecks.add(null);
-        scrydecks.add(null);
-
-        playdeck = new ArrayDeque<>();
+        for(int i=0;i<3;i++) {
+            deckAvailable[i]=true;
+        }
     }
 
     public void updatePositions(Map<LightPlayer, Integer[]> rocketPositions) {
@@ -77,20 +73,20 @@ public class LightFlightBoard implements Serializable {
         }
     }
 
-    public int[] getStartingSlots() {
-        return starting_positions;
+    public void setScryDeckAvailable(int index,boolean available){ //it's like putting down the deck; now it can be taken
+        deckAvailable[index] = available;
     }
 
-    public Deque<LightCard> getPlayDeck(){
-        return this.playdeck;
+    public void initScryDeck(List<LightCard> deck){
+        scrydecks.add(deck);
+        //boolean set true in the class constructor
     }
 
-    public void setScryDeck(ArrayList<LightCard> scrydeck, int index){
-        scrydecks.set(index, scrydeck);
-    }
-
-    public void setPlayDeck(Deque<LightCard> playdeck){
-        this.playdeck = playdeck;
+    public Optional<List<LightCard>> getScryDeck(int index) {
+        if(deckAvailable[index])
+            return Optional.of(scrydecks.get(index));
+        else
+            return Optional.empty();
     }
 }
 

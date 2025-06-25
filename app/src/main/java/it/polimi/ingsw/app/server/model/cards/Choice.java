@@ -2,6 +2,7 @@ package it.polimi.ingsw.app.server.model.cards;
 
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.exceptions.NoMoreToRemoveExc;
 import it.polimi.ingsw.app.server.model.game.*;
 import it.polimi.ingsw.app.server.model.components.*;
@@ -20,7 +21,6 @@ public enum Choice {
         public void visit(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
             game.getContext().getCurrentCard().handleBatteryChoice(game, player, choice, row_battery, col_battery,  row_target,  col_target, num);
         }
-
         @Override
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             if(choice){
@@ -89,10 +89,30 @@ public enum Choice {
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             Optional<Component> cargoHold = player.getShip().getFromGrid(row_target,col_target);
             if(cargoHold.isPresent() && (cargoHold.get().getComponentCode().equals("CargoHold")||cargoHold.get().getComponentCode().equals("SpecialCargoHold"))){
-                if(choice)
-                    player.addToComponent(row_target,col_target,num);
-                else
-                    player.removeFromComponent(row_target,col_target,num);
+                if (choice){ // take
+                    List<GoodsType> goods = game.getContext().getCurrentReward();
+                    if(num>goods.size()){
+                        throw new InvalidStateExc("Not a valid index");
+                    }
+                    player.addToComponent(goods.get(num).ordinal(),row_target,col_target);
+                    goods.remove(num);
+                    game.getContext().setCurrentReward(goods); //update Context
+                }
+                else{ // leave
+                    Optional<GoodsType> good = cargoHold.get().getCargoArray().get(num);
+                    if(good.isPresent()){
+                        List<GoodsType> newRew =  game.getContext().getCurrentReward();
+                        newRew.add(good.get());
+                        game.getContext().setCurrentReward(newRew);
+                        player.removeFromComponent(row_target,col_target,num);
+                    }
+                    else{
+                        throw new InvalidStateExc("Not a valid index");
+                    }
+                }
+            }
+            else{
+                throw new InvalidComponentExc("Select an actual CargoHold");
             }
         }
 

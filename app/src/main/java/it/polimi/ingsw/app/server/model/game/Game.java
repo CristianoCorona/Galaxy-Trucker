@@ -121,6 +121,10 @@ public abstract class Game{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
+        if(!curr_state.equals(State.VALIDATION)){ //TODO aggiunta
+            throw new InvalidStateExc();
+        }
+
         // 1. Destroy component if possible
         if(!target.isValidShip()){
                 target.destroyComponent(row, col);
@@ -138,19 +142,19 @@ public abstract class Game{
             }
 
             else{
-                if(curr_state == State.VALIDATION && prev_state == State.RESOLVING_CARD) // general validation
-                    if(curr_state.canAdvance(this)){
+                if(curr_state == State.VALIDATION && prev_state == State.RESOLVING_CARD) { // general validation
+                    if (curr_state.canAdvance(this)) {
                         curr_state = prev_state;
-                        prev_state = State.VALIDATION;
+                        prev_state = State.VALIDATION; //TODO cambiato
+                        context.getCurrentCard().effect(); // Incrementing counter (ex: counter for current meteor)
                     }
-                // resolving_card -> nothing
-                context.getCurrentCard().effect(); // Incrementing counter (ex: counter for current meteor)
+                }
             }
         }
-        else{
-            updatePreviousState();
+        /*else{
+            updatePreviousState();  TODO per me va commentata, parlane con Lori
             setState(State.VALIDATION);
-        }
+        }*/
     }
 
     /***SET_UP***/
@@ -376,7 +380,7 @@ public abstract class Game{
         if(!context.getPlayersInvolved().contains(target))
             throw new IllegalArgumentException("This player is not involved");
 
-        context.getCurrentCard().handleCrewChoice(this,target,choice,row_bat,col_bat,row_comp,col_comp,num);
+        context.getCurrentCard().handleChoice(color,choice,row_bat,col_bat,row_comp,col_comp,num);
     }
 
 

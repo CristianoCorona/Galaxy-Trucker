@@ -51,7 +51,7 @@ public class FlightBoard{
         if (start_position < 1 || start_position > 4 )
             throw new IllegalArgumentException("There are only 4 starting positions, chose from one of those");
         if (board_track.get(starting_positions[Math.abs(start_position-4)]) != null)
-            throw new InvalidSpaceExc();
+            throw new InvalidStateExc("A player already occupied this position");
 
         this.board_track.set(this.starting_positions[Math.abs(start_position-4)], rocket);
         rocket.setPosition(this.starting_positions[Math.abs(start_position-4)]);

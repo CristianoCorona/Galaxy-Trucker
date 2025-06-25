@@ -69,6 +69,13 @@ public class SocketServerHandler implements VirtualServerSocket{
                 case "report_updateState":
                     client.updateState(State.values()[Integer.parseInt(params.get(0))]); 
                     break;
+                case "init_scry":
+                    List<List<String>> scrys = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<List<List<String>>>() {}
+                    );
+                    client.initScryDecks(scrys);
+                    break;
                 case "report_pickedComponent":
                     client.reportPickedComponent(Integer.parseInt(params.get(0)), Orientation.values()[Integer.parseInt(params.get(1))]);
                     break;
@@ -155,6 +162,20 @@ public class SocketServerHandler implements VirtualServerSocket{
                             new TypeReference<List<PlayerColor>>() {}
                             );
                     client.updatePlayers(playersColors);
+                    break;
+                case "update_hit_components":
+                    Map<PlayerColor,Integer[]> hitComponents = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Integer[]>>() {}
+                            );
+                    client.updateHitComponents(hitComponents);
+                    break;
+                case "report_ship_safes":
+                    Map<PlayerColor,Boolean> shipSafes = mapper.convertValue(
+                            paramNode.get(0),
+                            new TypeReference<Map<PlayerColor, Boolean>>() {}
+                            );
+                    client.reportShipSafe(shipSafes);
                     break;
                 default : System.err.println("[INVALID MESSAGE]");
             }
@@ -340,6 +361,17 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
+    public void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "add_crewmates");
+        map.put("params", new Object[]{color.ordinal(), row, col, type});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
     public void drawCard(PlayerColor color) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();
@@ -378,6 +410,39 @@ public class SocketServerHandler implements VirtualServerSocket{
         HashMap<String, Object> map = new HashMap<>();
         map.put("method", "handle_crew_choice");
         map.put("params", new Object[]{color.ordinal(),row,col,num});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_goods_choice_take");
+        map.put("params", new Object[]{color.ordinal(),index,row, col});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "handle_goods_choice_leave");
+        map.put("params", new Object[]{color.ordinal(),index,row, col});
+        String json = mapper.writeValueAsString(map);
+        output.println(json);
+        output.flush();
+    }
+
+    @Override
+    public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException {
+        ObjectMapper mapper = new ObjectMapper();
+        HashMap<String, Object> map = new HashMap<>();
+        map.put("method", "use_battery_hit");
+        map.put("params", new Object[]{color.ordinal(),row,col});
         String json = mapper.writeValueAsString(map);
         output.println(json);
         output.flush();

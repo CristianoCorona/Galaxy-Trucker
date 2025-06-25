@@ -18,6 +18,7 @@ public interface VirtualClient {
 
 
     void updateState(State newState) throws IOException;
+    void initScryDecks(List<List<String>> scryDecks) throws IOException;
     //assembling
     void reportPickedComponent(int component_id, Orientation orientation) throws IOException;
     void updateComponent(PlayerColor color, int componentID, int x, int y, Orientation orientation) throws IOException;
@@ -46,4 +47,6 @@ public interface VirtualClient {
     void updateRocketPositions(Map<PlayerColor,Integer[]> rocketPositions) throws IOException; //[rocket_pos, player_pos]
     void updateCredits(Map<PlayerColor,Integer> credits) throws IOException;
     void updatePlayers(List<PlayerColor> players) throws IOException;
+    void updateHitComponents(Map<PlayerColor,Integer[]> hitComponents) throws IOException;
+    void reportShipSafe(Map<PlayerColor,Boolean> shipSafes) throws IOException;
 }

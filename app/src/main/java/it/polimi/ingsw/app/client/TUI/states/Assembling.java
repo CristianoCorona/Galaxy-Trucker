@@ -1,16 +1,15 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.components.*;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
-import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
-import it.polimi.ingsw.app.client.TUI.components.HourGlassTUI;
-import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 
@@ -62,6 +61,9 @@ public class Assembling extends TUIState {
                         }
                     } catch (NumberFormatException ignored) {
                     }
+                } else {
+                    System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+                    System.out.println("> ");
                 }
             }
             case "D" -> {
@@ -75,6 +77,9 @@ public class Assembling extends TUIState {
                         }
                     } catch (NumberFormatException ignored) {
                     }
+                } else {
+                    System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+                    System.out.println("> ");
                 }
             }
             case "R" -> client.rotatePickedRight();
@@ -91,6 +96,9 @@ public class Assembling extends TUIState {
                         }
                     } catch (NumberFormatException ignored) {
                     }
+                } else {
+                    System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+                    System.out.println("> ");
                 }
             }
             case "E" -> {
@@ -109,19 +117,19 @@ public class Assembling extends TUIState {
             }
             case "H" -> {
                 try {
-                    client.flipHourglass(playerColor); 
+                    client.flipHourglass(playerColor);
                 } catch (IOException e) {
                     displayException(e);
                 }
             }
             case "V" -> {
-                if(parts.length < 2){
+                if (parts.length < 2) {
                     System.out.println("Invalid command! Type V <color>. example: V red");
-                }else{
-                    try{
+                } else {
+                    try {
                         PlayerColor color = PlayerColor.valueOf(parts[1].toUpperCase());
-                        viewShip(game,color);
-                    }catch(IllegalArgumentException e){
+                        viewShip(game, color);
+                    } catch (IllegalArgumentException e) {
                         System.out.println("Invalid color! Type V <color>. example: V red");
                     }
                 }
@@ -134,6 +142,29 @@ public class Assembling extends TUIState {
                     } catch (IOException e) {
                         displayException(e);
                     }
+                } else {
+                    System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+                    System.out.println("> ");
+                }
+            }
+            case "X" -> {
+                if (parts.length == 2) {
+                    try {
+                        int idx = Integer.parseInt(parts[1]);
+                        client.scryDeck(playerColor, idx-1);
+                    } catch (IOException e) {
+                        displayException(e);
+                    }
+                } else {
+                    System.out.println(TerminalHelper.ANSI_RED + "Invalid command" + TerminalHelper.ANSI_RESET);
+                    System.out.println("> ");
+                }
+            }
+            case "Z" -> {
+                try {
+                    client.stopScrying(playerColor);
+                } catch (IOException e) {
+                    displayException(e);
                 }
             }
             default -> {
@@ -166,9 +197,24 @@ public class Assembling extends TUIState {
             waitState();
             return;
         }
+        //Flightboard
+        System.out.println("Flightboard:");
+        FlightBoardTUI.draw(game.getFlightboard());
+
         //ship
         System.out.println("\nYour ship:");
         ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
+
+        //currentPick
+        System.out.println(TerminalHelper.ANSI_MAGENTA + "\nCurrent Pick:");
+        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
+        if (pick != null) {
+            ComponentTUI.drawComponent(pick);
+        } else {
+            System.out.println("  (none)");
+        }
+        System.out.print(TerminalHelper.ANSI_RESET);
+
 
         if(!game.isFirstFlight()) {
             //sideBoard
@@ -186,33 +232,35 @@ public class Assembling extends TUIState {
         }
 
         //Discard Pile
-        System.out.println("\nDiscarded Components:");
+        System.out.println("\nDiscarded Components:\n");
         List<LightComponent> disc = game.getSeen_components();
         if (disc.isEmpty()) {
             System.out.println("  (none)");
         } else {
             for (int i = 0; i < disc.size(); i++) {
-                System.out.print("  " + i + ": ");
+                System.out.println("  " + i + ": ");
                 ComponentTUI.drawComponent(disc.get(i));
                 System.out.println();
             }
         }
-        //currentPick
-        System.out.println("\nCurrent Pick:");
-        LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
-        if (pick != null) {
-            ComponentTUI.drawComponent(pick);
-        } else {
-            System.out.println("  (none)");
-        }
 
-        //remaining time and flips
         if(!game.isFirstFlight()) {
+            //Spy-able decks
+            System.out.println("\nSpy-able decks:\n");
+            FlightBoardTUI.printDeckSlots(game.getFlightboard());
+            //remaining time and flips
             int time = model.getGame().getHourGlass().getRemainingTime();
             int flips = model.getGame().getHourGlass().getRemainingFlips();
             System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
+            //currently spied deck
+            if(game.getPlayerFromColor(playerColor).getFullHand()&&pick==null){
+                System.out.println(TerminalHelper.ANSI_CYAN + "Spied deck:" + TerminalHelper.ANSI_RESET);
+                List<LightCard> spied = game.getPlayerFromColor(playerColor).getScryDeck();
+                for(LightCard card : spied){
+                    CardTUI.drawCard(card);
+                }
+            }
         }
-
 
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok
@@ -227,6 +275,8 @@ public class Assembling extends TUIState {
             System.out.println("  B i        -> draw component from sideboard (index i)"); //ok in first (non lo fa)
             System.out.println("  S          -> current pick to sideboard"); //ok in first (non lo fa)
             System.out.println("  H          -> flip hourglass");
+            System.out.println("  X i        -> spy deck (index i)");
+            System.out.println("  Z          -> put the deck down");
         }
         System.out.print("\n> ");
     }

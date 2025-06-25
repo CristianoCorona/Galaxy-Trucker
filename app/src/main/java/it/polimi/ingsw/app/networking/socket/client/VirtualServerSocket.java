@@ -48,6 +48,8 @@ public interface VirtualServerSocket extends VirtualServer {
     @Override
     void destroyComponent(PlayerColor color, int x, int y) throws IOException, EmptyExc, InvalidSpaceExc, AlreadyFinishedExc;
     @Override
+    void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException;
+    @Override
     void drawCard(PlayerColor color) throws IOException;
     @Override
     void effect(PlayerColor color) throws IOException;
@@ -55,4 +57,10 @@ public interface VirtualServerSocket extends VirtualServer {
     void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
     @Override
     void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException;
+    @Override
+    void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException;
+    @Override
+    void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException;
+    @Override
+    void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException;
 }

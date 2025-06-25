@@ -24,14 +24,18 @@ public interface VirtualServer {
     void flipHourglass(PlayerColor color) throws IOException;
     void scryDeck(PlayerColor color, int index) throws IOException;
     void stopScrying(PlayerColor color) throws IOException;
-    // TODO: fliphourglass
     void placeRocket(PlayerColor color, int position) throws IOException;
     //Validation
     void destroyComponent(PlayerColor color, int x, int y) throws IOException;
+    //PreparingFlight
+    void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException;
     //Flight
     void drawCard(PlayerColor color) throws IOException;
     //ResolvingCard
     void effect(PlayerColor color) throws IOException;
     void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws IOException;
     void handleCrewChoice(PlayerColor color, int row, int col, int num) throws IOException;
+    void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException;
+    void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException;
+    void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException;
 }

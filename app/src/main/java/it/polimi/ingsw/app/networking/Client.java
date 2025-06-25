@@ -112,7 +112,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
         }
     }
 
-    //TODO: il working thread è anche lato view; quando viene rilevata un'azione dell'utente che necessita del server, il working thread invocherà il metodo dedicato sul client; in realtà anche lato rmi c'è un thread per parlare col server (voglio continuare a ricevere gli update)
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws IOException {
         serverQueue.add(()-> {
@@ -307,6 +306,17 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
+    public void addCrewmates(PlayerColor color, int row, int col, int type) throws IOException {
+        serverQueue.add(()-> {
+            try{
+                server.addCrewmates(color, row, col, type);
+            } catch (IOException e) {
+                view.handleException(e);
+            }
+        });
+    }
+
+    @Override
     public void drawCard(PlayerColor color) throws IOException {
         serverQueue.add(()-> {
             try{
@@ -343,6 +353,36 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.handleCrewChoice(color,row,col,num);
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
+    @Override
+    public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.useBatteryForHit(color,choice,row,col);
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
+    @Override
+    public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleGoodsChoiceTake(color, index, row, col);;
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
+    @Override
+    public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleGoodsChoiceLeave(color, row, col, index);
             } catch (Exception e) {
                 view.handleException(e);             }
         });
@@ -415,6 +455,13 @@ public abstract class Client implements VirtualClient, VirtualServer {
         }
     }
 
+    @Override
+    public void initScryDecks(List<List<String>> scryDecks) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.initScryDecks(scryDecks);
+        });
+    }
+
     //ASSEMBLING
     @Override
     public void reportPickedComponent(int component_id, Orientation orientation) throws RemoteException {
@@ -422,7 +469,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
             modelUpdater.reportPickedComponent(component_id, orientation);
             view.handleDisplay();
         });
-
     }
 
     @Override
@@ -469,12 +515,23 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player took deck in position "+index);
+        updaterQueue.add(()->{
+            modelUpdater.reportDeckTaken(color,index);
+            if(color.equals(myColor)){
+                view.handleDisplay();
+            }
+        });
     }
 
     @Override
     public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player returned deck in position "+(index+1));
+        updaterQueue.add(()->{
+            modelUpdater.reportDeckAvailable(color,index);
+            if(color.equals(myColor)){
+                view.handleDisplay();
+            }
+        });
+
     }
 
     @Override
@@ -557,6 +614,20 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void updatePlayers(List<PlayerColor> players) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.updatePlayers(players);
+        });
+    }
+
+    @Override
+    public void updateHitComponents(Map<PlayerColor, Integer[]> hitComponents) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.updateHitComponents(hitComponents);
+        });
+    }
+
+    @Override
+    public void reportShipSafe(Map<PlayerColor, Boolean> shipSafes) throws RemoteException {
+        updaterQueue.add(()->{
+            modelUpdater.reportShipSafe(shipSafes);
         });
     }
 }

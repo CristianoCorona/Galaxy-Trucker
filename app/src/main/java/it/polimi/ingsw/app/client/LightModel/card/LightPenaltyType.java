@@ -11,17 +11,25 @@ import java.util.HashMap;
 import java.util.List;
 
 public enum LightPenaltyType {
-    FLIGHT_DAYS{
+    FLIGHT_DAYS("Flight Days"){
 
     },
-    CREW_LOSS{
+    CREW_LOSS("Crew Loss"){
 
     },
-    GOOD_LOSS{
+    GOOD_LOSS("Goods Loss"){
     },
-    HIT {
+    HIT("Hit") {
 
     },
-    NO_PENALTY{
+    NO_PENALTY("No penalty"){
     };
+
+    private final String name;
+
+    LightPenaltyType(String name) { this.name=name;}
+
+    public String getName() {
+        return name;
+    }
 }
