@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.client.GUI.controllers;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
 import it.polimi.ingsw.app.client.GUI.GUIview;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
@@ -45,10 +46,11 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private Pane sideSlot2;
     @FXML private ScrollPane discardScroll;
     @FXML private FlowPane discardPane;
-    @FXML private ImageView miniFlightBoard;
+    @FXML private Pane flightboardPane;
     @FXML private HBox playerListBox;
 
 
+    private ImageView flightboard;
     private ImageView shipBg;
     private PlayerColor color;
     private ModelUpdater model;
@@ -56,19 +58,27 @@ public class AssemblingController  extends GUIview implements Initializable {
     LightGame game ;
 
 
+//    public AssemblingController() {
+//        super(null);
+//    }
     public AssemblingController(Client client, ModelUpdater model, PlayerColor color, Stage stage) {
-        super(null);
+        super(client);
+        this.client=client;
+        this.model=model;
+        this.color=color;
+        this.stage=stage;
+        this.game=model.getGame();
+    }
+
+    public void initContext(Client client , ModelUpdater model, PlayerColor color,Stage stage){
         this.client=client;
         this.model=model;
         this.stage=stage;
         this.color=color;
-        game=model.getGame();
-
+        this.game=model.getGame();
     }
 
-
-
-    //metto qua le immagini?
+    //metto qua le immagini? SI
     @Override
     public void initialize(URL url, ResourceBundle resourceBundle) {
         //ship
@@ -90,21 +100,25 @@ public class AssemblingController  extends GUIview implements Initializable {
         drawNextBtn.setOnAction(e -> {
             try {
                 client.pickSecretComponent(color);
-            } catch (IOException ex) {
-                displayException(ex);;
+            } catch (Exception ex) {
+                displayException(ex);
             }
         });
         rotateLeftBtn.setOnAction(e -> client.rotatePickedLeft());
         rotateRightBtn.setOnAction(e -> client.rotatePickedRight());
-        //flipHourglassBtn.setOnAction(e -> client.flipHourglass(color));
+        //flipHourglassBtn.setOnAction(e -> client.flipHourglass(color)); todo
 
         //flightboard
         URL fbUrl = getClass().getResource(
-                "/it/polimi/ingsw/app/images/cardboard/cardboard-3.jpg"
+                "/it/polimi/ingsw/app/images/cardboard/cardboard-3.png"
         );
-        if (fbUrl != null) {
-            miniFlightBoard.setImage(new Image(fbUrl.toExternalForm()));
+        if (fbUrl == null) {
+            throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-3.png");
         }
+        flightboard = new ImageView(new Image(fbUrl.toExternalForm()));
+        flightboard.setPreserveRatio(true);
+        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.15));
+        flightboardPane.getChildren().add(flightboard);
 
         // drag & drop placeholders
 
@@ -127,7 +141,16 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     @Override
     public void display() {
-        Platform.runLater(this::drawShip);
+        System.out.println("displaying assembling view for color: ");
+        Platform.runLater(() -> {
+            pickedComponentPane.getChildren().clear();
+            LightComponent pick = model.getGame()
+                    .getPlayerFromColor(color)
+                    .getCurrentPick();
+            if (pick != null) {
+                addComponentToPane(pickedComponentPane, pick, 100);
+            }
+        });
     }
 
     @Override
@@ -191,15 +214,21 @@ public class AssemblingController  extends GUIview implements Initializable {
     }
 
     private void addComponentToPane(Pane pane, LightComponent comp, int size) {
-        ImageView iv = new ImageView(new Image(
-                getClass().getResource(
-                        "/it/polimi/ingsw/app/images/tiles/GT-new_tiles_" + comp.getComponentID() + "_for web .jpg"
-                ).toExternalForm()
-        ));
+        String fileName = String.format("GT-new_tiles_16_for web%d.jpg", comp.getComponentID());
+        String resourcePath = "/it/polimi/ingsw/app/images/tiles/" +fileName;
+        URL resourceUrl = getClass().getResource(resourcePath);
+        System.out.println("IMMAGINE "+resourcePath +"->"+resourceUrl );
+        if(resourceUrl==null){
+            throw new IllegalStateException("Tile image not found: /it/polimi/ingsw/app/images/tiles/" + fileName);
+        }
+
+        Image img = new Image(resourceUrl.toExternalForm());
+        ImageView iv=new ImageView(img);
         iv.setFitWidth(size);
         iv.setFitHeight(size);
+        iv.setPreserveRatio(true);
         pane.getChildren().add(iv);
-        // optional: add click handler
+
         iv.setOnMouseClicked(e -> {
             // implement pick/drop logic here
         });
@@ -237,11 +266,6 @@ public class AssemblingController  extends GUIview implements Initializable {
         });
     }
 
-    public void initContext(Client client , ModelUpdater model, PlayerColor color,Stage stage){
-        this.client=client;
-        this.model=model;
-        this.stage=stage;
-        this.color=color;
-    }
+
 
 }
