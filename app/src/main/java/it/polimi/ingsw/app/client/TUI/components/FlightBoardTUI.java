@@ -1,7 +1,9 @@
 package it.polimi.ingsw.app.client.TUI.components;
 
 import it.polimi.ingsw.app.client.LightModel.LightFlightBoard;
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.player.LightRocket;
+import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.util.List;
@@ -65,6 +67,39 @@ public class FlightBoardTUI {
         for (int i = 0; i < 3 && base + i < out[r].length; i++) {
             out[r][base + i] = s.charAt(i);
         }
+    }
+
+    public static void printDeckSlots(LightFlightBoard fb) {
+        StringBuilder top = new StringBuilder();
+        StringBuilder middle = new StringBuilder();
+        StringBuilder bottom = new StringBuilder();
+        StringBuilder numbers = new StringBuilder();
+
+
+        for (int i = 0; i < 3; i++) {
+            Optional<List<LightCard>> deckOpt = fb.getScryDeck(i);
+
+            top.append("+-------+   ");
+
+            if (deckOpt.isPresent()) {
+                middle.append("| ")
+                        .append(TerminalHelper.ANSI_GREEN).append("DECK ").append(TerminalHelper.ANSI_RESET)
+                        .append(" |   ");
+            } else {
+                middle.append("| ")
+                        .append(TerminalHelper.ANSI_RED).append("EMPTY").append(TerminalHelper.ANSI_RESET)
+                        .append(" |   ");
+            }
+
+            bottom.append("+-------+   ");
+            numbers.append("   Slot ").append(i + 1).append("    ");
+        }
+
+        // Print the formatted rows
+        System.out.println(top.toString().trim());
+        System.out.println(middle.toString().trim());
+        System.out.println(bottom.toString().trim());
+        System.out.println(numbers.toString().trim());
     }
 
 }

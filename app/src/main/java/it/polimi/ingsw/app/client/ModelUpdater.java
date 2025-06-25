@@ -131,11 +131,9 @@ public class ModelUpdater implements VirtualClient {
 
     @Override
     public void initScryDecks(List<List<String>> scryDecks) throws RuntimeException {
-        int count=0;
         for(List<String> scryDeck : scryDecks){
             List<LightCard> deck = scryDeck.stream().map(this::buildCard).toList();
-            game.getFlightboard().setScryDeck(deck,count);
-            count++;
+            game.getFlightboard().initScryDeck(deck);
         }
     }
 
@@ -194,14 +192,22 @@ public class ModelUpdater implements VirtualClient {
         game.getHourGlass().flipHourglass();
     }
 
-    @Override //TODO use card ID to build them here
+    @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RuntimeException{
-        //TODO
+        if(color.equals(myPlayer.getColor())){
+            myPlayer.setScryDeck(game.getFlightboard().getScryDeck(index).get());
+            myPlayer.setFullHand(true);
+        }
+        game.getFlightboard().setScryDeckAvailable(index,false);
     }
 
     @Override
     public void reportDeckAvailable(PlayerColor color, int index) throws RuntimeException{
-        //TODO with cards
+        if(color.equals(myPlayer.getColor())){
+            myPlayer.setScryDeck(null);
+            myPlayer.setFullHand(false);
+        }
+        game.getFlightboard().setScryDeckAvailable(index,true);
     }
 
     @Override

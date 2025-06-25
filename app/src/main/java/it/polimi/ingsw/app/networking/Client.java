@@ -428,7 +428,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
     public void initScryDecks(List<List<String>> scryDecks) throws RemoteException {
         updaterQueue.add(()->{
             modelUpdater.initScryDecks(scryDecks);
-            viewQueue.add(()->view.display());
         });
     }
 
@@ -485,12 +484,23 @@ public abstract class Client implements VirtualClient, VirtualServer {
 
     @Override
     public void reportDeckTaken(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player took deck in position "+index);
+        updaterQueue.add(()->{
+            modelUpdater.reportDeckTaken(color,index);
+            if(color.equals(myColor)){
+                view.handleDisplay();
+            }
+        });
     }
 
     @Override
     public void reportDeckAvailable(PlayerColor color, int index) throws RemoteException {
-        System.out.println(color+" Player returned deck in position "+(index+1));
+        updaterQueue.add(()->{
+            modelUpdater.reportDeckAvailable(color,index);
+            if(color.equals(myColor)){
+                view.handleDisplay();
+            }
+        });
+
     }
 
     @Override

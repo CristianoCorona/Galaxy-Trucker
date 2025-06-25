@@ -12,8 +12,8 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 public class Planet {
-    private Player player; //todo
-    final private List<GoodsType> goods; //todo
+    private Player player;
+    final private List<GoodsType> goods;
 
     @JsonCreator
     public Planet(@JsonProperty("goods") List<String> goodsStrings) {

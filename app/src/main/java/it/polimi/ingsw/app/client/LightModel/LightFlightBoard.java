@@ -18,23 +18,17 @@ public class LightFlightBoard implements Serializable {
     private List<Optional<LightRocket>> board_track;
     private List<Integer> startingSlots;
     private final int[] starting_positions;
-    private final List<Optional<List<LightCard>>> scrydecks;
-    private final Boolean[] isAvailable;
+    private List<List<LightCard>> scrydecks = new ArrayList<>();
+    private final Boolean[] deckAvailable = new Boolean[3];
 
     public LightFlightBoard(int tracksize, int[] starting_positions) {
         // initialize board_track with correct size
         this.tracksize = tracksize;
         this.board_track=new ArrayList<>(Collections.nCopies(tracksize,Optional.empty()));
         this.starting_positions = starting_positions;
-
-        scrydecks = new ArrayList<>();
-        scrydecks.add(Optional.empty());
-        scrydecks.add(Optional.empty());
-        scrydecks.add(Optional.empty());
-
-
-        isAvailable = new Boolean[3];
-
+        for(int i=0;i<3;i++) {
+            deckAvailable[i]=true;
+        }
     }
 
     public void updatePositions(Map<LightPlayer, Integer[]> rocketPositions) {
@@ -79,18 +73,20 @@ public class LightFlightBoard implements Serializable {
         }
     }
 
-    public void setScryDeck(List<LightCard> scrydeck, int index){
-        if(scrydeck!=null) {
-            scrydecks.set(index, Optional.of(scrydeck));
-            isAvailable[index]=true;
-        } else{
-            scrydecks.set(index,null);
-            isAvailable[index]=false;
-        }
+    public void setScryDeckAvailable(int index,boolean available){ //it's like putting down the deck; now it can be taken
+        deckAvailable[index] = available;
     }
 
-    public List<LightCard> getScryDeck(int index) {
-        return scrydecks.get(index).get();
+    public void initScryDeck(List<LightCard> deck){
+        scrydecks.add(deck);
+        //boolean set true in the class constructor
+    }
+
+    public Optional<List<LightCard>> getScryDeck(int index) {
+        if(deckAvailable[index])
+            return Optional.of(scrydecks.get(index));
+        else
+            return Optional.empty();
     }
 }
 

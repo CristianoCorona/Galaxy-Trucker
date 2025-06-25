@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.client.LightModel.player;
 
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.card.LightCriterionType;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.server.model.cards.Card;
@@ -7,6 +8,7 @@ import it.polimi.ingsw.app.server.model.cards.CriterionType;
 import it.polimi.ingsw.app.server.model.player.*;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 public class LightPlayer {
@@ -24,7 +26,7 @@ public class LightPlayer {
     private boolean shipSafe = true;
     private boolean validShip = true;
 
-    private ArrayList<Card> scryDeck;
+    private List<LightCard> scryDeck;
 
 
     private LightComponent currentPick;
@@ -70,9 +72,9 @@ public class LightPlayer {
 
     /// decks
 
-    public ArrayList<Card> getScryDeck() {return scryDeck;}
+    public List<LightCard> getScryDeck() {return scryDeck;}
 
-    public void setScryDeck(ArrayList<Card> scryDeck) { this.scryDeck = scryDeck;}
+    public void setScryDeck(List<LightCard> scryDeck) { this.scryDeck = scryDeck;}
 
     /// component
     public int getDestroyedComponents() {

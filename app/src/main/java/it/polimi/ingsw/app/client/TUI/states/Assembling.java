@@ -1,16 +1,15 @@
 package it.polimi.ingsw.app.client.TUI.states;
 
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.components.*;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
 import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
-import it.polimi.ingsw.app.client.TUI.components.ComponentTUI;
-import it.polimi.ingsw.app.client.TUI.components.HourGlassTUI;
-import it.polimi.ingsw.app.client.TUI.components.ShipTUI;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 
@@ -152,7 +151,7 @@ public class Assembling extends TUIState {
                 if (parts.length == 2) {
                     try {
                         int idx = Integer.parseInt(parts[1]);
-                        client.scryDeck(playerColor, idx);
+                        client.scryDeck(playerColor, idx-1);
                     } catch (IOException e) {
                         displayException(e);
                     }
@@ -238,16 +237,23 @@ public class Assembling extends TUIState {
             }
         }
 
-        //remaining time and flips
         if(!game.isFirstFlight()) {
+            //Spy-able decks
+            System.out.println("\nSpy-able decks:\n");
+            FlightBoardTUI.printDeckSlots(game.getFlightboard());
+            //remaining time and flips
             int time = model.getGame().getHourGlass().getRemainingTime();
             int flips = model.getGame().getHourGlass().getRemainingFlips();
             System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
+            //currently spied deck
+            if(game.getPlayerFromColor(playerColor).getFullHand()&&pick==null){
+                System.out.println(TerminalHelper.ANSI_CYAN + "Spied deck:" + TerminalHelper.ANSI_RESET);
+                List<LightCard> spied = game.getPlayerFromColor(playerColor).getScryDeck();
+                for(LightCard card : spied){
+                    CardTUI.drawCard(card);
+                }
+            }
         }
-
-        //spied deck
-        //if(!game.getPlayerFromColor(playerColor).getShip().get) {} TODO stampa il deck spiato se lo ha in mano
-
 
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok
