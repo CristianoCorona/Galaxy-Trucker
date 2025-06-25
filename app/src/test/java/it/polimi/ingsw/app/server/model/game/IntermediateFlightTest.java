@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Collections;
 
@@ -241,4 +242,14 @@ class IntermediateFlightTest {
     void isFirstFlight() {
         assertFalse(tested_game.isFirstFlight());
     }
+
+    //todo
+    @Test
+    void testFlipHourGlass() throws Exception {
+        HourGlass hourGlass = tested_game.getHourglass();
+        tested_game.addPlayer("flip", PlayerColor.BLUE);
+        Player player = tested_game.getPlayerFromColor(PlayerColor.BLUE);
+        assertEquals(2, hourGlass.getRemainingFlips()); //hourGlass should be created correctly with 2 remaining flips
+    }
+
 }
