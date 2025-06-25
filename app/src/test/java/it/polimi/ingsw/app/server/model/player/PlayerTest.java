@@ -299,6 +299,7 @@ class PlayerTest {
         assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,5));
 
         player.setChoiceNeeded(true);  //metto manualmente la choiceNeeded a true per poter controllare che mi venga messo a falso da improveCriterion se li ho già usati
+        assertTrue(player.getUsedForImprovement().isEmpty());
 
         player.improveCriterion(CriterionType.CANNON_POWER,4,5,2,4); //improving rotated double cannon on bottom right
         player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4); //improving double engine bottom left
@@ -308,6 +309,15 @@ class PlayerTest {
         assertThrows(InvalidComponentExc.class, ()->player.improveCriterion(CriterionType.ENGINE_POWER,4,2,2,4)); //single engine
         assertEquals(7, player.getEnginePower());
         assertEquals(50, player.getCannonPower());
+
+        Component doubleEngine = player.getComponent(4,1).get();
+        Component doubleCannon = player.getComponent(4,5).get();
+        assertTrue(player.getUsedForImprovement().contains(doubleEngine));
+        assertTrue(player.getUsedForImprovement().contains(doubleCannon));
+
+        player.resetUsedForImprovement();
+        assertTrue(player.getUsedForImprovement().isEmpty());
+
 
         assertEquals(1, player.getComponent(2,4).get().getPrimaryInfo()); //assicurati che le batterie siano correttamente rimosse
         player.getComponent(2,4).get().removeUnit(1);
