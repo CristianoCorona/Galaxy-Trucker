@@ -84,6 +84,9 @@ public enum State{
             game.setState(State.PREPARING_FLIGHT);
             //Fill central cabins with humans (no choice about it)
             for(Player player : game.active_players){
+                if(game.isFirstFlight()){
+                    player.setDestroyedComponents(0); //In first flight there's no penalty for component destroyed in Validation
+                }
                 player.addCrewmate(2,3, Type.HUMAN.ordinal());
                 player.isShipEquipped(); //it sets shipReady for the next phase, do not change it!
             }

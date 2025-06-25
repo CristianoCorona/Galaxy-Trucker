@@ -389,6 +389,8 @@ public class Player {
         return destroyedComponents;
     }
 
+    public void setDestroyedComponents(int setted) { destroyedComponents=setted;}
+
     public String getNickname() {
         return nickname;
     }
