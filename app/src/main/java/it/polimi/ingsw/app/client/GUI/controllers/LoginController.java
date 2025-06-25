@@ -64,7 +64,7 @@ public class LoginController extends GUIview implements Initializable {
             lobbyPane.setVisible(true);
             lobbyPane.setManaged(true);
 
-            // per aggiornare giocatori e tipo partita
+
             lobbyGameTypeLabel.setText("GameType: " + model.getGameType());
             playersListView.getItems().setAll(
                     model.getGame()
@@ -103,7 +103,7 @@ public class LoginController extends GUIview implements Initializable {
     public void displayException(Exception e) {
         Platform.runLater(()->{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Errore");
+            alert.setTitle("Error");
             alert.setHeaderText(null);
             alert.setContentText(e.getMessage());
             alert.initOwner(stage);
@@ -134,7 +134,7 @@ public class LoginController extends GUIview implements Initializable {
     }
 
     @Override
-    public void waitState() {       //todo: fare come in tui, mostra tipo partita, giocatori ecc
+    public void waitState() {
         statusLabel.setText("will start the game as soon as everyone's ready!");
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
@@ -144,33 +144,25 @@ public class LoginController extends GUIview implements Initializable {
     @Override
     public View advance() {
         try {
-            // 1) Punto al tuo FXML
-            FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/it/polimi/ingsw/app/fxml/AssemblingView.fxml")
-            );
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/AssemblingView.fxml"));
+            //controller factory nella speranza che risolva problemi (chatGpt)
+            loader.setControllerFactory(clazz->{
+                if(clazz==AssemblingController.class){
+                    return new AssemblingController(client,model,color,stage);
+                }else{
+                    try {
+                        return clazz.getDeclaredConstructor().newInstance();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
 
-            // 2) Creo il controller già completo (model != null)
-            AssemblingController asmCtrl = new AssemblingController(
-                    client,   // il Client in uso
-                    model,    // il ModelUpdater già settato
-                    color,    // il PlayerColor scelto
-                    stage     // il tuo Stage
-            );
-            // Inietto il controller PRIMA del load
-            loader.setController(asmCtrl);
-
-            // 3) Carico l’FXML: initialize() gira su asmCtrl pienamente inizializzato
-            Parent root = loader.load();
-
-            // 4) Sostituisco la root della scena (swap Login → Assembling)
+            Parent root = loader.load();stage.getScene().setRoot(root);
             stage.getScene().setRoot(root);
+            return loader.getController();
 
-            // 5) Registro la nuova view sul client e lancio la UI
-            client.view = asmCtrl;
-            asmCtrl.start_view();
-            return asmCtrl;
-
-        } catch (IOException e) {
+        } catch (Exception e) {
             e.printStackTrace();
             displayException(e);
             return this;
