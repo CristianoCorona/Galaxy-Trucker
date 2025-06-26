@@ -17,9 +17,11 @@
 }
 
 .action-button {
-    -fx-font-size: 16px;
-    -fx-pref-width: 180px;
-    -fx-pref-height: 40px;
+    -fx-font-size: 13px;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 10px;
+    -fx-background-color: linear-gradient(to bottom, #88b0ff, #567cd6);
+    -fx-text-fill: white;
 }
 
 .small-button {
@@ -51,13 +53,9 @@
 }
 
 .flightboard-mini {
-    -fx-background-color: #222;
-    -fx-border-color: #555;
-    -fx-border-width: 2;
-    -fx-fit-width: 200px;
-    -fx-fit-height: 200px;
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
 }
-
 .scroll-pane {
     -fx-background-color: transparent;
     -fx-border-color: #777;

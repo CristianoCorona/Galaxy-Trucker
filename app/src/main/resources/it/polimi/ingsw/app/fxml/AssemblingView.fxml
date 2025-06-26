@@ -71,21 +71,25 @@
 
     <!-- bottom:FlightBoard-->
     <bottom>
-        <HBox alignment="CENTER" styleClass="mini-panel" spacing="10">
-            <AnchorPane fx:id="flightboardPane" styleClass="flightboard-mini">
-            </AnchorPane>
-            <Button fx:id="flipHourglassBtn" text="Flip Hourglass" styleClass="small-button"/>
-        </HBox>
-        <!--bottom center:playerList -->
-
-        <HBox alignment="CENTER_LEFT" spacing="15" styleClass="panel-bg" >
+        <HBox alignment="CENTER" spacing="40" styleClass="panel-bg">
             <padding>
-               <Insets top="10" right="10" bottom="10" left="10"/>
+                <Insets top="10" right="20" bottom="10" left="20"/>
             </padding>
-              <Label text="Players:" styleClass="section-label" />
-             <HBox fx:id="playerListBox" spacing="10" />
-        </HBox>
 
+            <!-- Flightboard e bottone -->
+            <VBox spacing="5" alignment="CENTER">
+                <AnchorPane fx:id="flightboardPane" styleClass="flightboard-mini"/>
+            </VBox>
+            <VBox spacing="5" alignment="CENTER_LEFT">
+                <Button fx:id="flipHourglassBtn" text="Flip Hourglass" styleClass="small-button"/>
+                <Label fx:id="timerLabel" text="Time Left: " styleClass="section-label"/>
+            </VBox>
+            <!-- Lista giocatori -->
+            <HBox alignment="CENTER_RIGHT" spacing="15">
+                <Label text="Players:" styleClass="section-label" />
+                <HBox fx:id="playerListBox" spacing="10" />
+            </HBox>
+        </HBox>
     </bottom>
 
 

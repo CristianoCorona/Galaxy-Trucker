@@ -9,11 +9,18 @@ import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
+import javafx.animation.Animation;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
+import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -25,9 +32,12 @@ import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
 import javafx.scene.layout.*;
 import javafx.scene.shape.Circle;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 
+import java.awt.*;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
@@ -52,9 +62,10 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private StackPane shipPane;
     @FXML private GridPane shipGrid;
     @FXML private ImageView shipBg;
+    @FXML private Label timerLabel;
 
     private ImageView flightboard;
-
+    private Timeline timer;
     private PlayerColor color;
     private ModelUpdater model;
     private Stage stage;
@@ -84,12 +95,24 @@ public class AssemblingController  extends GUIview implements Initializable {
         int rows=game.getPlayerFromColor(color).getShip().getGridRowLength();
         int cols=game.getPlayerFromColor(color).getShip().getGridColLength();
 
-        // Background ship image
-        URL shipUrl = getClass().getResource(
-                "/it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg"
-        );
-        if (shipUrl == null) {
-            throw new IllegalStateException("Ship image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg");
+        URL shipUrl;
+        if(game.isFirstFlight()){
+            // Background ship image
+            shipUrl = getClass().getResource(
+                    "/it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg"
+            );
+            if (shipUrl == null) {
+                throw new IllegalStateException("Ship image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-1.jpg");
+            }
+
+        }else{
+            // Background ship image
+            shipUrl = getClass().getResource(
+                    "/it/polimi/ingsw/app/images/cardboard/cardboard-1b.jpg"
+            );
+            if (shipUrl == null) {
+                throw new IllegalStateException("Ship image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-1b.jpg");
+            }
         }
 
         shipBg.setImage(new Image(shipUrl.toExternalForm()));
@@ -115,6 +138,8 @@ public class AssemblingController  extends GUIview implements Initializable {
         });
         rotateLeftBtn.setOnAction(e -> client.rotatePickedLeft());
         rotateRightBtn.setOnAction(e -> client.rotatePickedRight());
+
+
         flipHourglassBtn.setOnAction(e -> {
             try {
                 client.flipHourglass(color);
@@ -124,17 +149,42 @@ public class AssemblingController  extends GUIview implements Initializable {
         });
 
         //flightboard
-        URL fbUrl = getClass().getResource(
-                "/it/polimi/ingsw/app/images/cardboard/cardboard-3.png"
-        );
-        if (fbUrl == null) {
-            System.out.println("NOPE");
-            throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-3.png");
+        URL fbUrl;
+        if(game.isFirstFlight()){
+            fbUrl = getClass().getResource(
+                    "/it/polimi/ingsw/app/images/cardboard/cardboard-3.png"
+            );
+            if (fbUrl == null) {
+                throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-3.png");
+            }
+        }else{
+            fbUrl = getClass().getResource(
+                    "/it/polimi/ingsw/app/images/cardboard/cardboard-5.png"
+            );
+            if (fbUrl == null) {
+                throw new IllegalStateException("Flightboard image not found: /it/polimi/ingsw/app/images/cardboard/cardboard-5.png");
+            }
         }
+
         flightboard = new ImageView(new Image(fbUrl.toExternalForm()));
         flightboard.setPreserveRatio(true);
-        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.35));
+        flightboard.fitWidthProperty().bind(flightboardPane.widthProperty().multiply(0.95));
+        flightboardPane.setPrefSize(200, 120);
         flightboardPane.getChildren().add(flightboard);
+
+        flightboard.setOnMouseClicked(e -> {
+            advance();
+            System.out.println("Clicked on flightboard: proceeding to next phase.");
+        });
+        // player list
+        refreshPlayerList();
+
+
+
+        //timer
+        timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateTimer()));
+        timer.setCycleCount(Animation.INDEFINITE);
+        timer.play();
 
         // drag & drop placeholders
 
@@ -143,22 +193,52 @@ public class AssemblingController  extends GUIview implements Initializable {
         enableDrag(sideSlot2);
         enableDrag(discardPane);
 
-        // player list
-        refreshPlayerList();
+
+
 
         start_view();
     }
 
+    private void updateTimer() {
+        int seconds = game.getHourGlass().getRemainingTime();
+        Platform.runLater(() -> timerLabel.setText("Time left: " + seconds + "s"));
+    }
+
     @Override
     public View advance() {
-        //todo: una volta finito assembling
+//        try {
+//            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
+//            //controller factory nella speranza che risolva problemi (chatGpt)
+//            loader.setControllerFactory(clazz->{
+//                if(clazz==ValidationController.class){
+//                    System.out.println("creating validation controller");
+//                    return new AssemblingController(client,model,color,stage);
+//                }else{
+//                    try {
+//                        return clazz.getDeclaredConstructor().newInstance();
+//                    } catch (Exception e) {
+//                        throw new RuntimeException(e);
+//                    }
+//                }
+//            });
+//
+//            Parent root = loader.load();
+//            stage.getScene().setRoot(root);
+//            stage.getScene().setRoot(root);
+//            return loader.getController();
+//
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//            displayException(e);
+//            return this;
+//        }
         return null;
     }
 
     @Override
     public void display() {
         Platform.runLater(() -> {
-           drawShip();
+           drawShip(color);
             drawSideboard();
             drawDiscardPile();
             pickedComponentPane.getChildren().clear();
@@ -201,7 +281,7 @@ public class AssemblingController  extends GUIview implements Initializable {
     @Override
     public void start_view() {
         Platform.runLater(() -> {
-            drawShip();
+            drawShip(color);
             drawSideboard();
             drawDiscardPile();
         });
@@ -221,21 +301,16 @@ public class AssemblingController  extends GUIview implements Initializable {
         return iv;
     }
 
-
-
-
-    private void drawShip() {
+    private void drawShip(PlayerColor playerColor) {
 
         shipGrid.getChildren().clear();
 
-        LightPlayer player = game.getPlayerFromColor(color);
+        LightPlayer player = game.getPlayerFromColor(playerColor);
         var ship = player.getShip();
         var constraints = ship.getConstraints();
 
         //central component
-        int centerRow = game.getPlayerFromColor(color).getShip().getGridRowLength() / 2;
-        int centerCol = game.getPlayerFromColor(color).getShip().getGridColLength() / 2;
-        String centerTilePath = switch (color) {
+        String centerTilePath = switch (playerColor) {
             case RED -> "GT-new_tiles_16_for web52.jpg";
             case GREEN -> "GT-new_tiles_16_for web34.jpg";
             case BLUE -> "GT-new_tiles_16_for web33.jpg";
@@ -267,12 +342,8 @@ public class AssemblingController  extends GUIview implements Initializable {
                         shipGrid.add(iv, c, r);
                     }
                 }
-
-
             }
         }
-
-
     }
 
     private void drawSideboard(){
@@ -613,6 +684,7 @@ public class AssemblingController  extends GUIview implements Initializable {
             Circle token = new Circle(10, toFx(p.getColor()));
             Label name = new Label(p.getNickname());
             name.setStyle("-fx-text-fill: white; -fx-font-size:14px;");
+            name.setOnMouseClicked(e -> {drawShip(p.getColor());});
             HBox hb = new HBox(5, token, name);
             playerListBox.getChildren().add(hb);
         }
