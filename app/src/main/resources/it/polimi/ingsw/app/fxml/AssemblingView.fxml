@@ -3,6 +3,7 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.image.ImageView?>
 <?import javafx.geometry.Insets?>
+
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="it.polimi.ingsw.app.client.GUI.controllers.AssemblingController"
             stylesheets="@../css/assembly.css"
