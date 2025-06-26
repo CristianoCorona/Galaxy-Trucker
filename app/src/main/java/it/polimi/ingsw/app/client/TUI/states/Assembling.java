@@ -296,7 +296,6 @@ public class Assembling extends TUIState {
         }
         System.out.println("\nCommands:");
         System.out.println("  H          -> flip hourglass (if still possible)");
-        System.out.println("  T          -> display remaining time");
         System.out.println("  v color    -> view ship of color");
         System.out.print("\n> ");
     }

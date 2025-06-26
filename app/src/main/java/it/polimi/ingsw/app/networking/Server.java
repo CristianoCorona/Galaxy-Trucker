@@ -175,7 +175,7 @@ public abstract class Server implements VirtualServer{
                                 Thread.currentThread().interrupt();
                             }
                         }
-                        synchronized (controller) {
+                        synchronized (controller.getGame()) {
                             for (VirtualClient client : clients.values()) {
                                 try {
                                     client.updateState(controller.getGame().getCurr_state());

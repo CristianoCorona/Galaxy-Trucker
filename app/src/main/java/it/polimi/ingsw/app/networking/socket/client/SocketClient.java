@@ -1,5 +1,7 @@
 package it.polimi.ingsw.app.networking.socket.client;
 
+import it.polimi.ingsw.app.client.GUI.GUIview;
+import it.polimi.ingsw.app.client.GUI.app.ClientHolder;
 import it.polimi.ingsw.app.client.TUI.states.Login;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.networking.socket.server.VirtualClientSocket;
@@ -23,7 +25,8 @@ public class SocketClient extends Client implements VirtualClientSocket{
             view = new Login(this);
         }
         else if(view_type.equals("gui")){
-            //super.view = new GUIview();
+            super.view = new GUIview(this);
+            ClientHolder.set(this);
         }
         else {
             throw new RuntimeException("Unrecognized view type");

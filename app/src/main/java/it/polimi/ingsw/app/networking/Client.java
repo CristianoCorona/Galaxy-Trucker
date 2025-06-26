@@ -1,7 +1,6 @@
 package it.polimi.ingsw.app.networking;
 
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
-import it.polimi.ingsw.app.client.LightModel.game.LightHourGlass;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.server.model.components.Orientation;
@@ -10,7 +9,6 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
