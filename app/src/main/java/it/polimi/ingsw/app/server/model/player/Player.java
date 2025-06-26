@@ -5,7 +5,6 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.components.*;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Player {
 
