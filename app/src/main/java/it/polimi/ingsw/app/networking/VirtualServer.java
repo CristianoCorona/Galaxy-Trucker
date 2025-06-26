@@ -37,4 +37,5 @@ public interface VirtualServer {
     void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws IOException;
     void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException;
     void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException;
+    void handlePlanetChoice(PlayerColor color, int idx) throws IOException;
 }
