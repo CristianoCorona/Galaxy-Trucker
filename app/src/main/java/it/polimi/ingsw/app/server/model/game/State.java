@@ -15,7 +15,6 @@ public enum State{
         }
         @Override
         public void advanceAndStart(Game game){
-
             try {
                 InputStream inputComponents = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json"); //TODO cambiare per testing o ufficiale (TestComponents vs Components)
                 InputStream inputCards = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json"); //TODO cambiare per testing o ufficiale (TestCard vs Card)
