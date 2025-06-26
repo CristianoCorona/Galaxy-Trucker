@@ -701,4 +701,30 @@ public abstract class Server implements VirtualServer{
             }
         }
     }
+
+    @Override
+    public void handlePlanetChoice(PlayerColor color, int idx) throws RemoteException {
+        synchronized (controller) {
+            try {
+                controller.getGame().handleChoice(color, true, 0, 0, 0, 0, idx);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        DTOContext dto = new DTOContext(controller.getGame().getContext()); //updates Planets
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
 }

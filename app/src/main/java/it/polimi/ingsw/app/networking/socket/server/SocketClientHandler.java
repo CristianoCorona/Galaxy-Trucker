@@ -150,6 +150,9 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(0))];
                      server.useBatteryForHit(color,Boolean.parseBoolean(params.get(1)),Integer.parseInt(params.get(2)),Integer.parseInt(params.get(3)));
                      break;
+                 case "handle_planet_choice":
+                     color = PlayerColor.values() [Integer.parseInt(params.get(0))];
+                     server.handlePlanetChoice(color,Integer.parseInt(params.get(1)));
                  default : System.err.println("[INVALID MESSAGE]");
             }
 

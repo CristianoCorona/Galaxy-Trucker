@@ -25,7 +25,10 @@ public class Planet {
     }
 
     public Optional<Player> getPlayer() {
-        return Optional.of(player);
+        if(player == null){
+            return Optional.empty();
+        } else
+            return Optional.of(player);
     }
 
     public void setPlayer(Player player) throws InvalidSpaceExc {
