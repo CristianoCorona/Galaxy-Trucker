@@ -34,7 +34,7 @@ public class ModelUpdater implements VirtualClient {
     public ModelUpdater() {
         try {
             InputStream componentsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
-            InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
+            InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json");
             ObjectMapper mapper = new ObjectMapper();
             componentsRoot = mapper.readTree(componentsFile);
             cardsRoot = mapper.readTree(cardsFile);

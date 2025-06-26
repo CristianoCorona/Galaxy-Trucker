@@ -9,8 +9,6 @@ import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 
-import java.util.Scanner;
-
 public class EndGame extends TUIState {
     private final LightGame game;
     private final PlayerColor color;

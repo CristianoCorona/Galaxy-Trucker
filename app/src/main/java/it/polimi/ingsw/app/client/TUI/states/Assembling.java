@@ -3,12 +3,9 @@ package it.polimi.ingsw.app.client.TUI.states;
 import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
-import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
 import it.polimi.ingsw.app.client.TUI.components.*;
 import it.polimi.ingsw.app.networking.Client;
-import it.polimi.ingsw.app.server.exceptions.CannotFlipHourglassExc;
-import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import it.polimi.ingsw.app.client.TUI.core.TUIState;
 import it.polimi.ingsw.app.client.TUI.utils.TerminalHelper;
@@ -17,7 +14,6 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Scanner;
 
 public class Assembling extends TUIState {
     private final PlayerColor playerColor;
@@ -200,21 +196,7 @@ public class Assembling extends TUIState {
         //Flightboard
         System.out.println("Flightboard:");
         FlightBoardTUI.draw(game.getFlightboard());
-
-        //ship
-        System.out.println("\nYour ship:");
-        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
-
-        //currentPick
-        System.out.println(TerminalHelper.ANSI_MAGENTA + "\nCurrent Pick:");
         LightComponent pick = game.getPlayerFromColor(playerColor).getCurrentPick();
-        if (pick != null) {
-            ComponentTUI.drawComponent(pick);
-        } else {
-            System.out.println("  (none)");
-        }
-        System.out.print(TerminalHelper.ANSI_RESET);
-
 
         if(!game.isFirstFlight()) {
             //sideBoard
@@ -261,6 +243,19 @@ public class Assembling extends TUIState {
                 }
             }
         }
+
+        //ship
+        System.out.println("\nYour ship:");
+        ShipTUI.drawShip(game.getPlayerFromColor(playerColor).getShip());
+
+        //currentPick
+        System.out.println(TerminalHelper.ANSI_MAGENTA + "\nCurrent Pick:");
+        if (pick != null) {
+            ComponentTUI.drawComponent(pick);
+        } else {
+            System.out.println("  (none)");
+        }
+        System.out.print(TerminalHelper.ANSI_RESET);
 
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok

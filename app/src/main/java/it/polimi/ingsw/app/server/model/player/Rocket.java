@@ -1,7 +1,7 @@
 package it.polimi.ingsw.app.server.model.player;
 
 public class Rocket {
-    private int position;
+    private int position = -1;
     private Player player;
     private PlayerColor color;
 

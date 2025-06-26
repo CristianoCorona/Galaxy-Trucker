@@ -27,7 +27,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void connect(VirtualClient client, String nickname) throws RemoteException, IllegalNicknameExc {
-        synchronized (clients) {
+        synchronized (controller.getGame()) {
             if(clients.containsKey(nickname)){
                 throw new IllegalNicknameExc();
             }
@@ -44,7 +44,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException, IllegalArgumentException, GameAlreadyStartedExc {
         try {
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.createGame(gameType);
                 controller.getGame().addPlayer(nickname, color);
                 colorToNick.put(color, nickname);
@@ -73,7 +73,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, RemoteException {
         try {
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().addPlayer(nickname, color);
                 colorToNick.put(color, nickname);
             }
@@ -90,9 +90,9 @@ public abstract class Server implements VirtualServer{
             for(PlayerColor c : colorToNick.keySet()){ //reverse the map; clients might have only their nicks
                 players.put(colorToNick.get(c),c);
             }
-            for(VirtualClient client : clients.values()){
+            for(String nick : colorToNick.values()){
                 try {
-                    client.reportJoinedLobby(players);
+                    clients.get(nick).reportJoinedLobby(players);
                 } catch (IOException e) {
                     throw new RuntimeException(e);
                 }
@@ -110,7 +110,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void rejoinGame(String nickname) throws RemoteException,IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().restoreActivePlayer(nickname);
                 //TODO if we removed from clients and colorToNick we should add back
             }
@@ -135,12 +135,12 @@ public abstract class Server implements VirtualServer{
     public void pickSecretComponent(PlayerColor color) throws RemoteException, HandFullExc, AlreadyFinishedExc {
         Component picked;
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().pickSecretComponent(color);
-                System.out.println(color + " player picked a component");
                 picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
             }
             try {
+                System.out.println(color + " player picked a component");
                 clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
             } catch (IOException e) {
                 throw new RuntimeException(e);
@@ -158,12 +158,12 @@ public abstract class Server implements VirtualServer{
     public void pickSeenComponent(PlayerColor color, int idx) throws RemoteException, HandFullExc, AlreadyFinishedExc {
         Component picked;
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().pickSeenComponent(color, idx);
-                System.out.println(color + " player picked seen component " + idx);
                 picked = controller.getGame().getPlayerFromColor(color).getCurrentPick();
             }
             try{
+                System.out.println(color + " player picked seen component " + idx);
                 clients.get(colorToNick.get(color)).reportPickedComponent(picked.getComponentID(), picked.getOrientation());
             } catch (IOException e) {
                 throw new RuntimeException(e);
@@ -179,7 +179,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void startGame() throws RemoteException, InvalidStateExc {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 if (controller.getGame().getCurr_state() != State.SET_UP) {
                     throw new InvalidStateExc();
@@ -191,24 +191,7 @@ public abstract class Server implements VirtualServer{
                 System.out.println("Game started: assembling state");
                 effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
                 if(controller.getGameType().equals("IntermediateFlight")) {
-                    timerThread = new Thread(() -> {
-                        while (!controller.getGame().getHourglass().getTimerEnded()) {
-                            try {
-                                Thread.sleep(500);
-                            } catch (InterruptedException e) {
-                                Thread.currentThread().interrupt();
-                            }
-                        }
-                        synchronized (controller) {
-                            for (VirtualClient client : clients.values()) {
-                                try {
-                                    client.updateState(controller.getGame().getCurr_state());
-                                } catch (IOException e) {
-                                    throw new RuntimeException(e);
-                                }
-                            }
-                        }
-                    });
+                    timerThread = new Thread(controller.getGame());
                     timerThread.start();
                 }
                 for (VirtualClient client : clients.values()) {
@@ -243,7 +226,7 @@ public abstract class Server implements VirtualServer{
     public void weldComponent(PlayerColor color, int x, int y, Orientation orientation) throws RemoteException,InvalidSpaceExc, HandEmptyExc, WrongItemExc{
         Component welding;
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 welding = controller.getGame().getPlayerFromColor(color).getCurrentPick();
                 controller.getGame().weldComponent(color, x, y, orientation);
                 System.out.println("Player " + color + " placed Component " + welding.getComponentID() + " in position " + x + ", " + y);
@@ -267,7 +250,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void componentToSideboard(PlayerColor color) throws RemoteException,HandEmptyExc, NoMoreSpaceExc, WrongItemExc, InvalidStateExc{
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 Component component = controller.getGame().getPlayerFromColor(color).getCurrentPick();
                 controller.getGame().componentToSideBoard(color);
                 System.out.println(color + "player stored a component to Sideboard");
@@ -290,7 +273,7 @@ public abstract class Server implements VirtualServer{
     public void componentFromSideboard(PlayerColor color, int index) throws RemoteException, EmptyExc, HandFullExc, AlreadyFinishedExc {
         int component_id;
         try {
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().componentFromSideBoard(color, index);
                 System.out.println(color + "player took component from Sideboard position " + (index + 1));
                 component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
@@ -313,7 +296,7 @@ public abstract class Server implements VirtualServer{
     public void discartComponent(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
         int component_id;
         try {
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 component_id = controller.getGame().getPlayerFromColor(color).getCurrentPick().getComponentID();
                 controller.getGame().discardComponent(color);
             }
@@ -337,7 +320,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void flipHourglass(PlayerColor color) throws RemoteException, CannotFlipHourglassExc{
         try {
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().flipHourGlass(color);
             }
             int remainingFlips = controller.getGame().getHourglass().getRemainingFlips();
@@ -351,13 +334,17 @@ public abstract class Server implements VirtualServer{
             }
         }
         catch (RuntimeException e) {
-            throw e;
+            try {
+                clients.get(colorToNick.get(color)).reportError(e.getMessage());
+            }catch (IOException exc) {
+                //disconnection
+            }
         }
     }
     @Override
     public void scryDeck(PlayerColor color, int index) throws RemoteException, HandFullExc, DeckAlreadyTakenExc, AlreadyFinishedExc {
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 controller.getGame().scryPrepDeck(color, index);
                 System.out.println("Player " + color + " took deck in position" + (index + 1));
             }
@@ -380,7 +367,7 @@ public abstract class Server implements VirtualServer{
     public void stopScrying(PlayerColor color) throws RemoteException, HandEmptyExc, WrongItemExc {
         int deck_index;
         try{
-            synchronized (controller) {
+            synchronized (controller.getGame()) {
                 deck_index = controller.getGame().getPlayerFromColor(color).getDeckIndex();
                 controller.getGame().stopScrying(color);
             }
@@ -402,7 +389,7 @@ public abstract class Server implements VirtualServer{
     }
     @Override
     public void placeRocket(PlayerColor color, int position) throws RemoteException, HandFullExc, AlreadyFinishedExc, InvalidSpaceExc {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().placeRocket(color, position);
                 System.out.println("Player " + color + " placed his rocket in " + position + " position");
@@ -456,7 +443,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void destroyComponent(PlayerColor color, int x, int y) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try{
                 controller.getGame().destroyComponent(color,x,y);
                 System.out.println("Player "+ color + " destroyed component in position "+ x +"," + y);
@@ -497,7 +484,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void addCrewmates(PlayerColor color, int row, int col, int type) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try{
                 controller.getGame().addCrewmate(color,row,col,type);
                 Map<PlayerColor,Boolean> ready = new HashMap<>();
@@ -526,7 +513,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void drawCard(PlayerColor color) throws RemoteException,InvalidStateExc {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().drawCard(color);
                 for (VirtualClient client : clients.values()) {
@@ -552,7 +539,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void effect(PlayerColor color) throws RemoteException, InvalidStateExc, IllegalArgumentException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().effect(color);
                 for (VirtualClient client : clients.values()) {
@@ -581,7 +568,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws RemoteException,NoMoreToRemoveExc, InvalidStateExc {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 Player target = controller.getGame().getPlayerFromColor(color);
                 controller.getGame().improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
@@ -610,7 +597,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void handleCrewChoice(PlayerColor color, int row, int col, int num) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, num);
                 for (VirtualClient client : clients.values()) {
@@ -638,7 +625,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, 0);
                 for (VirtualClient client : clients.values()) {
@@ -667,7 +654,7 @@ public abstract class Server implements VirtualServer{
     }
 
     public void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 int goodTaken = controller.getGame().getContext().getCurrentReward().get(index).ordinal();
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, index);
@@ -696,7 +683,7 @@ public abstract class Server implements VirtualServer{
     }
     @Override
     public void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws RemoteException {
-        synchronized (controller) {
+        synchronized (controller.getGame()) {
             try {
                 controller.getGame().handleChoice(color, false, 0, 0, row, col, index);
                 for (VirtualClient client : clients.values()) {
