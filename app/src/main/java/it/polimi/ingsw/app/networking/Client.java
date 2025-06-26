@@ -137,17 +137,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
     }
 
     @Override
-    public void rejoinGame(String nickname) throws IOException {
-        serverQueue.add(()-> {
-            try {
-                server.rejoinGame(nickname);
-            } catch (Exception e) {
-                view.handleException(e);
-            }
-        });
-    }
-
-    @Override
     public void startGame() throws IOException {
         serverQueue.add(()-> {
             try {

@@ -57,9 +57,6 @@ public class SocketClientHandler implements VirtualClientSocket{
                      color = PlayerColor.values() [Integer.parseInt(params.get(1))];
                      server.joinGame(params.get(0), color);
                      break;
-                 case "rejoin_game":
-                     server.rejoinGame(params.get(0));
-                     break;
                  case "start_game":
                      server.startGame();
                      break;

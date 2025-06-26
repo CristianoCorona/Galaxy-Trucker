@@ -27,7 +27,7 @@ public abstract class Server implements VirtualServer{
 
     @Override
     public void connect(VirtualClient client, String nickname) throws RemoteException, IllegalNicknameExc {
-        synchronized (controller.getGame()) {
+        synchronized (controller){
             if(clients.containsKey(nickname)){
                 throw new IllegalNicknameExc();
             }
@@ -44,7 +44,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void createGame(String gameType, String nickname, PlayerColor color) throws RemoteException, IllegalArgumentException, GameAlreadyStartedExc {
         try {
-            synchronized (controller.getGame()) {
+            synchronized (controller){
                 controller.createGame(gameType);
                 controller.getGame().addPlayer(nickname, color);
                 colorToNick.put(color, nickname);
@@ -73,7 +73,7 @@ public abstract class Server implements VirtualServer{
     @Override
     public void joinGame(String nickname, PlayerColor color) throws NoMoreSpaceExc, InvalidStateExc, RemoteException {
         try {
-            synchronized (controller.getGame()) {
+            synchronized (controller){
                 controller.getGame().addPlayer(nickname, color);
                 colorToNick.put(color, nickname);
             }
@@ -99,30 +99,6 @@ public abstract class Server implements VirtualServer{
             }
         }
         catch (RuntimeException e) {
-            try {
-                clients.get(nickname).reportError(e.getMessage());
-            }catch (IOException exc) {
-                //disconnection
-            }
-        }
-    }
-
-    @Override
-    public void rejoinGame(String nickname) throws RemoteException,IllegalArgumentException{ //TODO we will need to handle graceful disconnection!
-        try{
-            synchronized (controller.getGame()) {
-                controller.getGame().restoreActivePlayer(nickname);
-                //TODO if we removed from clients and colorToNick we should add back
-            }
-            System.out.println("Player "+nickname+"successfully rejoined the game");
-            for (VirtualClient client : clients.values()){
-                try {
-                    client.reportRejoinedLobby(nickname);
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        } catch (RuntimeException e) {
             try {
                 clients.get(nickname).reportError(e.getMessage());
             }catch (IOException exc) {

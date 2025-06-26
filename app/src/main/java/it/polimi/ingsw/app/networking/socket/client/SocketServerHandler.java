@@ -217,17 +217,6 @@ public class SocketServerHandler implements VirtualServerSocket{
     }
 
     @Override
-    public void rejoinGame(String nickname) throws IOException, IllegalArgumentException {
-        ObjectMapper mapper = new ObjectMapper();
-        HashMap<String, Object> map = new HashMap<>();
-        map.put("method", "rejoin_game");
-        map.put("params", new Object[]{nickname});
-        String json = mapper.writeValueAsString(map);
-        output.println(json);
-        output.flush();
-    }
-
-    @Override
     public void startGame() throws IOException, InvalidStateExc {
         ObjectMapper mapper = new ObjectMapper();
         HashMap<String, Object> map = new HashMap<>();

@@ -19,9 +19,6 @@ public interface VirtualServerSocket extends VirtualServer {
     void joinGame(String nickname, PlayerColor color) throws IOException, NoMoreSpaceExc, InvalidStateExc;
 
     @Override
-    void rejoinGame(String nickname) throws IOException, IllegalArgumentException;
-
-    @Override
     void startGame() throws IOException, InvalidStateExc;
 
     //Assembling

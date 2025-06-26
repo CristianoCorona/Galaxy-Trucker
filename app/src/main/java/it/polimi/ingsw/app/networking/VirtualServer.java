@@ -12,7 +12,6 @@ public interface VirtualServer {
     void connect(VirtualClient Client, String nickname) throws IOException;
     void createGame(String gameType, String nickname, PlayerColor color) throws IOException;
     void joinGame(String nickname, PlayerColor color) throws IOException;
-    void rejoinGame(String nickname) throws IOException; //to handle disconnections
     void startGame() throws IOException;
     //Assembling
     void pickSecretComponent(PlayerColor color) throws IOException;
