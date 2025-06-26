@@ -179,7 +179,7 @@ class PlayerTest {
     @Test
     void test_ShouldNot_AddCrewmates(){
         assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(2, 3, 2)); //can't add aliens to starting cabin
-        assertThrows(NoSupportSystemExc.class, ()->player.addCrewmate(2, 2, 2)); //can't add different color alien next to support system
+        assertThrows(InvalidSpaceExc.class, ()->player.addCrewmate(2, 2, 2)); //can't add different color alien next to support system
         assertThrows(InvalidComponentExc.class, ()->player.addCrewmate(4, 2, 1)); //can't add aliens to engine
 
         player.addCrewmate(2, 2, 1);
