@@ -5,6 +5,7 @@ import it.polimi.ingsw.app.server.exceptions.*;
 import it.polimi.ingsw.app.server.model.cards.Card;
 import it.polimi.ingsw.app.server.model.cards.Context;
 import it.polimi.ingsw.app.server.model.components.Component;
+import it.polimi.ingsw.app.server.model.components.GoodsType;
 import it.polimi.ingsw.app.server.model.components.Orientation;
 import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.game.State;
@@ -502,6 +503,7 @@ public abstract class Server implements VirtualServer{
                 Map<PlayerColor,Boolean> ready = new HashMap<>();
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println("Player "+ color + " filled cabin in position "+row+" "+col+" with "+type);
                         for (PlayerColor playCol : colorToNick.keySet()) { //fill with humans
                             ready.put(playCol, controller.getGame().getPlayerFromColor(playCol).getShipReady());
                         }
@@ -529,6 +531,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().drawCard(color);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println("Player "+ color + " drew a "+controller.getGame().getContext().getCurrentCard().getImage());
                         Context context = controller.getGame().getContext();
                         DTOContext dto = new DTOContext(context);
                         client.updateContext(dto);
@@ -554,6 +557,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().effect(color);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println("Step forward card");
                         //Context update
                         Context context = controller.getGame().getContext();
                         DTOContext dto = new DTOContext(context);
@@ -583,6 +587,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
                 for (VirtualClient client : clients.values()) {
                     try{
+                        System.out.println(color+" Player used a battery from "+row_bat+" "+col_bat+"from "+target.getShip().getFromGrid(row_comp, col_comp).get().getComponentCode()+" in position "+ row_comp+" "+col_comp);
                         client.reportImprovedCriterion(color,target.getValueFromCriterion(controller.getGame().getContext().getCurrentCriterion()));
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
@@ -610,6 +615,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, num);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println(color+" Player removed "+num+" crewmates from cabin in "+row+" "+col);
                         client.updateUnitRemoved(color, row, col, num);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
@@ -637,6 +643,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, 0);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println(color+" Player removed battery from "+row+" "+col+" to protect from a hit");
                         Map<PlayerColor,Boolean> safe = new HashMap<>();
                         safe.put(color,controller.getGame().getPlayerFromColor(color).getShipSafe());
                         client.reportShipSafe(safe);
@@ -666,6 +673,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().handleChoice(color, true, 0, 0, row, col, index);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println(color+" Player took a good in index "+index+" and inserted it in "+row+" "+col);
                         Player target = controller.getGame().getPlayerFromColor(color);
                         client.updatePrimaryInfo(color, row, col, goodTaken);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
@@ -693,6 +701,7 @@ public abstract class Server implements VirtualServer{
                 controller.getGame().handleChoice(color, false, 0, 0, row, col, index);
                 for (VirtualClient client : clients.values()) {
                     try {
+                        System.out.println(color+" Player left "+GoodsType.values()[index]+" from cargo in "+row+" "+col);
                         client.updateUnitRemoved(color, row, col, index);
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
