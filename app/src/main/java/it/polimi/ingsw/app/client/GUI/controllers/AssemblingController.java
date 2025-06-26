@@ -1,6 +1,7 @@
 package it.polimi.ingsw.app.client.GUI.controllers;
 
 import it.polimi.ingsw.app.client.GUI.GUIview;
+import it.polimi.ingsw.app.client.LightModel.card.LightCard;
 import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
@@ -18,6 +19,7 @@ import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
+import javafx.geometry.Pos;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -37,10 +39,10 @@ import javafx.stage.Stage;
 import javafx.util.Duration;
 
 
-import java.awt.*;
 import java.io.IOException;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
@@ -63,6 +65,9 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private GridPane shipGrid;
     @FXML private ImageView shipBg;
     @FXML private Label timerLabel;
+    @FXML private Button deckAButton;
+    @FXML private Button deckBButton;
+    @FXML private Button deckCButton;
 
     private ImageView flightboard;
     private Timeline timer;
@@ -180,11 +185,15 @@ public class AssemblingController  extends GUIview implements Initializable {
         refreshPlayerList();
 
 
-
         //timer
         timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateTimer()));
         timer.setCycleCount(Animation.INDEFINITE);
         timer.play();
+
+        //decks
+        deckAButton.setOnAction(e -> showDeck(1));
+        deckBButton.setOnAction(e -> showDeck(2));
+        deckCButton.setOnAction(e -> showDeck(3));
 
         // drag & drop placeholders
 
@@ -201,37 +210,40 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     private void updateTimer() {
         int seconds = game.getHourGlass().getRemainingTime();
+        if (seconds <= 0 && game.getHourGlass().getRemainingFlips()<=0) {
+            advance();
+        }
         Platform.runLater(() -> timerLabel.setText("Time left: " + seconds + "s"));
     }
 
     @Override
     public View advance() {
-//        try {
-//            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
-//            //controller factory nella speranza che risolva problemi (chatGpt)
-//            loader.setControllerFactory(clazz->{
-//                if(clazz==ValidationController.class){
-//                    System.out.println("creating validation controller");
-//                    return new AssemblingController(client,model,color,stage);
-//                }else{
-//                    try {
-//                        return clazz.getDeclaredConstructor().newInstance();
-//                    } catch (Exception e) {
-//                        throw new RuntimeException(e);
-//                    }
-//                }
-//            });
-//
-//            Parent root = loader.load();
-//            stage.getScene().setRoot(root);
-//            stage.getScene().setRoot(root);
-//            return loader.getController();
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            displayException(e);
-//            return this;
-//        }
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
+            //controller factory nella speranza che risolva problemi (chatGpt)
+            loader.setControllerFactory(clazz->{
+                if(clazz==ValidationController.class){
+                    System.out.println("creating validation controller");
+                    return new AssemblingController(client,model,color,stage);
+                }else{
+                    try {
+                        return clazz.getDeclaredConstructor().newInstance();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
+
+            Parent root = loader.load();
+            stage.getScene().setRoot(root);
+            stage.getScene().setRoot(root);
+            return loader.getController();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            displayException(e);
+            return this;
+        }
         return null;
     }
 
@@ -574,7 +586,6 @@ public class AssemblingController  extends GUIview implements Initializable {
         shipGrid.setOnDragDropped(event -> {
             Dragboard db = event.getDragboard();
             boolean success = false;
-            System.out.println("dragged on grid");
             if (db.hasString() && db.getString().startsWith("COMPONENT_")) {
                 Point2D gridCoords = shipGrid.sceneToLocal(event.getSceneX(), event.getSceneY());
                 double x = gridCoords.getX();
@@ -698,6 +709,45 @@ public class AssemblingController  extends GUIview implements Initializable {
         };
     }
 
+    private void showDeck(int i) {
 
+        Optional<List<LightCard>> deckOpt = game.getFlightboard().getScryDeck(i);
 
+        if(deckOpt==null || deckOpt.isEmpty()){
+            return;
+        }
+
+        Stage popup = new Stage();
+        VBox layout = new VBox(10);
+        layout.setPadding(new Insets(10));
+        layout.setAlignment(Pos.CENTER);
+
+        ImageView cardImage = new ImageView();
+        cardImage.setFitWidth(200);
+        cardImage.setPreserveRatio(true);
+
+        Label cardIndexLabel = new Label();
+        cardIndexLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: white;");
+
+        int[] index = {0};
+
+        Runnable updateCard = () -> {
+            LightCard card = (LightCard) deckOpt.get();
+            Image img = new Image(getClass().getResourceAsStream("/it/polimi/ingsw/app/images/cards/" + card.getImage()));
+            cardImage.setImage(img);
+        };
+
+        cardImage.setOnMouseClicked(e -> {
+            updateCard.run();
+        });
+
+        updateCard.run();
+        layout.getChildren().addAll(cardImage, cardIndexLabel);
+
+        Scene scene = new Scene(layout, 300, 400);
+        popup.setTitle("Deck " + i);
+        popup.setScene(scene);
+        popup.show();
+    }
 }
+

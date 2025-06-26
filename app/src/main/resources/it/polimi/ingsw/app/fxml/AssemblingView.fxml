@@ -65,6 +65,12 @@
                     </FlowPane>
                 </content>
             </ScrollPane>
+            <Label text="Decks:" styleClass="section-label"/>
+            <HBox spacing="10" alignment="CENTER">
+                <Button fx:id="deckAButton" text="Deck A" styleClass="small-button"/>
+                <Button fx:id="deckBButton" text="Deck B" styleClass="small-button"/>
+                <Button fx:id="deckCButton" text="Deck C" styleClass="small-button"/>
+            </HBox>
         </VBox>
     </right>
 
