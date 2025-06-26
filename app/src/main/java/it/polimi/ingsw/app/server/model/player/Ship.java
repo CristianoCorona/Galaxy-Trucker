@@ -149,7 +149,7 @@ public class Ship {
         if(target.get().getComponentCode().equals("LifeSupportSystem")){ //I need to check whether there is an Alien that cannot live anymore
             Type type =  target.get().getType();
             for(Component cabin : components_map.get("Cabin")){
-                if(cabin.getType().equals(type)&&!(cabin.getPrimaryInfo()==0)){ //check if it's still alive
+                if(!(cabin.getPrimaryInfo()==0) && cabin.getType().equals(type)){ //check if it's still alive
                     boolean foundSupport = false;
                     for (Orientation orientation : Orientation.values()) {
                         Optional<Component> neighbour = cabin.getNeighbor(this, orientation);
@@ -162,7 +162,7 @@ public class Ship {
                         }
                     }
                     if(!foundSupport) { //the alien is dead
-                        cabin.removeUnit(1); //TODO we are leaving a cabin with an alien type set, but empty!
+                        cabin.removeUnit(1);
                     }
                 }
             }

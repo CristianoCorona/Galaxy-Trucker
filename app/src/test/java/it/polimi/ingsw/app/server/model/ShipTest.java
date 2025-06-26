@@ -235,4 +235,56 @@ public class ShipTest {
         assertFalse(disconnected_ship1.checkIslands());
         assertFalse(disconnected_ship2.checkIslands());
     }
+
+    @Test
+    public void testShouldHandleLifeSupportDestruction() {                //  |  cab    || life |
+        //When we destroy a LifeSupportSystem, an alien supported might die          //  |start_cab|
+        //Ship build
+        assertTrue(ship.getFromGrid(starting_row, starting_col).isPresent());
+        ship.getFromGrid(starting_row, starting_col).get().setPrimaryInfo(Type.HUMAN.ordinal());
+        Connector[] connectors = {uni, uni, uni, uni};
+        Component life = new LifeSupportSystem(1, connectors, "Orange");
+        Component cabin = new Cabin(2, connectors);
+        ship.weldComponent(cabin, starting_row - 1, starting_col);
+        int life_row = starting_row - 1;
+        int life_col = starting_col + 1;
+        ship.weldComponent(life, life_row, life_col);
+        //Legality
+        cabin.setPrimaryInfo(Type.ORANGE_ALIEN.ordinal());
+        assertTrue(ship.checkIslands());
+        assertTrue(ship.checkConnections());
+        //Destruction
+        ship.destroyComponent(life_row, life_col);
+        //Assertions
+        assertTrue(ship.getFromGrid(life_row, life_col).isEmpty()); //LifeSupport destroyed
+        assertTrue(ship.getFromGrid(life_row, life_col - 1).isPresent()); //cabin still there
+        assertEquals(0, cabin.getPrimaryInfo());
+        // |  life2 ||  cab    || life |
+        //           |start_cab|
+        ship.weldComponent(life,life_row,life_col);
+        Component life2 = new LifeSupportSystem(2, connectors, "Orange");
+        int life2_row = starting_row - 1;
+        int life2_col = starting_col - 1;
+        ship.weldComponent(life2,life2_row, life2_col);
+        cabin.setPrimaryInfo(Type.ORANGE_ALIEN.ordinal());
+        //Destruction
+        ship.destroyComponent(life_row, life_col);
+        //Assertions
+        assertTrue(ship.getFromGrid(life_row, life_col).isEmpty()); //LifeSupport destroyed
+        assertTrue(ship.getFromGrid(life_row, life_col - 1).isPresent()); //cabin still there
+        assertEquals(1, cabin.getPrimaryInfo()); //cabin still full
+        assertEquals(Type.ORANGE_ALIEN, cabin.getType()); //with the orange alien alive
+        //now same structure, but life2 is Purple and alien dies
+        ship.destroyComponent(life2_row, life2_col);
+        assertEquals(0,cabin.getPrimaryInfo()); //now the alien dies
+        ship.weldComponent(life,life_row,life_col);
+        life2 = new LifeSupportSystem(1, connectors, "Purple");
+        ship.weldComponent(life2,life_row,life2_col);
+        cabin.setPrimaryInfo(Type.ORANGE_ALIEN.ordinal());
+        ship.destroyComponent(life_row, life_col);
+        //Assertions
+        assertTrue(ship.getFromGrid(life_row, life_col).isEmpty()); //LifeSupport destroyed
+        assertTrue(ship.getFromGrid(life_row, life_col - 1).isPresent()); //cabin still there
+        assertEquals(0, cabin.getPrimaryInfo());
+    }
 }
