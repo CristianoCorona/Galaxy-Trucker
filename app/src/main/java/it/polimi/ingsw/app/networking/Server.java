@@ -191,7 +191,24 @@ public abstract class Server implements VirtualServer{
                 System.out.println("Game started: assembling state");
                 effectUpdater = new EffectUpdater(clients.values().stream().toList(), controller.getGame());
                 if(controller.getGameType().equals("IntermediateFlight")) {
-                    timerThread = new Thread(controller.getGame());
+                    timerThread = new Thread(()->{
+                        while (!controller.getGame().getHourglass().getTimerEnded()) {
+                            try {
+                                Thread.sleep(500);
+                            } catch (InterruptedException e) {
+                                Thread.currentThread().interrupt();
+                            }
+                        }
+                        synchronized (controller) {
+                            for (VirtualClient client : clients.values()) {
+                                try {
+                                    client.updateState(controller.getGame().getCurr_state());
+                                } catch (IOException e) {
+                                    throw new RuntimeException(e);
+                                }
+                            }
+                        }
+                    });
                     timerThread.start();
                 }
                 for (VirtualClient client : clients.values()) {
