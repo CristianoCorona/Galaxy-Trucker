@@ -1,147 +1,63 @@
-.assembly-root {
-    -fx-background-color: #1a1a2e;
-    -fx-padding: 15px;
-}
-
-/* Header */
-.header-box {
-    -fx-background-image: url('it/polimi/ingsw/app/images/generic/background.png');
+.main-bg {
+    -fx-background-image: url("../images/generic/background.png");
     -fx-background-size: cover;
+    -fx-background-position: center center;
 }
 
-.phase-title {
-    -fx-text-fill: #e94560;
-    -fx-font-size: 24px;
-    -fx-font-weight: bold;
-    -fx-font-family: 'Arial Rounded MT Bold';
+.panel-bg {
+    -fx-background-color: rgba(0, 0, 0, 0.6);
+    -fx-border-color: #555;
+    -fx-border-width: 2;
+    -fx-background-radius: 8;
 }
 
-.player-nickname {
-    -fx-text-fill: white;
-    -fx-font-size: 18px;
-    -fx-font-family: 'Arial';
-}
-
-
-.component-panel, .discardPile-panel {
-    -fx-background-color: #0f3460;
-    -fx-padding: 15px;
-    -fx-border-color: #e94560;
-    -fx-border-width: 2px;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.8), 10, 0, 0, 0);
-    -fx-spacing: 15px;
-}
-
-.section-title {
-    -fx-text-fill: #e94560;
-    -fx-font-weight: bold;
-    -fx-font-size: 16px;
-    -fx-padding: 5px 0;
-    -fx-font-family: 'Arial';
-}
-
-
-.component-box {
-    -fx-background-color: #1f4068;
-    -fx-border-color: #e94560;
-    -fx-border-width: 2px;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-padding: 15px;
-    -fx-min-width: 120px;
-    -fx-min-height: 120px;
-    -fx-alignment: center;
-}
-
-.sideboard-box {
-    -fx-background-color: #1f4068;
-    -fx-border-color: #4cc9f0;
-    -fx-border-width: 1px;
-    -fx-border-radius: 3px;
-    -fx-background-radius: 3px;
-    -fx-padding: 5px;
-    -fx-min-width: 60px;
-    -fx-min-height: 60px;
-    -fx-alignment: center;
-}
-
-.component-box:hover, .sideboard-box:hover {
-    -fx-background-color: #2a5a8c;
-    -fx-cursor: hand;
-}
-
-
-.draw-button {
-    -fx-background-color: #e94560;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 16px;
-    -fx-padding: 10px 25px;
-    -fx-background-radius: 5px;
-    -fx-font-family: 'Arial Rounded MT Bold';
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 5, 0.3, 0, 2);
-}
-
-.draw-button:hover {
-    -fx-background-color: #ff5c7b;
-    -fx-cursor: hand;
-}
-
-.hourglass-button {
-    -fx-background-color: #f9b208;
-    -fx-text-fill: #1a1a2e;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-padding: 8px 15px;
-    -fx-background-radius: 5px;
-    -fx-font-family: 'Arial Rounded MT Bold';
-}
-
-.hourglass-button:hover {
-    -fx-background-color: #ffcc48;
-    -fx-cursor: hand;
-}
-
-
-#shipGrid {
+.ship-pane {
+    -fx-padding: 20;
     -fx-background-color: transparent;
 }
 
-
-.deck-view {
-    -fx-background-color: #1f4068;
-    -fx-border-color: #e94560;
-    -fx-border-width: 2px;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-padding: 10px;
-    -fx-min-width: 100px;
-    -fx-min-height: 150px;
+.action-button {
+    -fx-font-size: 13px;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 10px;
+    -fx-background-color: linear-gradient(to bottom, #88b0ff, #567cd6);
+    -fx-text-fill: white;
 }
 
-.deck-view:hover {
-    -fx-cursor: hand;
-    -fx-background-color: #2a5a8c;
+.small-button {
+    -fx-font-size: 14px;
+    -fx-pref-width: 120px;
+    -fx-pref-height: 30px;
 }
 
-
-.discard-pile {
-    -fx-background-color: white;
-    -fx-border-color: black;
-    -fx-border-width: 1px;
-    -fx-border-radius: 3px;
-    -fx-background-radius: 3px;
-    -fx-padding: 5px;
+.section-label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
 }
 
-.discarded-component:hover {
-    -fx-background-color: #2a5a8c;
-    -fx-cursor: hand;
+.component-slot {
+    -fx-background-color: #333;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
+    -fx-pref-width: 100px;
+    -fx-pref-height: 100px;
 }
 
-/* Effetti di trascinamento */
-.drag-over {
-    -fx-background-color: rgba(0, 255, 0, 0.3) !important;
+.small-slot {
+    -fx-background-color: #333;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
+    -fx-pref-width: 80px;
+    -fx-pref-height: 80px;
+}
+
+.flightboard-mini {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
 }

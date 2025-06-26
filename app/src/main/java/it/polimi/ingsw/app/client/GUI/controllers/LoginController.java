@@ -2,11 +2,8 @@ package it.polimi.ingsw.app.client.GUI.controllers;
 
 
 import it.polimi.ingsw.app.client.GUI.GUIview;
-import it.polimi.ingsw.app.client.GUI.models.LoginModel;
 
 import it.polimi.ingsw.app.client.ModelUpdater;
-import it.polimi.ingsw.app.client.TUI.core.TUIState;
-import it.polimi.ingsw.app.client.TUI.states.Assembling;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -24,7 +21,6 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.List;
 import java.util.ResourceBundle;
-import java.util.stream.Collectors;
 
 
 public class LoginController extends GUIview implements Initializable {
@@ -41,8 +37,9 @@ public class LoginController extends GUIview implements Initializable {
 
     private String nickname;
     private PlayerColor color;
-    private boolean createGame;
+    private boolean createGame=false;
     private Stage stage;
+    private boolean connected=false;
 
     public LoginController(Client client) {
         super(client);
@@ -67,7 +64,7 @@ public class LoginController extends GUIview implements Initializable {
             lobbyPane.setVisible(true);
             lobbyPane.setManaged(true);
 
-            // per aggiornare giocatori e tipo partita
+
             lobbyGameTypeLabel.setText("GameType: " + model.getGameType());
             playersListView.getItems().setAll(
                     model.getGame()
@@ -106,16 +103,38 @@ public class LoginController extends GUIview implements Initializable {
     public void displayException(Exception e) {
         Platform.runLater(()->{
             Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Errore");
+            alert.setTitle("Error");
             alert.setHeaderText(null);
             alert.setContentText(e.getMessage());
             alert.initOwner(stage);
             alert.showAndWait();
+
+            if (!connected) {
+                start_view();
+            } else if (!createGame) {
+                showColorStep();
+            }  else {
+                display();
+            }
+
         });
     }
 
+    private void showColorStep() {
+        nicknamePane.setVisible(false);
+        nicknamePane.setManaged(false);
+        colorPane.setVisible(true);
+        colorPane.setManaged(true);
+        joinPane.setVisible(false);
+        joinPane.setManaged(false);
+        flightModePane.setVisible(false);
+        flightModePane.setManaged(false);
+        lobbyPane.setVisible(false);
+        lobbyPane.setManaged(false);
+    }
+
     @Override
-    public void waitState() {       //todo: fare come in tui, mostra tipo partita, giocatori ecc
+    public void waitState() {
         statusLabel.setText("will start the game as soon as everyone's ready!");
         statusLabel.setVisible(true);
         statusLabel.setManaged(true);
@@ -124,7 +143,30 @@ public class LoginController extends GUIview implements Initializable {
 
     @Override
     public View advance() {
-        return new Assembling(model,color,client);
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/AssemblingView.fxml"));
+            //controller factory nella speranza che risolva problemi (chatGpt)
+            loader.setControllerFactory(clazz->{
+                if(clazz==AssemblingController.class){
+                    return new AssemblingController(client,model,color,stage);
+                }else{
+                    try {
+                        return clazz.getDeclaredConstructor().newInstance();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
+
+            Parent root = loader.load();stage.getScene().setRoot(root);
+            stage.getScene().setRoot(root);
+            return loader.getController();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            displayException(e);
+            return this;
+        }
     }
 
     @Override
@@ -154,6 +196,7 @@ public class LoginController extends GUIview implements Initializable {
             nickname = nick;
             try{
                 client.connect(client,nickname);
+                connected=true;
                 showColorPane();
             }catch(Exception e){
                 displayException(e);
@@ -171,20 +214,20 @@ public class LoginController extends GUIview implements Initializable {
 
         //join or create
         joinButton.setOnAction(event->{
-            createGame=false;
             joinOrCreate();
         });
         createButton.setOnAction(event->{
-            createGame=true;
             showFlightPane();
         });
 
         //if create->mode
         firstFlightButton.setOnAction(event -> {
             doCreateGame("FirstFlight");
+            createGame=true;
         });
         intermediateFlightButton.setOnAction(event->{
             doCreateGame("IntermediateFlight");
+            createGame=true;
         });
 
         Platform.runLater(this::start_view);        //metodo JavaFX che gestisce thread  (quando puoi esegui start_view())
@@ -248,9 +291,5 @@ public class LoginController extends GUIview implements Initializable {
 
     }
 
-//    public TUIState getNextState() {
-//        //return new AssemblingController(model,color,client);
-//        return null;
-//    }
 
 }

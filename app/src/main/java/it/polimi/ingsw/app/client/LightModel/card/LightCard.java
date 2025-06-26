@@ -107,4 +107,7 @@ public abstract class LightCard {
     public void handleLandingPlanetChoice(String input){}
     public void handleYesOrNoChoice(String input){}
 
+    public String getImage(){
+        return image;
+    }
 }
