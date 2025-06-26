@@ -247,7 +247,7 @@ public class AssemblingController  extends GUIview implements Initializable {
     @Override
     public void display() {
         Platform.runLater(() -> {
-           drawShip(color);
+            drawShip(color);
             drawSideboard();
             drawDiscardPile();
             pickedComponentPane.getChildren().clear();
@@ -259,7 +259,50 @@ public class AssemblingController  extends GUIview implements Initializable {
             if (pick != null) {
                 addComponentToPane(pickedComponentPane, pick, 100);
             }
+
+            if(!game.isFirstFlight()) {
+                List<LightCard> deck = game.getPlayerFromColor(color).getScryDeck();
+                if (deck != null) {
+                    Iterator<LightCard> cardIterator = deck.iterator();
+
+                    Stage popup = new Stage();
+                    VBox layout = new VBox(10);
+                    layout.setPadding(new Insets(10));
+                    layout.setAlignment(Pos.CENTER);
+
+                    ImageView cardImage = new ImageView();
+                    cardImage.setFitWidth(200);
+                    cardImage.setFitHeight(300);
+                    Button nextBtn = new Button("Next card");
+                    layout.getChildren().addAll(cardImage, nextBtn);
+
+                    nextBtn.setOnAction(e -> {
+                        if (cardIterator.hasNext()) {
+
+                            LightCard card = cardIterator.next();
+                            System.out.println("....." + card.getImage());
+
+                            URL url = getClass().getResource("/it/polimi/ingsw/app/images/cards/" + card.getImage());
+
+                            cardImage.setImage(new Image(url.toString()));
+                        } else {
+                            try {
+                                client.stopScrying(color);
+                            } catch (Exception ex) {
+                                displayException(ex);
+                            }
+                            popup.close();
+                        }
+                    });
+                    nextBtn.fire();
+                    popup.setScene(new Scene(layout));
+                    popup.initOwner(stage);
+                    popup.show();
+                }
+            }
+
         });
+
     }
 
     @Override
@@ -707,44 +750,13 @@ public class AssemblingController  extends GUIview implements Initializable {
     }
 
     private void showDeck(int i) {
-        Platform.runLater(()->{
-            Optional<List<LightCard>> deckOpt = game.getFlightboard().getScryDeck(i);
-            if(deckOpt.isEmpty() || deckOpt.get().isEmpty()){
-                return;
+        Platform.runLater(()-> {
+            Optional<List<LightCard>> deckOpt = null;
+            try {
+                client.scryDeck(color, i);
+            } catch (IOException e) {
+                displayException(e);
             }
-
-            List<LightCard> deck = deckOpt.get();
-            Iterator<LightCard> cardIterator = deck.iterator();
-
-            Stage popup = new Stage();
-            VBox layout = new VBox(10);
-            layout.setPadding(new Insets(10));
-            layout.setAlignment(Pos.CENTER);
-
-            ImageView cardImage = new ImageView();
-            cardImage.setFitWidth(200);
-            cardImage.setFitHeight(300);
-            Button nextBtn = new Button("Next card");
-            layout.getChildren().addAll(cardImage, nextBtn);
-
-            nextBtn.setOnAction(e->{
-                if(cardIterator.hasNext()){
-                    System.out.println("prova");
-
-                    LightCard card = cardIterator.next();
-                    System.out.println("....."+card.getImage());
-
-                    URL url = getClass().getResource("/it/polimi/ingsw/app/images/cards/"+card.getImage());
-
-                    cardImage.setImage(new Image(url.toString()));
-                }else{
-                    popup.close();
-                }
-            });
-            nextBtn.fire();
-            popup.setScene(new Scene(layout));
-            popup.initOwner(stage);
-            popup.show();
         });
 
     }
