@@ -46,7 +46,7 @@
       }
     ],
     "strength": 5,
-    "image": "GT-cards-I-IT_013.jpg"
+    "image": "GT-cards_I_IT_013.jpg"
   },
   {
     "name": "Stardust",
@@ -55,7 +55,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-I-IT_014.jpg"
+    "image": "GT-cards_I_IT_014.jpg"
   },
   {
     "name": "OpenSpace",
@@ -64,7 +64,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-I-IT_015.jpg"
+    "image": "GT-cards_I_IT_015.jpg"
   },
   {
     "name": "OpenSpace",
@@ -73,7 +73,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-I-IT_016.jpg"
+    "image": "GT-cards_I_IT_016.jpg"
   },
   {
     "name": "OpenSpace",
@@ -82,7 +82,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-I-IT_017.jpg"
+    "image": "GT-cards_I_IT_017.jpg"
   },
   {
     "name": "OpenSpace",
@@ -91,7 +91,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-I-IT_018.jpg"
+    "image": "GT-cards_I_IT_018.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -114,7 +114,7 @@
         "type": "SMALL_METEOR"
       }
     ],
-    "image": "GT-cards-I-IT_019.jpg"
+    "image": "GT-cards_I_IT_019.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -146,7 +146,7 @@
         "type": "SMALL_METEOR"
       }
     ],
-    "image": "GT-cards-I-IT_0110.jpg"
+    "image": "GT-cards_I_IT_0110.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -169,7 +169,7 @@
         "type": "LARGE_METEOR"
       }
     ],
-    "image": "GT-cards-I-IT_0111.jpg"
+    "image": "GT-cards_I_IT_0111.jpg"
   },
   {
     "name": "Planets",
@@ -192,7 +192,7 @@
         "goods": ["RED","GREEN"]
       }
     ],
-    "image": "GT-cards-I-IT_0112.jpg"
+    "image": "GT-cards_I_IT_0112.jpg"
   },
   {
     "name": "Planets",
@@ -212,7 +212,7 @@
         "goods": ["YELLOW"]
       }
     ],
-    "image": "GT-cards-I-IT_0113.jpg"
+    "image": "GT-cards_I_IT_0113.jpg"
   },
   {
     "name": "Planets",
@@ -229,7 +229,7 @@
         "goods": ["YELLOW","YELLOW"]
       }
     ],
-    "image": "GT-cards-I-IT_0114.jpg"
+    "image": "GT-cards_I_IT_0114.jpg"
   },
   {
     "name": "Planets",
@@ -249,7 +249,7 @@
         "goods": ["BLUE","BLUE","BLUE"]
       }
     ],
-    "image": "GT-cards-I-IT_0115.jpg"
+    "image": "GT-cards_I_IT_0115.jpg"
   },
   {
     "name": "CombatZone",
@@ -288,7 +288,7 @@
           ]
         }
       ],
-    "image": "GT-cards-I-IT_0116.jpg"
+    "image": "GT-cards_I_IT_0116.jpg"
   },
   {
     "name": "AbandonedShip",
@@ -297,7 +297,7 @@
     "lostDays": 1,
     "rewardCredits": 3,
     "lostThings": 2,
-    "image": "GT-cards-I-IT_0117.jpg"
+    "image": "GT-cards_I_IT_0117.jpg"
   },
   {
     "name": "AbandonedShip",
@@ -306,7 +306,7 @@
     "lostDays": 1,
     "rewardCredits": 4,
     "lostThings": 3,
-    "image": "GT-cards-I-IT_0118.jpg"
+    "image": "GT-cards_I_IT_0118.jpg"
   },
   {
     "name": "AbandonedStation",
@@ -316,7 +316,7 @@
     "rewardCredits": 0,
     "lostThings": 5,
     "goods": ["YELLOW","GREEN"],
-    "image": "GT-cards-I-IT_0119.jpg"
+    "image": "GT-cards_I_IT_0119.jpg"
   },
   {
     "name": "AbandonedStation",
@@ -326,7 +326,7 @@
     "rewardCredits": 0,
     "lostThings": 6,
     "goods": ["RED","RED"],
-    "image": "GT-cards-I-IT_0120.jpg"
+    "image": "GT-cards_I_IT_0120.jpg"
   },
   {
     "name": "Slavers",
@@ -336,7 +336,7 @@
     "rewardCredits": 8,
     "lostThings": 4,
     "strength": 7,
-    "image": "GT-cards-II-IT_01.jpg"
+    "image": "GT-cards_II_IT_01.jpg"
   },
   {
     "name": "Smugglers",
@@ -347,7 +347,7 @@
     "lostThings": 3,
     "goods" : ["RED","YELLOW","YELLOW"],
     "strength": 8,
-    "image": "GT-cards-II-IT_012.jpg"
+    "image": "GT-cards_II_IT_012.jpg"
   },
   {
   "name": "Pirates",
@@ -371,7 +371,7 @@
       }
     ],
   "strength": 6,
-  "image": "GT-cards-II-IT_013.jpg"
+  "image": "GT-cards_II_IT_013.jpg"
   },
   {
     "name": "Stardust",
@@ -380,7 +380,7 @@
     "lostDays": 1,
     "rewardCredits": 0,
     "lostThings": 0,
-    "image": "GT-cards-II-IT_014.jpg"
+    "image": "GT-cards_II_IT_014.jpg"
   },
   {
     "name": "Epidemic",
@@ -389,7 +389,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings": 0,
-    "image": "GT-cards-II-IT_015.jpg"
+    "image": "GT-cards_II_IT_015.jpg"
   },
   {
     "name": "OpenSpace",
@@ -398,7 +398,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-II-IT_016.jpg"
+    "image": "GT-cards_II_IT_016.jpg"
   },
   {
     "name": "OpenSpace",
@@ -407,7 +407,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-II-IT_017.jpg"
+    "image": "GT-cards_II_IT_017.jpg"
   },
   {
     "name": "OpenSpace",
@@ -416,7 +416,7 @@
     "lostDays": 0,
     "rewardCredits": 0,
     "lostThings":0,
-    "image": "GT-cards-II-IT_018.jpg"
+    "image": "GT-cards_II_IT_018.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -447,7 +447,7 @@
         "type": "SMALL_METEOR"
       }
     ],
-    "image": "GT-cards-II-IT_019.jpg"
+    "image": "GT-cards_II_IT_019.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -474,7 +474,7 @@
         "type": "SMALL_METEOR"
       }
     ],
-    "image": "GT-cards-II-IT_0110.jpg"
+    "image": "GT-cards_II_IT_0110.jpg"
   },
   {
     "name": "MeteorSwarm",
@@ -505,7 +505,7 @@
         "type": "SMALL_METEOR"
       }
     ],
-    "image": "GT-cards-II-IT_0111.jpg"
+    "image": "GT-cards_II_IT_0111.jpg"
   },
   {
     "name": "Planets",
@@ -525,7 +525,7 @@
         "goods": ["RED","BLUE","BLUE","BLUE","BLUE"]
       }
     ],
-    "image": "GT-cards-II-IT_0112.jpg"
+    "image": "GT-cards_II_IT_0112.jpg"
   },
   {
     "name": "Planets",
@@ -542,7 +542,7 @@
         "goods": ["GREEN","GREEN","GREEN","GREEN"]
       }
     ],
-    "image": "GT-cards-II-IT_0113.jpg"
+    "image": "GT-cards_II_IT_0113.jpg"
   },
   {
     "name": "Planets",
@@ -565,7 +565,7 @@
         "goods": ["YELLOW"]
       }
     ],
-    "image": "GT-cards-II-IT_0114.jpg"
+    "image": "GT-cards_II_IT_0114.jpg"
   },
   {
     "name": "Planets",
@@ -585,7 +585,7 @@
         "goods": ["BLUE","BLUE","BLUE","BLUE"]
       }
     ],
-    "image": "GT-cards-II-IT_0115.jpg"
+    "image": "GT-cards_II_IT_0115.jpg"
   },
   {
     "name": "CombatZone",
@@ -632,7 +632,7 @@
         ]
       }
     ],
-    "image": "GT-cards-II-IT_0116.jpg"
+    "image": "GT-cards_II_IT_0116.jpg"
   },
   {
     "name": "AbandonedShip",
@@ -650,7 +650,7 @@
     "lostDays": 2,
     "rewardCredits": 8,
     "lostThings": 5,
-    "image": "GT-cards-II-IT_0118.jpg"
+    "image": "GT-cards_II_IT_0118.jpg"
   },
   {
     "name": "AbandonedStation",
@@ -660,7 +660,7 @@
     "rewardCredits": 0,
     "lostThings": 7,
     "goods": ["RED","YELLOW"],
-    "image": "GT-cards-II-IT_0119.jpg"
+    "image": "GT-cards_II_IT_0119.jpg"
   },
   {
     "name": "AbandonedStation",
@@ -670,6 +670,6 @@
     "rewardCredits": 0,
     "lostThings": 8,
     "goods": ["YELLOW","YELLOW","GREEN"],
-    "image": "GT-cards-II-IT_0120.jpg"
+    "image": "GT-cards_II_IT_0120.jpg"
   }
 ]

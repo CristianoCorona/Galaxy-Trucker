@@ -41,10 +41,7 @@ import javafx.util.Duration;
 
 import java.io.IOException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.ResourceBundle;
+import java.util.*;
 
 public class AssemblingController  extends GUIview implements Initializable {
 
@@ -127,7 +124,7 @@ public class AssemblingController  extends GUIview implements Initializable {
 
         shipGrid.prefWidthProperty().bind(shipBg.fitWidthProperty());
         shipGrid.prefHeightProperty().bind(shipBg.fitHeightProperty());
-        shipGrid.setGridLinesVisible(true);
+        //shipGrid.setGridLinesVisible(true);
 
         enableGridDrop();
 
@@ -190,10 +187,10 @@ public class AssemblingController  extends GUIview implements Initializable {
         timer.setCycleCount(Animation.INDEFINITE);
         timer.play();
 
-        //decks
         deckAButton.setOnAction(e -> showDeck(1));
         deckBButton.setOnAction(e -> showDeck(2));
-        deckCButton.setOnAction(e -> showDeck(3));
+        deckCButton.setOnAction(e -> showDeck(0));
+       
 
         // drag & drop placeholders
 
@@ -244,7 +241,7 @@ public class AssemblingController  extends GUIview implements Initializable {
             displayException(e);
             return this;
         }
-        return null;
+//        return null;
     }
 
     @Override
@@ -710,44 +707,46 @@ public class AssemblingController  extends GUIview implements Initializable {
     }
 
     private void showDeck(int i) {
+        Platform.runLater(()->{
+            Optional<List<LightCard>> deckOpt = game.getFlightboard().getScryDeck(i);
+            if(deckOpt.isEmpty() || deckOpt.get().isEmpty()){
+                return;
+            }
 
-        Optional<List<LightCard>> deckOpt = game.getFlightboard().getScryDeck(i);
+            List<LightCard> deck = deckOpt.get();
+            Iterator<LightCard> cardIterator = deck.iterator();
 
-        if(deckOpt==null || deckOpt.isEmpty()){
-            return;
-        }
+            Stage popup = new Stage();
+            VBox layout = new VBox(10);
+            layout.setPadding(new Insets(10));
+            layout.setAlignment(Pos.CENTER);
 
-        Stage popup = new Stage();
-        VBox layout = new VBox(10);
-        layout.setPadding(new Insets(10));
-        layout.setAlignment(Pos.CENTER);
+            ImageView cardImage = new ImageView();
+            cardImage.setFitWidth(200);
+            cardImage.setFitHeight(300);
+            Button nextBtn = new Button("Next card");
+            layout.getChildren().addAll(cardImage, nextBtn);
 
-        ImageView cardImage = new ImageView();
-        cardImage.setFitWidth(200);
-        cardImage.setPreserveRatio(true);
+            nextBtn.setOnAction(e->{
+                if(cardIterator.hasNext()){
+                    System.out.println("prova");
 
-        Label cardIndexLabel = new Label();
-        cardIndexLabel.setStyle("-fx-font-size: 14px; -fx-text-fill: white;");
+                    LightCard card = cardIterator.next();
+                    System.out.println("....."+card.getImage());
 
-        int[] index = {0};
+                    URL url = getClass().getResource("/it/polimi/ingsw/app/images/cards/"+card.getImage());
 
-        Runnable updateCard = () -> {
-            LightCard card = (LightCard) deckOpt.get();
-            Image img = new Image(getClass().getResourceAsStream("/it/polimi/ingsw/app/images/cards/" + card.getImage()));
-            cardImage.setImage(img);
-        };
-
-        cardImage.setOnMouseClicked(e -> {
-            updateCard.run();
+                    cardImage.setImage(new Image(url.toString()));
+                }else{
+                    popup.close();
+                }
+            });
+            nextBtn.fire();
+            popup.setScene(new Scene(layout));
+            popup.initOwner(stage);
+            popup.show();
         });
 
-        updateCard.run();
-        layout.getChildren().addAll(cardImage, cardIndexLabel);
-
-        Scene scene = new Scene(layout, 300, 400);
-        popup.setTitle("Deck " + i);
-        popup.setScene(scene);
-        popup.show();
     }
 }
 
