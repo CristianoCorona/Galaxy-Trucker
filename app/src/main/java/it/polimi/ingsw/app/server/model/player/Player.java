@@ -344,6 +344,7 @@ public class Player {
                 enginePower += activatedComponent.get().getPrimaryInfo();
                 if(usedForImprovement.containsAll(new HashSet<>(ship.getComponents_map().get("DoubleEngine"))) || !hasBatteries()){ //if there's no battery left or he used every doubleComponent in his ship no choice is required anymore
                     choiceNeeded = false;
+                    resetUsedForImprovement();
                 }
             }
             case CANNON_POWER -> {
@@ -358,6 +359,7 @@ public class Player {
                 cannonPower += activatedComponent.get().getPrimaryInfo();
                 if(usedForImprovement.containsAll(new HashSet<>(ship.getComponents_map().get("DoubleCannon"))) || !hasBatteries()){
                     choiceNeeded = false;
+                    resetUsedForImprovement();
                 }
             }
             default -> { throw new RuntimeException("Nothing to improve");}

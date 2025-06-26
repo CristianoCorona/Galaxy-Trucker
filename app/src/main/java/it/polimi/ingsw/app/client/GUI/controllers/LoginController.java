@@ -291,5 +291,4 @@ public class LoginController extends GUIview implements Initializable {
 
     }
 
-
 }

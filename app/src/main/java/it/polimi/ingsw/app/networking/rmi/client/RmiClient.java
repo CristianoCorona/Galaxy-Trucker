@@ -38,7 +38,7 @@ public class RmiClient extends Client implements VirtualClientRmi{
         Registry registry = LocateRegistry.getRegistry(args[0], Integer.parseInt(args[1]));
 
         VirtualServerRmi server = (VirtualServerRmi) registry.lookup(serverName);
-        Client client = new RmiClient(server,args[2]);
+        new RmiClient(server,args[2]);
     }
 
     @Override

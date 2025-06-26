@@ -25,16 +25,12 @@ public class SocketClient extends Client implements VirtualClientSocket{
             view = new Login(this);
         }
         else if(view_type.equals("gui")){
-            super.view = new GUIview(this);
             ClientHolder.set(this);
+            view = new GUIview(this);
         }
         else {
             throw new RuntimeException("Unrecognized view type");
         }
-        view.start_view();
-    }
-
-    private void run() throws IOException {
         new Thread(() -> {
             try {
                 serverHandler.runVirtualServer();
@@ -42,9 +38,8 @@ public class SocketClient extends Client implements VirtualClientSocket{
                 throw new RuntimeException(e);
             }
         }).start();
+        view.start_view();
     }
-
-
 
     public static void main(String[] args) throws IOException {
         String host = args[0];
@@ -55,7 +50,7 @@ public class SocketClient extends Client implements VirtualClientSocket{
         InputStreamReader socketRx = new InputStreamReader(serverSocket.getInputStream());
         OutputStreamWriter socketTx = new OutputStreamWriter(serverSocket.getOutputStream());
 
-        /*Client client =*/ new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx), args[2]).run();
+        new SocketClient(new BufferedReader(socketRx), new BufferedWriter(socketTx), args[2]);
         //cant because its void cannot convert to Client
 
     }
