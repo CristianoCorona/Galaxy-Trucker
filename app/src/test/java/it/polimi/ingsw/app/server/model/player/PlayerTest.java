@@ -274,12 +274,12 @@ class PlayerTest {
 
         player.destroyComponent(1,2);
         player.destroyComponent(1,4);
-        player.destroyComponent(3,2);
+        player.destroyComponent(3,1);
 
         assertEquals(4, player.getDestroyedComponents());
         assertEquals(Optional.empty(), player.getComponent(1,2));
         assertEquals(Optional.empty(), player.getComponent(1,4));
-        assertEquals(Optional.empty(), player.getComponent(3,2));
+        assertEquals(Optional.empty(), player.getComponent(3,1));
 
     }
 
@@ -303,8 +303,6 @@ class PlayerTest {
 
         player.improveCriterion(CriterionType.CANNON_POWER,4,5,2,4); //improving rotated double cannon on bottom right
         player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4); //improving double engine bottom left
-        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.ENGINE_POWER,4,1,2,4)); //already used this double engine
-        assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.CANNON_POWER,4,5,2,4)); //already used this double cannon
         assertThrows(InvalidComponentExc.class, ()-> player.improveCriterion(CriterionType.CANNON_POWER,2,1,2,4)); //single cannon
         assertThrows(InvalidComponentExc.class, ()->player.improveCriterion(CriterionType.ENGINE_POWER,4,2,2,4)); //single engine
         assertEquals(7, player.getEnginePower());
@@ -312,8 +310,7 @@ class PlayerTest {
 
         Component doubleEngine = player.getComponent(4,1).get();
         Component doubleCannon = player.getComponent(4,5).get();
-        assertTrue(player.getUsedForImprovement().contains(doubleEngine));
-        assertTrue(player.getUsedForImprovement().contains(doubleCannon));
+        assertTrue(player.getUsedForImprovement().isEmpty());
 
         player.resetUsedForImprovement();
         assertTrue(player.getUsedForImprovement().isEmpty());

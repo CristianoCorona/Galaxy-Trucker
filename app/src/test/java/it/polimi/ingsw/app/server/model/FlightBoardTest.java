@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidSpaceExc;
 //import it.polimi.ingsw.app.server.model.cards.Card;
+import it.polimi.ingsw.app.server.exceptions.InvalidStateExc;
 import it.polimi.ingsw.app.server.model.flightboard.FlightBoard;
 import it.polimi.ingsw.app.server.model.player.Player;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -85,7 +86,7 @@ public class FlightBoardTest {
         //Occupied position
         flightboard.placeRocket(1,player.getRocket());
         Player dummyPlayer = new Player(PlayerColor.BLUE,"Chris",constraints);
-        assertThrows(InvalidSpaceExc.class, () -> {flightboard.placeRocket(1,dummyPlayer.getRocket());});
+        assertThrows(InvalidStateExc.class, () -> {flightboard.placeRocket(1,dummyPlayer.getRocket());});
     }
 
     @Test
