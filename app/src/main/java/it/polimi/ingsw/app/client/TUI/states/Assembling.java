@@ -234,14 +234,6 @@ public class Assembling extends TUIState {
             int time = model.getGame().getHourGlass().getRemainingTime();
             int flips = model.getGame().getHourGlass().getRemainingFlips();
             System.out.println("\n Hourglass - time: " + time + " flips: " + flips);
-            //currently spied deck
-            if(game.getPlayerFromColor(playerColor).getFullHand()&&pick==null){
-                System.out.println(TerminalHelper.ANSI_CYAN + "Spied deck:" + TerminalHelper.ANSI_RESET);
-                List<LightCard> spied = game.getPlayerFromColor(playerColor).getScryDeck();
-                for(LightCard card : spied){
-                    CardTUI.drawCard(card);
-                }
-            }
         }
 
         //ship
@@ -256,6 +248,15 @@ public class Assembling extends TUIState {
             System.out.println("  (none)");
         }
         System.out.print(TerminalHelper.ANSI_RESET);
+
+        //currently spied deck
+        if(game.getPlayerFromColor(playerColor).getFullHand()&&pick==null){
+            System.out.println(TerminalHelper.ANSI_CYAN + "Spied deck:" + TerminalHelper.ANSI_RESET);
+            List<LightCard> spied = game.getPlayerFromColor(playerColor).getScryDeck();
+            for(LightCard card : spied){
+                CardTUI.drawCard(card);
+            }
+        }
 
         System.out.println("\nCommands:");
         System.out.println("  C          -> draw next component"); //ok
