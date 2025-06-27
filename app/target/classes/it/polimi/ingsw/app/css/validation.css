@@ -1,0 +1,63 @@
+.main-bg {
+    -fx-background-image: url("../images/generic/background.png");
+    -fx-background-size: cover;
+    -fx-background-position: center center;
+}
+
+.panel-bg {
+    -fx-background-color: rgba(0, 0, 0, 0.6);
+    -fx-border-color: #555;
+    -fx-border-width: 2;
+    -fx-background-radius: 8;
+}
+
+.ship-pane {
+    -fx-padding: 20;
+    -fx-background-color: transparent;
+}
+
+.action-button {
+    -fx-font-size: 13px;
+    -fx-padding: 6px 14px;
+    -fx-background-radius: 10px;
+    -fx-background-color: linear-gradient(to bottom, #88b0ff, #567cd6);
+    -fx-text-fill: white;
+}
+
+.small-button {
+    -fx-font-size: 14px;
+    -fx-pref-width: 120px;
+    -fx-pref-height: 30px;
+}
+
+.section-label {
+    -fx-text-fill: white;
+    -fx-font-size: 16px;
+    -fx-font-weight: bold;
+}
+
+.component-slot {
+    -fx-background-color: #333;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
+    -fx-pref-width: 100px;
+    -fx-pref-height: 100px;
+}
+
+.small-slot {
+    -fx-background-color: #333;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
+    -fx-pref-width: 80px;
+    -fx-pref-height: 80px;
+}
+
+.flightboard-mini {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+}
+.scroll-pane {
+    -fx-background-color: transparent;
+    -fx-border-color: #777;
+    -fx-border-width: 2;
+}

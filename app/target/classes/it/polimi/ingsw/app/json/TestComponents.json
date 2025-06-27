@@ -1,0 +1,65 @@
+[
+  {
+    "type": "ShieldGenerator",
+    "componentID": 38,
+    "connection":[
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"}
+    ]
+  },
+  {
+    "type": "ShieldGenerator",
+    "componentID": 39,
+    "connection":[
+      {"type": "SmoothSide"},
+      {"type": "TwoPipe"},
+      {"type": "TwoPipe"},
+      {"type": "TwoPipe"}
+    ]
+  },
+  {
+    "type": "ShieldGenerator",
+    "componentID": 40,
+    "connection":[
+      {"type": "SmoothSide"},
+      {"type": "OnePipe"},
+      {"type": "UniversalPipe"},
+      {"type": "OnePipe"}
+    ]
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 45,
+    "connection":[
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"}
+    ],
+    "maxCapacity": 2
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 46,
+    "connection":[
+      {"type": "UniversalPipe"},
+      {"type": "SmoothSide"},
+      {"type": "TwoPipe"},
+      {"type": "OnePipe"}
+    ],
+    "maxCapacity": 2
+  },
+  {
+    "type": "BatteryComponent",
+    "componentID": 47,
+    "connection":[
+      {"type": "UniversalPipe"},
+      {"type": "OnePipe"},
+      {"type": "SmoothSide"},
+      {"type": "SmoothSide"}
+    ],
+    "maxCapacity": 2
+  }
+]

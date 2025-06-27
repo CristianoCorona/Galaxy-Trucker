@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.text.*?>
+
+<BorderPane fx:id="rootPane"
+            xmlns="http://javafx.com/javafx/17.0.12"
+            xmlns:fx="http://javafx.com/fxml"
+            fx:controller="it.polimi.ingsw.app.client.GUI.controllers.ResolvingCardController"
+            stylesheets="@../css/resolvingCard.css"
+            styleClass="main-bg">
+
+    <!-- Parte centrale: nave a sinistra, carta a destra -->
+    <center>
+        <SplitPane dividerPositions="0.5" orientation="HORIZONTAL">
+            <items>
+                <!-- Nave -->
+                <StackPane fx:id="shipPane" maxWidth="700" minWidth="420.0"
+                           prefHeight="150.0" prefWidth="480.0"
+                           style="-fx-background-color: transparent;">
+                    <Label fx:id="statusLabel"
+                           style="-fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold;" />
+                    <ImageView fx:id="shipBg" />
+                    <GridPane fx:id="shipGrid" alignment="CENTER" />
+                </StackPane>
+
+                <!-- Carta -->
+                <StackPane fx:id="cardContainer"
+                           prefHeight="320" prefWidth="550"
+                           style="-fx-background-color: transparent;">
+                    <ImageView fx:id="cardImage" fitHeight="300" fitWidth="500" preserveRatio="false" />
+                    <Pane fx:id="cardPane" pickOnBounds="false" />
+                </StackPane>
+            </items>
+        </SplitPane>
+    </center>
+
+    <!-- Parte inferiore: lista player + messaggio o bottone -->
+    <bottom>
+        <VBox alignment="CENTER" spacing="10" style="-fx-padding: 10px;">
+            <HBox fx:id="playerListBox" alignment="CENTER" spacing="10" />
+
+            <Label fx:id="waitLabel"
+                   text="Wait your turn"
+                   style="-fx-text-fill: white; -fx-font-size: 16px;"
+                   visible="false" />
+
+            <!-- bottone "Next" viene aggiunto dinamicamente nel controller -->
+        </VBox>
+    </bottom>
+</BorderPane>
