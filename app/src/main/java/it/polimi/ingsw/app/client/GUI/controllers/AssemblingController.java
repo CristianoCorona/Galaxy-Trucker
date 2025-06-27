@@ -6,6 +6,9 @@ import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.states.Flight;
+import it.polimi.ingsw.app.client.TUI.states.PreparingFlight;
+import it.polimi.ingsw.app.client.TUI.states.Validation;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -20,7 +23,6 @@ import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
-import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
@@ -65,6 +67,7 @@ public class AssemblingController  extends GUIview implements Initializable {
     @FXML private Button deckAButton;
     @FXML private Button deckBButton;
     @FXML private Button deckCButton;
+    private VBox flightboardChoiceBox;
 
     private ImageView flightboard;
     private Timeline timer;
@@ -72,6 +75,7 @@ public class AssemblingController  extends GUIview implements Initializable {
     private ModelUpdater model;
     private Stage stage;
     LightGame game ;
+    private boolean done;
 
     public AssemblingController(Client client, ModelUpdater model, PlayerColor color, Stage stage) {
         super(client);
@@ -175,8 +179,7 @@ public class AssemblingController  extends GUIview implements Initializable {
         flightboardPane.getChildren().add(flightboard);
 
         flightboard.setOnMouseClicked(e -> {
-            advance();
-            System.out.println("Clicked on flightboard: proceeding to next phase.");
+            placeRocket();
         });
         // player list
         refreshPlayerList();
@@ -186,11 +189,13 @@ public class AssemblingController  extends GUIview implements Initializable {
         timer = new Timeline(new KeyFrame(Duration.seconds(1), event -> updateTimer()));
         timer.setCycleCount(Animation.INDEFINITE);
         timer.play();
+        if(!game.isFirstFlight()){
+            deckAButton.setOnAction(e -> showDeck(1));
+            deckBButton.setOnAction(e -> showDeck(2));
+            deckCButton.setOnAction(e -> showDeck(0));
 
-        deckAButton.setOnAction(e -> showDeck(1));
-        deckBButton.setOnAction(e -> showDeck(2));
-        deckCButton.setOnAction(e -> showDeck(0));
-       
+        }
+
 
         // drag & drop placeholders
 
@@ -199,38 +204,105 @@ public class AssemblingController  extends GUIview implements Initializable {
         enableDrag(sideSlot2);
         enableDrag(discardPane);
 
-
-
-
         start_view();
+    }
+
+    private void placeRocket(){
+
+        Stage popupStage = new Stage();
+        popupStage.initOwner(stage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.setTitle("Choose starting position");
+        VBox layout = new VBox(15);
+        layout.setPadding(new Insets(20));
+        layout.setAlignment(Pos.CENTER);
+
+        Label title = new Label("Choose starting position");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+
+        HBox buttons = new HBox(10);
+        buttons.setAlignment(Pos.CENTER);
+        for(int i=0;i<4;i++){
+            int idx=i+1;
+            Button btn = new Button("Position "+idx);
+            btn.setPrefSize(120, 120);
+            btn.setOnAction(e -> {
+                try {
+                    client.placeRocket(color,idx);
+                    done=true;
+                } catch (Exception ex) {
+                    displayException(ex);
+                }
+                popupStage.close();
+            });
+            buttons.getChildren().add(btn);
+
+        }
+        layout.getChildren().addAll(title, buttons);
+
+        Scene scene = new Scene(layout);
+        popupStage.setScene(scene);
+        popupStage.show();
     }
 
     private void updateTimer() {
         int seconds = game.getHourGlass().getRemainingTime();
-        if (seconds <= 0 && game.getHourGlass().getRemainingFlips()<=0) {
-            advance();
-        }
         Platform.runLater(() -> timerLabel.setText("Time left: " + seconds + "s"));
     }
 
     @Override
     public View advance() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
-            //controller factory nella speranza che risolva problemi (chatGpt)
-            loader.setControllerFactory(clazz->{
-                if(clazz==ValidationController.class){
-                    System.out.println("creating validation controller");
-                    return new AssemblingController(client,model,color,stage);
-                }else{
-                    try {
-                        return clazz.getDeclaredConstructor().newInstance();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-            });
+            FXMLLoader loader;
+            switch (game.getState()){
+                case VALIDATION -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==ValidationController.class){
+                            return new ValidationController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
 
+                    });
+
+                }
+                case PREPARING_FLIGHT -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/PreparingFlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==PreparingFlightController.class){
+                            return new PreparingFlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                    });
+                }
+                case FLIGHT ->  {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/FlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==FlightController.class){
+                            return new FlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                    });
+                }
+                default -> {return new ValidationController(client,model,color,stage);}
+            }
             Parent root = loader.load();
             stage.getScene().setRoot(root);
             stage.getScene().setRoot(root);
@@ -247,6 +319,10 @@ public class AssemblingController  extends GUIview implements Initializable {
     @Override
     public void display() {
         Platform.runLater(() -> {
+            if(done){
+                waitState();
+                return;
+            }
             drawShip(color);
             drawSideboard();
             drawDiscardPile();
@@ -307,7 +383,32 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     @Override
     public void waitState() {
-        //todo: rivedere se serve
+        Platform.runLater(() -> {
+            // nope assembly
+            drawNextBtn.setDisable(true);
+            rotateLeftBtn.setDisable(true);
+            rotateRightBtn.setDisable(true);
+
+            // nope deck
+            deckAButton.setDisable(true);
+            deckBButton.setDisable(true);
+            deckCButton.setDisable(true);
+
+            // nope drag and drop
+            pickedComponentPane.setDisable(true);
+            sideSlot1.setDisable(true);
+            sideSlot2.setDisable(true);
+            discardPane.setDisable(true);
+            shipGrid.setDisable(true);
+
+            //nope flightboard
+            flightboard.setDisable(true);
+            flightboardChoiceBox.setDisable(true);
+            flightboardPane.setDisable(true);
+
+            // hourgGlass
+            flipHourglassBtn.setDisable(false);
+        });
     }
 
     @Override
