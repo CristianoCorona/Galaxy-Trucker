@@ -88,7 +88,7 @@ public enum Choice {
         @Override
         public void handle(Game game, Player player, boolean choice, int row_battery, int col_battery,int row_target, int col_target, int num) {
             Optional<Component> cargoHold = player.getShip().getFromGrid(row_target,col_target);
-            if(cargoHold.isPresent() && (cargoHold.get().getComponentCode().equals("CargoHold")||cargoHold.get().getComponentCode().equals("SpecialCargoHold"))){
+            if(cargoHold.isPresent() && ((cargoHold.get().getComponentCode().equals("CargoHold")||cargoHold.get().getComponentCode().equals("SpecialCargoHold")))){
                 if (choice){ // take
                     List<GoodsType> goods = game.getContext().getCurrentReward();
                     if(num>goods.size()){

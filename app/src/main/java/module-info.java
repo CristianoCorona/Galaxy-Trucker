@@ -5,6 +5,7 @@ module it.polimi.ingsw.app {
 
     requires com.fasterxml.jackson.databind;
     requires java.rmi;
+    requires net.bytebuddy;
 
     opens it.polimi.ingsw.app to javafx.fxml;
     opens it.polimi.ingsw.app.server.model.components

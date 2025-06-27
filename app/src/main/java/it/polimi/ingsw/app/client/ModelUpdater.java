@@ -34,7 +34,7 @@ public class ModelUpdater implements VirtualClient {
     public ModelUpdater() {
         try {
             InputStream componentsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Components.json");
-            InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/TestCard.json");
+            InputStream cardsFile = getClass().getResourceAsStream("/it/polimi/ingsw/app/json/Card.json");
             ObjectMapper mapper = new ObjectMapper();
             componentsRoot = mapper.readTree(componentsFile);
             cardsRoot = mapper.readTree(cardsFile);
@@ -347,7 +347,9 @@ public class ModelUpdater implements VirtualClient {
         for(PlayerColor color : hitComponents.keySet()){
             int row = hitComponents.get(color)[0];
             int col = hitComponents.get(color)[1];
-            toSet.put(color,game.getPlayerFromColor(color).getShip().getComponent(row,col).get());
+            if(game.getPlayerFromColor(color).getShip().getComponent(row,col).isPresent()){
+                toSet.put(color,game.getPlayerFromColor(color).getShip().getComponent(row,col).get());
+            }
         }
         game.getContext().setHitComponents(toSet);
     }

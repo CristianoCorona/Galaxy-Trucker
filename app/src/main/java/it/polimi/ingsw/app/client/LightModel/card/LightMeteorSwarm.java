@@ -63,7 +63,6 @@ public class LightMeteorSwarm extends LightCard{
         System.out.println(TerminalHelper.ANSI_MAGENTA + "Your fate is in your hand; would you like to spend a battery and save the target component?"+TerminalHelper.ANSI_RESET);
         System.out.println("* Yes -> type \"Y row col\" to take one battery from (row,col)");
         System.out.println("*  No ->  type \"N\" ");
-        ResolvingCard.setReady();
     }
 
     @Override
@@ -71,7 +70,7 @@ public class LightMeteorSwarm extends LightCard{
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
-        if (parts[0].toUpperCase().equals("Y") && parts.length == 4) {
+        if (parts[0].toUpperCase().equals("Y") && parts.length == 3) {
             int row = Integer.parseInt(parts[1]);
             int col = Integer.parseInt(parts[2]);
             try {
@@ -110,7 +109,7 @@ public class LightMeteorSwarm extends LightCard{
     }
 
     @Override
-    public void penalty() { //TODO stampare il risultato dei dadi?
+    public void penalty() {
         super.penalty();
         LightPlayer target = game.getPlayerFromColor(view.getClient().getMyColor());
         CardTUI.drawCard(this);

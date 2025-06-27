@@ -66,4 +66,8 @@ public interface VirtualServerRmi extends Remote, VirtualServer {
     void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws RemoteException;
     @Override
     void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws RemoteException;
+    @Override
+    void handlePlanetChoice(PlayerColor color, int idx) throws RemoteException;
+    @Override
+    void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num) throws RemoteException;
 }

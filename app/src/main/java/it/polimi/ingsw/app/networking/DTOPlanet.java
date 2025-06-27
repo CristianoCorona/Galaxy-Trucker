@@ -17,21 +17,20 @@ import java.util.List;
 public class DTOPlanet implements Serializable {
     @Serial
     private static final long serialVersionUID = 1L;
-    private boolean isOccupied;
+    private boolean occupied;
     private PlayerColor color;
     private List<Integer> goods;
 
 
     public DTOPlanet(Planet planet) {
         if(planet.getPlayer().isPresent()){
-            isOccupied = true;
+            occupied = true;
             color = planet.getPlayer().get().getRocket().getColor();
         }
         else{
-            isOccupied = false;
+            occupied = false;
             color = null;
         }
-
         goods = new ArrayList<>();
         for(GoodsType good : planet.getGoods()){
             goods.add(good.ordinal());
@@ -39,16 +38,16 @@ public class DTOPlanet implements Serializable {
     }
 
     @JsonCreator
-    public DTOPlanet(@JsonProperty("isOccupied") Boolean isOccupied,
+    public DTOPlanet(@JsonProperty("occupied") Boolean occupied,
                      @JsonProperty("color") PlayerColor color,
                      @JsonProperty("goods")List<Integer> goods) {
-        this.isOccupied = isOccupied;
+        this.occupied = occupied;
         this.color = color;
         this.goods = goods;
     }
 
     public boolean isOccupied() {
-        return isOccupied;
+        return occupied;
     }
 
     public PlayerColor getColor() {

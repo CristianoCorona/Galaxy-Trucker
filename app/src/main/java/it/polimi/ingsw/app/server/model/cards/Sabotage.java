@@ -6,13 +6,14 @@ import it.polimi.ingsw.app.server.model.player.*;
 import it.polimi.ingsw.app.server.model.cards.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.Optional;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JacksonInject;
 
 
-public class Sabotage extends Card{
+public class Sabotage extends Card{ //after quite some time spent realizing this card, I noticed it wasn't present in the resources
     private int rolls = 0;
     private Player looser=null;
 
@@ -31,6 +32,7 @@ public class Sabotage extends Card{
 
     @Override
     public void setUp() {
+        super.criterion();
         context.setCurrentCriterion(CriterionType.CREW_NUMBER);
         ArrayList<Player> playersInvolved = new ArrayList<>();
         looser = game.getActive_players().stream()
@@ -53,7 +55,6 @@ public class Sabotage extends Card{
 
     @Override
     public void show() {//user wants to roll dices
-        //context.setIncomingHit(new Hit(null, HitType.SABOTAGE));
         context.setCurrentContextType(ContextType.ATTACK);
         effect();
     }
@@ -61,6 +62,7 @@ public class Sabotage extends Card{
     @Override
     public void attack() {
         while(rolls<3) {
+            super.attack();
             int row_result = looser.rollDices();
             int col_result = looser.rollDices();
             Optional<Component> target = looser.getShip().getFromGrid(row_result,col_result);
@@ -70,21 +72,27 @@ public class Sabotage extends Card{
                 return;
             }
             else{ //target has to be destroyed
-                looser.getShip().destroyComponent(row_result,col_result);
-                //todo->state shift to validation + return in END (incrementing count,...)
+                super.penalty();
+                HashMap<PlayerColor,Component> targetMap = new HashMap<>();
+                targetMap.put(looser.getRocket().getColor(), target.get());
+                context.setCurrentContextType(ContextType.END); //effect() will be called from game.destroyComponent()
+                PenaltyType.HIT.apply(game,context.getPlayersInvolved(),targetMap);
+                return;
             }
 
         }
         //player has survived 3 rolls; he is safe now!
         context.setCurrentContextType(ContextType.END);
+        effect();
     }
 
     @Override
     public void end() {
+        super.end();
         if(context.getPlayersInvolved().getFirst().computeCriterion(CriterionType.CREW_NUMBER)==0){
             game.handleLoss(looser.getRocket().getColor());
         }
-        context.reset();
+        game.getCurr_state().advanceAndStart(game);
     }
     @Override
     public void criterion() {}

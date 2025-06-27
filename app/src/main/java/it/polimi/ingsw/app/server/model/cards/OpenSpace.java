@@ -121,6 +121,7 @@ public class OpenSpace extends Card {
         }
         //2)Order activePlayers by looking at new current positions. Note that during the Card you don't want to modify that list since it's used to cycle in the setUp method!
         game.orderActivePlayers();
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override

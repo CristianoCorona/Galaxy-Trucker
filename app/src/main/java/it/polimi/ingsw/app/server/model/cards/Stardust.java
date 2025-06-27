@@ -95,6 +95,7 @@ public class Stardust extends Card{
             game.handleLoss(player.getRocket().getColor());
         }
         game.orderActivePlayers();
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override

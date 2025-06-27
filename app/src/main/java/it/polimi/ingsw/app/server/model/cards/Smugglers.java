@@ -27,8 +27,7 @@ public class Smugglers extends Card {
 
     @JsonCreator
     public Smugglers(
-            //@JsonProperty("name") String name,
-            @JacksonInject Game game, 
+            @JacksonInject Game game,
             @JacksonInject Context context, 
             @JsonProperty("level") int level, 
             @JsonProperty("lostDays") int lostDays, 
@@ -164,7 +163,7 @@ public class Smugglers extends Card {
                     game.handleLoss(player.getRocket().getColor());
                 }
             }
-            context.reset();
+            game.getCurr_state().advanceAndStart(game);//TODO tenere
         }
     }
 

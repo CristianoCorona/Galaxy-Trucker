@@ -460,6 +460,13 @@ public abstract class Server implements VirtualServer{
                         } else if (currState.equals(State.FLIGHT)){ //FirstFlight
                             client.fillWithHumans();
                             client.updateState(currState);
+                        } else { //Resolving_card
+                            DTOContext dto = new DTOContext(controller.getGame().getContext());
+                            client.updateContext(dto);
+                            //Updates due to card's effect
+                            effectUpdater.updateEffect();
+                            client.updateState(controller.getGame().getCurr_state());
+                            client.updateState(currState);
                         }
                     } catch (IOException e) {
                         throw new RuntimeException(e);
@@ -620,7 +627,7 @@ public abstract class Server implements VirtualServer{
     public void useBatteryForHit(PlayerColor color, boolean choice, int row, int col) throws RemoteException {
         synchronized (controller.getGame()) {
             try {
-                controller.getGame().handleChoice(color, true, 0, 0, row, col, 0);
+                controller.getGame().handleChoice(color, choice, row, col, 0, 0, 0);
                 for (VirtualClient client : clients.values()) {
                     try {
                         System.out.println(color+" Player removed battery from "+row+" "+col+" to protect from a hit");
@@ -683,6 +690,59 @@ public abstract class Server implements VirtualServer{
                     try {
                         System.out.println(color+" Player left "+GoodsType.values()[index]+" from cargo in "+row+" "+col);
                         client.updateUnitRemoved(color, row, col, index);
+                        DTOContext dto = new DTOContext(controller.getGame().getContext());
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
+
+    @Override
+    public void handlePlanetChoice(PlayerColor color, int idx) throws RemoteException {
+        synchronized (controller) {
+            try {
+                controller.getGame().handleChoice(color, true, 0, 0, 0, 0, idx);
+                for (VirtualClient client : clients.values()) {
+                    try {
+                        DTOContext dto = new DTOContext(controller.getGame().getContext()); //updates Planets
+                        client.updateContext(dto);
+                        //Updates due to card's effect
+                        effectUpdater.updateEffect();
+                        client.updateState(controller.getGame().getCurr_state());
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            } catch (RuntimeException e) {
+                try {
+                    clients.get(colorToNick.get(color)).reportError(e.getMessage());
+                } catch (IOException exc) {
+                    //disconnection
+                }
+            }
+        }
+    }
+
+    @Override
+    public void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num) throws RemoteException {
+        synchronized (controller.getGame()) {
+            try {
+                controller.getGame().handleChoice(color, choice, row_bat,col_bat,row_comp,col_comp,num);
+                for (VirtualClient client : clients.values()) {
+                    try { //generic report of context + observer
+                        System.out.println(color+" Player chose "+choice+"in a generic choice" + controller.getGame().getContext().getChoice());
                         DTOContext dto = new DTOContext(controller.getGame().getContext());
                         client.updateContext(dto);
                         //Updates due to card's effect

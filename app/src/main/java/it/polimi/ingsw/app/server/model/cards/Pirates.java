@@ -1,5 +1,6 @@
 package it.polimi.ingsw.app.server.model.cards;
 
+import it.polimi.ingsw.app.networking.EffectUpdater;
 import it.polimi.ingsw.app.server.exceptions.EmptyExc;
 import it.polimi.ingsw.app.server.exceptions.InvalidComponentExc;
 import it.polimi.ingsw.app.server.model.game.*;
@@ -18,10 +19,8 @@ import it.polimi.ingsw.app.server.model.player.PlayerColor;
 public class Pirates extends Card {
     private final List<Hit> hitPenalties;
     private final int strength;
-    private boolean hasBeenDefeated = false;
     private int count = 0;
     private int currPlayerPower = 0;
-    private final List<Component> usedDoubleCannons = new ArrayList<>();
     private Player currentPlayer = null;
     private final List<Player> losers = new ArrayList<>();
     private final HashMap<PlayerColor,Component> targets = new HashMap<>();
@@ -46,45 +45,21 @@ public class Pirates extends Card {
 
     @Override
     public void handleBatteryChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
-        context.solveChoice(player, choice, row_battery, col_battery, row_target, col_target, num);
-        if(choiceForHit){
-            if(!choice){
-                player.setShipSafe(false);
-                player.setChoiceNeeded(false);
-                return;
-            }
-            else{
-                player.setShipSafe(true);
-                player.setChoiceNeeded(false);
-            }
-            List<Player> playersInvolved = context.getPlayersInvolved();
-            playersInvolved.remove(player);
-            context.setPlayersInvolved(playersInvolved);
-            if(playersInvolved.isEmpty()){ //no more choices to make
-                effect();
-                return;
-            }
-        }
-        Optional<Component> currentDoubleCannon;
-        //player must get something within the grid
-        currentDoubleCannon = player.getShip().getFromGrid(row_target,col_target);
-        //Exceptions
-        if (currentDoubleCannon.isEmpty()) throw new EmptyExc();
-
-        if(!currentDoubleCannon.get().getComponentCode().equals("DoubleCannon")){ //the player is trying to boost is power with a wrong component
-            throw new InvalidComponentExc("Not a DoubleCannon");
-        }
-
-        if(usedDoubleCannons.contains(currentDoubleCannon.get())) throw new InvalidComponentExc("This DoubleCannon has already been used");
-        //
-        Choice.BATTERY_CHOICE.handle(game,player,choice,row_battery,col_battery,row_target,col_target,num); //use battery
-        currPlayerPower+=currentDoubleCannon.get().getPrimaryInfo();
-        usedDoubleCannons.add(currentDoubleCannon.get());
-        if(!Choice.BATTERY_CHOICE.canStillDecide(player, usedDoubleCannons)){ //if player cannot improve his strength anymore
-            context.setCurrentContextType(ContextType.CRITERION);
+        context.solveChoice(player, choice, row_battery, col_battery,row_target,col_target, num);
+        if(!choice){
+            player.setShipSafe(false);
             player.setChoiceNeeded(false);
+        }
+        else{
+            player.setShipSafe(true);
+            player.setChoiceNeeded(false);
+        }
+        List<Player> playersInvolved = context.getPlayersInvolved();
+        playersInvolved.remove(player);
+        context.setPlayersInvolved(playersInvolved);
+        if(playersInvolved.isEmpty()){ //no more choices to make
+            context.setChoice(Choice.CREW_CHOICE);
             effect();
-            return;
         }
     }
 
@@ -93,27 +68,43 @@ public class Pirates extends Card {
         if(choice){ //player wants the prize
             game.getFlightboard().moveBackward(lostDays,player.getRocket());
             player.addCredits(rewardCredits);
-            return;
+            super.reward();
         }
-        //whether the player accepts, we can now move to the next player
+        //whether the player accepts, we can now penalize loosing players (Pirates have been beaten)
         player.setChoiceNeeded(false);
-        count++;
-        resetInternalState();
-        context.setCurrentContextType(ContextType.SETUP);
-        effect();
+        if(!losers.isEmpty()){ //is there anyone that lost?
+            context.setPlayersInvolved(losers);
+            context.setCurrentContextType(ContextType.ATTACK);
+        } else {
+            context.setCurrentContextType(ContextType.END);
+            effect();
+        }
+    }
+
+    @Override
+    public void handleCrewChoice(Game game, Player player, boolean choice, int row_battery, int col_battery, int row_target, int col_target, int num) {
+        //used as "hit choice" to solve client bug
+        context.setChoice(Choice.BATTERY_CHOICE);
+        handleBatteryChoice(game,player,choice,row_battery,col_battery,row_target,col_target,num);
     }
 
     @Override
     public void setUp() {
+        currPlayerPower = 0;
         try{
             currentPlayer = game.getActive_players().get(count); //starting from the first player
         }
-        catch (IndexOutOfBoundsException e){ //every player has faced the card: time to attack losers
-            context.setPlayersInvolved(losers);
-            count=0; //used to iterate over the hit list
-            context.setCurrentContextType(ContextType.ATTACK);
-            effect();
-            return;
+        catch (IndexOutOfBoundsException e){ //nobody won: time to attack losers
+            if(!losers.isEmpty()){
+                context.setPlayersInvolved(losers);
+                count = 0; //used to iterate over the hit list
+                context.setCurrentContextType(ContextType.ATTACK);
+                return;
+            }else{ //everyone tied
+                context.setCurrentContextType(ContextType.END);
+                effect();
+                return;
+            }
         }
         //setting player involved
         List<Player> playersInvolved = new ArrayList<Player>();
@@ -128,53 +119,51 @@ public class Pirates extends Card {
     public void show() {
         HashMap<PlayerColor,Integer> results;
         results=context.evaluateCriterion();
-        currPlayerPower=results.get(currentPlayer.getRocket().getColor());
-        if(currentPlayer.getChoiceNeeded()){
-            context.setChoice(Choice.BATTERY_CHOICE);
+        EffectUpdater.setCriterionResult(results);
+        super.criterion();
+        currPlayerPower=results.get(currentPlayer.getRocket().getColor())/10;
+        if(currPlayerPower > strength){ //no need to choose, Pirates have been beaten
             context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.YESORNO_CHOICE);
+        }
+        else{
+            if(currentPlayer.getChoiceNeeded()){ //player might improveCriterion and (maybe) beat pirates or save himself
+                context.setCurrentContextType(ContextType.CHOICE);
+                context.setChoice(Choice.BATTERY_CHOICE);
+                return;
+            } else{
+                context.setCurrentContextType(ContextType.CRITERION);
+                effect();
+            }
         }
     }
 
     @Override
     public void choice() {
-        if(choiceForHit){
-            //every Player chose; compute attack result
-            choiceForHit=false;
+        if(context.getChoice().equals(Choice.BATTERY_CHOICE)){ //improve choice
+            //let's see if he managed to win/tie
+            context.setCurrentContextType(ContextType.CRITERION);
+        } else {
+            //time to actually hit
             context.setCurrentContextType(ContextType.PENALTY);
-            effect();
-            return;
         }
-        //Criterion context: player is satisfied with his strength
-        context.setCurrentContextType(ContextType.CRITERION);
         effect();
     }
 
     @Override
     public void criterion() {
-        if(currPlayerPower>strength){ //player wins
-            if(!hasBeenDefeated) { //first player to win! He can choose to take the reward
-                hasBeenDefeated = true;
-                context.setCurrentContextType(ContextType.CHOICE);
-                context.setChoice(Choice.YESORNO_CHOICE);//does the player want to claim the reward?
-                return;
-            }
-            else{  //card has already been beaten;player it's safe tho
-                count++;
-                resetInternalState();
-                context.setCurrentContextType(ContextType.SETUP);
-                effect();
-                return;
-            }
+        if(currentPlayer.getCannonPower()>strength){ //player wins with cannon power after improvement (incremented by player method improveCriterion)
+            context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.YESORNO_CHOICE);//does the player want to claim the reward?
+            return;
         }
         else{
-            if(currPlayerPower<strength) { //player loses
+            if(currentPlayer.getCannonPower()<strength) { //player loses
                 losers.add(currentPlayer);
             }
             //in both cases (tie or loss) we move to the next player
             count++;
-            resetInternalState();
             context.setCurrentContextType(ContextType.SETUP);
-            effect();
         }
     }
 
@@ -182,68 +171,74 @@ public class Pirates extends Card {
     @Override
     public void attack() {
         try{
-            Hit currentHit = hitPenalties.get(count);
+            targets.clear(); //cyclic reset after penalty
+            choiceForHit = true;
+            context.setPlayersInvolved(losers);
+            Hit currentHit = hitPenalties.get(count++);
             context.setIncomingHit(currentHit);
-            List<Player> choosers = new ArrayList<>();
-            int dices_result = context.getPlayersInvolved().getFirst().rollDices();
-            for (Player player : context.getPlayersInvolved()) { //todo: might be synchronized
-                Optional<Component> target = currentHit.getOrientation().getHitComponent(player.getShip(),dices_result); //todo: implement in player/ship
+            List<Player> choosing = new ArrayList<>();
+            boolean sent = false;
+            int dices_result = context.getPlayersInvolved().getFirst().rollDices();//all the active players are facing the hit in principle
+            System.out.println("dices_result: " + dices_result); //server print for logging
+            ArrayList<Player> playersInvolved = new ArrayList<>(losers);
+            for (Player player : playersInvolved) {
+                Optional<Component> target = currentHit.getOrientation().getHitComponent(player.getShip(),dices_result);
                 if(target.isEmpty()) player.setShipSafe(true); //if the hit missed, the player is safe
                 else{
                     targets.put(player.getRocket().getColor(),target.get());
-                    if(currentHit.requiresChoice(player,target.get())) {
-                        choiceForHit = true;
-                        choosers.add(player);
+                    if(currentHit.requiresChoice(player,target.get())) { //this method sets choiceNeeded and shipSafe for player
+                        sent = true;
+                        choosing.add(player);
                     }
                 }
             }
-            if(choiceForHit){
-                //set involved players: who has a choice? Only player with choiceNeeded (set by the hit method)
-                context.setPlayersInvolved(choosers);
+            EffectUpdater.setHitComponent(targets);
+            super.attack(); //observer
+            if(sent){ //is there anyone with a choice?
+                //set involved players: who has a choice?
+                context.setPlayersInvolved(choosing);
                 context.setCurrentContextType(ContextType.CHOICE);
-                context.setChoice(Choice.BATTERY_CHOICE);
+                context.setChoice(Choice.CREW_CHOICE); //used as "hit" choice
                 return;
             }
             else{ //no one has to choose
                 context.setCurrentContextType(ContextType.PENALTY);
-                effect();
+                context.setPlayersInvolved(playersInvolved);
             }
         }
         catch (IndexOutOfBoundsException e){ //Every hit has been processed
             context.setCurrentContextType(ContextType.END);
+            effect();
         }
 
     }
 
     @Override
     public void penalty() {
+            super.penalty();
+            List<Player> playersInvolved = new ArrayList<>();
+            for(Player player: losers){
+                if(!player.getShipSafe()){ //if he is safe
+                    playersInvolved.add(player);  //it's not involved in the penalization
+                }
+            }
             context.setCurrentPenalty(new Penalty(game,0,targets, PenaltyType.HIT,null));
-            context.setPlayersInvolved(losers);
+            context.setPlayersInvolved(playersInvolved);
+            context.setCurrentContextType(ContextType.ATTACK); //where I want to go back after validation (included in applyPenalty)
             context.applyPenalty();
-            //Reset
-            targets.clear();
-            losers.clear();
-            //Next hit
-            count++;
-            context.setCurrentContextType(ContextType.ATTACK);
-            effect();
     }
 
     @Override
     public void end() {
-        for (Player player : game.getActive_players()){
-            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0 || player.isLapped(game.getActive_players().size())){
+        super.end();
+        List<Player> totalPlayers = new ArrayList<>(game.getActive_players());
+        for (Player player : totalPlayers) {
+            if(player.computeCriterion(CriterionType.CREW_NUMBER)==0||player.isLapped(game.getActive_players().size())){
                 game.handleLoss(player.getRocket().getColor());
             }
         }
-        context.reset();
-        //todo: logic for game-state system
-    }
-
-    public void resetInternalState(){
-        currPlayerPower=0;
-        usedDoubleCannons.clear();
-        currentPlayer=null;
+        game.orderActivePlayers();
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override

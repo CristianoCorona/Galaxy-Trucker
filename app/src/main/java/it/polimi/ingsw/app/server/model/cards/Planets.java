@@ -38,18 +38,22 @@ public class Planets extends Card {
     @Override
     public void handleLandingPlanetChoice (Game game, Player player,boolean choice, int row_battery,
                                            int col_battery, int row_target, int col_target, int num){
-        if (choice && num >= 0 && num < planets.size()) {
+        if ( num >= 0 && num < planets.size()) {
             Planet target = planets.get(num);
             if (target.getPlayer().isEmpty()) {
                 target.setPlayer(player);
                 landedPlayers.add(player);
-                context.setCurrentReward(target.getGoods());        //if landed->get rewards
+                context.setCurrentReward(target.getGoods());//if landed->get rewards
+                context.setChoice(Choice.GOODS_CHOICE);
+                return;
             }
+            else {
+                throw new IllegalStateException("This planet is already occupied");
+            }
+        } else{
+            throw new IllegalStateException("Invalid index");
         }
-        player.setChoiceNeeded(false);
-        count++;
-        context.setCurrentContextType(ContextType.SETUP);
-        effect();
+
     }
 
     @Override
@@ -63,21 +67,31 @@ public class Planets extends Card {
     public void setUp () {
         try {
             List<Player> involvedPlayers = new ArrayList<>();
-            currPlayer = game.getActive_players().get(count);
+            currPlayer = game.getActive_players().get(count++);
             involvedPlayers.add(currPlayer);
             context.setPlayersInvolved(involvedPlayers);
             context.setCurrentContextType(ContextType.SHOW);
+            context.setAvailablePlanets(planets);
             effect();
         } catch (IndexOutOfBoundsException e) {
-            context.setCurrentContextType(ContextType.PENALTY);
+            context.setCurrentContextType(ContextType.REWARD);
             effect();
         }
     }
 
     @Override
     public void show () {
-        context.setCurrentContextType(ContextType.CHOICE);
-        context.setChoice(Choice.LANDINGPLANET_CHOICE);
+        if(currPlayer.getShip().getComponents_map().containsKey("CargoHold")||currPlayer.getShip().getComponents_map().containsKey("SpecialCargoHold")){
+            context.setCurrentContextType(ContextType.CHOICE);
+            context.setChoice(Choice.LANDINGPLANET_CHOICE);
+            currPlayer.setChoiceNeeded(true);
+            return;
+        }
+        else{ //no cargo -> skip
+            context.setCurrentContextType(ContextType.SETUP);
+            effect();
+        }
+
     }
 
     @Override
@@ -90,29 +104,41 @@ public class Planets extends Card {
 
     @Override
     public void choice () {
+        //Player doesn't want to land
+        currPlayer.setChoiceNeeded(false);
+        context.setCurrentContextType(ContextType.SETUP);
+        effect();
     }
 
     @Override
     public void penalty () {
-        Collections.reverse(landedPlayers);
-        context.setPlayersInvolved(landedPlayers);
-        context.setCurrentPenalty(new Penalty(game, lostDays, null, PenaltyType.FLIGHT_DAYS,null));
-        context.applyPenalty();
         context.setCurrentContextType(ContextType.END);
+        effect();
     }
 
     @Override
     public void reward () {
+        super.penalty();
+        Collections.reverse(landedPlayers);
+        context.setPlayersInvolved(landedPlayers);
+        context.setCurrentPenalty(new Penalty(game, lostDays, null, PenaltyType.FLIGHT_DAYS,null));
+        context.applyPenalty();
+        game.orderActivePlayers();
+        context.setCurrentContextType(ContextType.PENALTY);
     }
 
     @Override
     public void end () {
+        super.end();
+        List<Player> lostPlayers = new ArrayList<>();
         for (Player player : game.getActive_players()) {
             if (player.isLapped(game.getActive_players().size())) {
-                game.handleLoss(player.getRocket().getColor());
+                lostPlayers.add(player);
             }
         }
-        game.orderActivePlayers();
-        context.reset();
+        for(Player player : lostPlayers){
+            game.handleLoss(player.getRocket().getColor());
+        }
+        game.getCurr_state().advanceAndStart(game);
     }
 }

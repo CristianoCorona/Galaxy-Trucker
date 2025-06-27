@@ -131,13 +131,13 @@ public class LightAbandonedStation extends  LightCard {
         System.out.println("Would you like to take/leave some goods?");
         // display what you can find!
         System.out.println("* Take -> type \" T <index> <row> <col> \" to put good in #index in cargo (row, col)");
-        System.out.println("* Leave -> type \" L <row> <col> <Index>\" to leave #index good from cargo (row,col)");
+        System.out.println("* Leave -> type \" L <row> <col> <Index>\" to leave #index (starting from 0) good from cargo (row,col)");
         System.out.println("* Finish ->  type \"next\" ");
         ResolvingCard.setReady();
     }
 
     @Override
-    public void handleGoodsChoice(String input) { // todo execute commands
+    public void handleGoodsChoice(String input) {
         String[] parts = input.trim().split("\\s+");
         if (parts.length == 0) return;
 
