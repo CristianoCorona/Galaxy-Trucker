@@ -6,6 +6,9 @@ import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.states.Flight;
+import it.polimi.ingsw.app.client.TUI.states.PreparingFlight;
+import it.polimi.ingsw.app.client.TUI.states.Validation;
 import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
@@ -253,8 +256,19 @@ public class AssemblingController  extends GUIview implements Initializable {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
             //controller factory nella speranza che risolva problemi (chatGpt)
             loader.setControllerFactory(clazz->{
-                if(clazz==ValidationController.class){
-                    return new ValidationController(client,model,color,stage);
+                if(clazz==ValidationController.class || clazz==PreparingFlightController.class ){       //todo anche flight
+                    switch (game.getState()){
+                        case VALIDATION -> {
+                            return new ValidationController(client,model,color,stage);
+                        }
+                        case PREPARING_FLIGHT -> {
+                            return new PreparingFlightController(client,model,color,stage);
+                        }
+                        case FLIGHT ->  {
+                            ///return new FlightController(client,model,color,stage); todo
+                        }
+//                        default -> {return new ValidationController(client,model,color,stage);} //TODO Shouldn't happen
+                    }
                 }else{
                     try {
                         return clazz.getDeclaredConstructor().newInstance();
@@ -262,6 +276,7 @@ public class AssemblingController  extends GUIview implements Initializable {
                         throw new RuntimeException(e);
                     }
                 }
+                return new ValidationController(client,model,color,stage);
             });
 
             Parent root = loader.load();
@@ -344,7 +359,6 @@ public class AssemblingController  extends GUIview implements Initializable {
 
     @Override
     public void waitState() {
-        System.out.println("waitState");
         Platform.runLater(() -> {
             // nope assembly
             drawNextBtn.setDisable(true);

@@ -6,14 +6,21 @@ import it.polimi.ingsw.app.client.LightModel.component.LightComponent;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.TUI.core.TUIState;
+import it.polimi.ingsw.app.client.TUI.states.Flight;
+import it.polimi.ingsw.app.client.TUI.states.PreparingFlight;
+import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
+import it.polimi.ingsw.app.server.model.game.State;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -170,11 +177,7 @@ public class ValidationController  extends GUIview implements Initializable {
 
     public void display() {
         Platform.runLater(() -> {
-
                 drawShip(color);
-
-
-
         });
 
     }
@@ -208,6 +211,52 @@ public class ValidationController  extends GUIview implements Initializable {
             case YELLOW -> javafx.scene.paint.Color.GOLD;
         };
     }
+
+    public View advance() {
+        System.out.println("advance");
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/PreparingFlightView.fxml"));
+            //controller factory nella speranza che risolva problemi (chatGpt)
+            loader.setControllerFactory(clazz->{
+                if(clazz==PreparingFlightController.class){     //todo flight
+
+                    if(game.getState().equals(State.PREPARING_FLIGHT)){
+                        return new PreparingFlightController(client,model, color, stage);
+                    }
+                    else if(game.getState().equals(State.FLIGHT)){
+                        System.out.println("Flight okkk2");
+                       /// return new FlightController(client,model, color, stage); todo
+                    }
+                    else
+                        throw new IllegalStateException();
+                    return new PreparingFlightController(client,model,color,stage);
+                }else{
+                    try {
+                        return clazz.getDeclaredConstructor().newInstance();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+            });
+
+            Parent root = loader.load();
+            stage.getScene().setRoot(root);
+            stage.getScene().setRoot(root);
+            return loader.getController();
+
+        } catch (Exception e) {
+            displayException(e);
+            return this;
+        }
+//        return null;
+    }
+
+    public void waitState() {
+        Platform.runLater(() -> {
+            drawShip(color);
+        });
+    }
+
 
 
 }

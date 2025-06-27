@@ -7,7 +7,7 @@
 <?import javafx.scene.control.Label?>
 <BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="it.polimi.ingsw.app.client.GUI.controllers.ValidationController"
-            stylesheets="@../css/assembly.css"
+            stylesheets="@../css/validation.css"
             styleClass="main-bg">
 
     <!--Center: ship-->
