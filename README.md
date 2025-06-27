@@ -20,6 +20,15 @@
 Software Engineering project 2025  
 This project is a Java-based implementation of the table game **Galaxy Trucker** developed at Politecnico di Milano
 
+## Instructions
+This game works in a LAN connection between the devices. We suggest connecting to the same wi-fi network or use hotspot.
+To play the game browse to the "app" folder containing tha jar in terminal and type:
+- Server ->  java -jar target/app-1.0-SNAPSHOT.jar server <rmi_port> <socket_port>
+- Client ->  java -jar target/app-1.0-SNAPSHOT.jar client <rmi/socket> <server_ip> <rmi_port/socket_port> <tui/gui>
+
+*note: to get the server_ip run on the machine this commands:
+- Linux -> ip addr
+- Windows -> ipconfig 
 
 ### Development Tools
 **IDE**: IntelliJ IDEA <br>
