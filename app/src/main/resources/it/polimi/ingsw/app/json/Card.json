@@ -28,7 +28,7 @@
     "name": "Pirates",
     "firstFlight": false,
     "level": 1,
-    "lostDays": 0,
+    "lostDays": 1,
     "rewardCredits": 4,
     "lostThings": 0,
     "hitPenalties": [
@@ -641,7 +641,7 @@
     "lostDays": 1,
     "rewardCredits": 6,
     "lostThings": 4,
-    "image": "GT-cards-II-IT_0117.jpg"
+    "image": "GT-cards_II-IT_0117.jpg"
   },
   {
     "name": "AbandonedShip",

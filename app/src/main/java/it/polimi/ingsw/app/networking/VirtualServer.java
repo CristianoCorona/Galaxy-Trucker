@@ -38,4 +38,5 @@ public interface VirtualServer {
     void handleGoodsChoiceTake(PlayerColor color, int index, int row, int col) throws IOException;
     void handleGoodsChoiceLeave(PlayerColor color, int row, int col, int index) throws IOException;
     void handlePlanetChoice(PlayerColor color, int idx) throws IOException;
+    void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num) throws IOException; //generic to leverage visitor
 }

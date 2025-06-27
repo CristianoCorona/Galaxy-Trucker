@@ -121,7 +121,7 @@ public abstract class Game{
         checkInputPlayer(color);
         Player target = starting_player.get(color);
 
-        if(!curr_state.equals(State.VALIDATION)){ //TODO aggiunta
+        if(!curr_state.equals(State.VALIDATION)){
             throw new InvalidStateExc();
         }
 
@@ -145,16 +145,12 @@ public abstract class Game{
                 if(curr_state == State.VALIDATION && prev_state == State.RESOLVING_CARD) { // general validation
                     if (curr_state.canAdvance(this)) {
                         curr_state = prev_state;
-                        prev_state = State.VALIDATION; //TODO cambiato
+                        prev_state = State.VALIDATION;
                         context.getCurrentCard().effect(); // Incrementing counter (ex: counter for current meteor)
                     }
                 }
             }
         }
-        /*else{
-            updatePreviousState();  TODO per me va commentata, parlane con Lori
-            setState(State.VALIDATION);
-        }*/
     }
 
     /***SET_UP***/
@@ -339,11 +335,10 @@ public abstract class Game{
         Card curr_card = flightboard.getPlayDeck().pop();
         this.prev_state = State.FLIGHT;
         this.curr_state = State.RESOLVING_CARD;
-        context.setCurrentCard(curr_card); //todo:maybe it can be removed here (done by cards) or removed in cards
+        context.setCurrentCard(curr_card);
         curr_card.effect();
     }
 
-    //TODO: TESTING
     public void effect(PlayerColor color) throws IllegalArgumentException, InvalidStateExc{
         checkInputPlayer(color);
         Player target =  starting_player.get(color);
@@ -356,8 +351,6 @@ public abstract class Game{
 
         context.getCurrentCard().effect();
 
-        if(curr_state.canAdvance(this))
-            curr_state.advanceAndStart(this);
     }
 
     public void improveCriterion(PlayerColor color, int row_bat, int col_bat, int row_comp, int col_comp) throws NoMoreToRemoveExc, InvalidStateExc {

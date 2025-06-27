@@ -33,6 +33,7 @@ public class LightOpenSpace extends LightCard{
         ResolvingCard.setReady();
         //Stampa della potenza corrente
         ShipTUI.drawShip(game.getPlayerFromColor(view.getClient().getMyColor()).getShip()); //Draw yous ship, eventually we could print a list or something better
+        System.out.println("Your current power: "+ game.getPlayerFromColor(view.getClient().getMyColor()).getValueFromCriterion(game.getContext().getCurrentCriterion()));
         System.out.println(TerminalHelper.ANSI_MAGENTA + "You could improve your Engine Power by using batteries" + TerminalHelper.ANSI_RESET);
         System.out.println("  I r_bat col_bat r_doubleEng c_doubleEng       -> improve");
         System.out.println("               next                             -> I'm satisfied");

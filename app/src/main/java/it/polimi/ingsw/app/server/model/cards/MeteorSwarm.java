@@ -93,7 +93,7 @@ public class MeteorSwarm extends Card {
         List<Player> choosing = new ArrayList<>();
         boolean sent = false;
         int dices_result = context.getPlayersInvolved().getFirst().rollDices();//all the active players are facing the hit in principle
-        System.out.println("dices_result: " + dices_result); //TODO per debugging lo stampiamo nel server
+        System.out.println("dices_result: " + dices_result); //server print for logging
         ArrayList<Player> playersInvolved = new ArrayList<>(game.getActive_players());
         for (Player player : playersInvolved) {
             Optional<Component> target = currentMeteor.getOrientation().getHitComponent(player.getShip(),dices_result);
@@ -152,6 +152,7 @@ public class MeteorSwarm extends Card {
             }
         }
         game.orderActivePlayers();
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override
