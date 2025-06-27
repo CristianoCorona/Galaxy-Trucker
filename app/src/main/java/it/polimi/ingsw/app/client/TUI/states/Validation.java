@@ -97,7 +97,11 @@ public class Validation extends TUIState {
         else if(game.getState().equals(State.FLIGHT)){
             return new Flight(model,playerColor,client);
         }
-        else
+        else if(game.getState().equals(State.RESOLVING_CARD)){
+            return new ResolvingCard(model,playerColor,client);
+        } else if(game.getState().equals(State.ENDGAME)){
+            return new EndGame(model,playerColor,client);
+        } else
             throw new IllegalStateException();
     }
 }

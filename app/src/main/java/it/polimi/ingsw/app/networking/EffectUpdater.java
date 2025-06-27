@@ -57,7 +57,7 @@ public class EffectUpdater {
         }
     }
 
-    public void updateAttack(){ //TODO forse non è necessario
+    public void updateAttack(){
         //aggiorna components target
         Map<PlayerColor,Integer[]> dtoHitComponent = new HashMap<>();
         for(PlayerColor col : hitComponent.keySet()){
@@ -147,7 +147,6 @@ public class EffectUpdater {
             try {
                 client.updateRocketPositions(rocketPositions);
                 client.updateCredits(credits);
-                //TODO ragiona con i goods! In teoria c'è la goods choice di mezzo -> l'update arriva a seguito di quello
             } catch (IOException e){
                 throw new RuntimeException(e);
             }
@@ -157,18 +156,20 @@ public class EffectUpdater {
     public void updateEnd(){ //TODO aggiorna con i giocatori che hanno perso
 
         Map <PlayerColor,Integer[]> rocketPositions = new HashMap<>(); //if anyone ahs lost, he has been removed from board
-
-        for (Player player : game.getActive_players()){
+        Map <PlayerColor, Integer > credits = new HashMap<>(); //if a player lost, his goods are sold
+        for (Player player : game.getStarting_player().values()){
             Integer[] pos_arr = new Integer[2]; //Array containing 1) rocket position on the board 2)player position in the game
             pos_arr[0] = player.getRocket().getPosition();
             pos_arr[1] = player.getPosition();
             rocketPositions.put(player.getRocket().getColor(), pos_arr);
+            credits.put(player.getRocket().getColor(), player.getCredits());
         }
 
         for(VirtualClient client : clients){
             try {
                 client.updatePlayers(game.getActive_players().stream().map(p -> p.getRocket().getColor()).toList());
                 client.updateRocketPositions(rocketPositions);
+                client.updateCredits(credits);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

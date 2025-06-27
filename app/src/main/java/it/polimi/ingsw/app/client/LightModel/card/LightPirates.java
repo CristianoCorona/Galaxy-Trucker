@@ -105,7 +105,7 @@ public class LightPirates extends LightCard{
         }
         else if(parts[0].toUpperCase().equals("N") && parts.length == 1){
             try {
-                view.getClient().useBatteryForHit(view.getClient().getMyColor(), false, 0, 0);//TODO logic to force effect (maybe?). We surely need to handle the callback notification
+                view.getClient().handleChoice(view.getClient().getMyColor(), false, 0, 0, 0 , 0, 0);
             } catch (IOException e) {
                 view.getClient().displayException(e);
             }

@@ -152,13 +152,13 @@ public class Pirates extends Card {
 
     @Override
     public void criterion() {
-        if(currPlayerPower>strength){ //player wins
+        if(currentPlayer.getCannonPower()>strength){ //player wins with cannon power after improvement (incremented by player method improveCriterion)
             context.setCurrentContextType(ContextType.CHOICE);
             context.setChoice(Choice.YESORNO_CHOICE);//does the player want to claim the reward?
             return;
         }
         else{
-            if(currPlayerPower<strength) { //player loses
+            if(currentPlayer.getCannonPower()<strength) { //player loses
                 losers.add(currentPlayer);
             }
             //in both cases (tie or loss) we move to the next player
