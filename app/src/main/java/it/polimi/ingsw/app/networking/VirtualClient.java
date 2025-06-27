@@ -16,7 +16,6 @@ public interface VirtualClient {
     void reportError(String error_message) throws IOException;
     void reportRejoinedLobby(String nickname) throws IOException;
 
-
     void updateState(State newState) throws IOException;
     void initScryDecks(List<List<String>> scryDecks) throws IOException;
     //assembling

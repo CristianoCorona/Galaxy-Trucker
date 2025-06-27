@@ -17,7 +17,7 @@ import java.io.IOException;
 import java.rmi.RemoteException;
 import java.util.*;
 
-public abstract class Server implements VirtualServer{
+public abstract class Server implements VirtualServer {
     static protected final Controller controller = new Controller();
     static protected final HashMap<String,VirtualClient> clients = new HashMap<>();
     static protected PlayerColor hostColor;
@@ -65,7 +65,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(nickname).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -102,7 +107,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(nickname).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -125,7 +135,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -148,7 +163,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -208,7 +228,12 @@ public abstract class Server implements VirtualServer{
                     try {
                         client.reportError(e.getMessage());
                     } catch (IOException exc) {
-                        //disconnection
+                        System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                        try {
+                            Thread.sleep(5000);
+                        } catch (InterruptedException t) {
+                        }
+                        System.exit(1);
                     }
                 }
             }
@@ -235,7 +260,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -258,7 +288,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -281,7 +316,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -306,7 +346,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -330,7 +375,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -352,7 +402,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -376,7 +431,12 @@ public abstract class Server implements VirtualServer{
             try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
         }
     }
@@ -428,7 +488,12 @@ public abstract class Server implements VirtualServer{
                 try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
             }
             }
         }
@@ -476,7 +541,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 }catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }
@@ -505,7 +575,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 }catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }
@@ -531,7 +606,12 @@ public abstract class Server implements VirtualServer{
                 try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
             }
             }
         }
@@ -560,7 +640,12 @@ public abstract class Server implements VirtualServer{
                 try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
             }
             }
         }
@@ -589,7 +674,12 @@ public abstract class Server implements VirtualServer{
                 try {
                 clients.get(colorToNick.get(color)).reportError(e.getMessage());
             }catch (IOException exc) {
-                //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
             }
             }
         }
@@ -617,7 +707,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 } catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }
@@ -647,7 +742,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 } catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }
@@ -676,7 +776,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 } catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }
@@ -703,7 +808,12 @@ public abstract class Server implements VirtualServer{
                 try {
                     clients.get(colorToNick.get(color)).reportError(e.getMessage());
                 } catch (IOException exc) {
-                    //disconnection
+                    System.out.println("Connextion lost, one client whent bye bye. Sayonara in 5 seconds");
+                    try {
+                        Thread.sleep(5000);
+                    } catch (InterruptedException t) {
+                    }
+                    System.exit(1);
                 }
             }
         }

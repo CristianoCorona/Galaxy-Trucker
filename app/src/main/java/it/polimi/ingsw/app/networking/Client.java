@@ -106,7 +106,6 @@ public abstract class Client implements VirtualClient, VirtualServer {
             this.nickname = nickname;
         }
         catch(Exception e) {
-
         }
     }
 
@@ -116,7 +115,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.createGame(gameType, nickname, color);
                 myColor = color;
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -128,7 +136,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
             try {
                 server.joinGame(nickname, color);
                 myColor = color;
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);;
             }
         });
@@ -139,7 +156,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.startGame();
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -150,7 +176,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSecretComponent(myColor);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -161,7 +196,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.pickSeenComponent(myColor,idx);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -198,7 +242,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.weldComponent(myColor, x, y, orientation);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (RuntimeException e) {
                 view.handleException(e);
             }
         });
@@ -209,7 +262,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.componentToSideboard(myColor);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -220,7 +282,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.componentFromSideboard(myColor, index);
-            } catch (Exception e) {
+            }
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -231,7 +302,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.discartComponent(myColor);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -242,7 +322,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.flipHourglass(myColor);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -253,7 +342,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.scryDeck(myColor, index);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -264,7 +362,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.stopScrying(myColor);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -275,7 +382,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.placeRocket(myColor, position);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -286,7 +402,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try {
                 server.destroyComponent(color, x, y);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -297,7 +422,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try{
                 server.addCrewmates(color, row, col, type);
-            } catch (IOException e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -308,7 +442,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(()-> {
             try{
                 server.drawCard(color);
-            } catch (IOException e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -319,7 +462,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.effect(color);
-            } catch (IOException e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);            }
         });
     }
@@ -329,7 +481,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.improveCriterion(color, row_bat, col_bat, row_comp, col_comp);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);
             }
         });
@@ -340,7 +501,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.handleCrewChoice(color,row,col,num);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);             }
         });
     }
@@ -350,7 +520,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.useBatteryForHit(color,choice,row,col);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);             }
         });
     }
@@ -360,7 +539,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.handleGoodsChoiceTake(color, index, row, col);;
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);             }
         });
     }
@@ -370,7 +558,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         serverQueue.add(() -> {
             try{
                 server.handleGoodsChoiceLeave(color, row, col, index);
-            } catch (Exception e) {
+            } 
+            catch (IOException i) {
+                view.handleException(new Exception("Connextion lost, server whent bye bye. Sayonara in 5 seconds"));
+                try {
+                    Thread.sleep(5000);
+                } catch (InterruptedException t) {
+                }
+                System.exit(1);
+            }
+            catch (Exception e) {
                 view.handleException(e);             }
         });
     }
