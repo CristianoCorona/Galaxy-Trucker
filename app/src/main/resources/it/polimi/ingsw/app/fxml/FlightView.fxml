@@ -28,9 +28,17 @@
 
     <!-- Parte bassa: bottone + stato -->
     <bottom>
-        <HBox alignment="CENTER" spacing="20" style="-fx-padding: 10px;">
-            <Label fx:id="statusLabel2" style="-fx-text-fill: white; -fx-font-size: 14px;" />
-            <Button fx:id="drawCardButton" onAction="#handleDrawCard" text="Draw Card" style="-fx-font-size: 14px; -fx-background-color: #8a2be2; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8px;" />
-        </HBox>
+
+            <HBox alignment="CENTER_RIGHT" spacing="15" style="-fx-padding: 10px;">
+                <HBox alignment="CENTER_LEFT" spacing="15" HBox.hgrow="ALWAYS">
+                    <Label text="Players:" styleClass="section-label"/>
+                    <HBox fx:id="playerListBox" spacing="10"/>
+                </HBox>
+                <Label fx:id="statusLabel2" style="-fx-text-fill: white; -fx-font-size: 14px;"/>
+                <Button fx:id="drawCardButton" onAction="#handleDrawCard" text="Draw Card" style="-fx-font-size: 14px; -fx-background-color: #8a2be2; -fx-text-fill: white; -fx-padding: 8px 16px; -fx-background-radius: 8px;"/>
+            </HBox>
+
+
+
     </bottom>
 </BorderPane>

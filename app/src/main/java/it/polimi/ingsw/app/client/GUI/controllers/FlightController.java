@@ -47,6 +47,7 @@ public class FlightController extends GUIview implements Initializable {
     @FXML private StackPane flightboardContainer;
     @FXML private ImageView flightboardImage;
     @FXML private Pane flightboardPane;
+    @FXML private HBox playerListBox;
 
     private PlayerColor color;
     private ModelUpdater model;
@@ -92,6 +93,8 @@ public class FlightController extends GUIview implements Initializable {
         shipGrid.setHgap(0);
         shipGrid.setVgap(0);
         shipGrid.setPadding(Insets.EMPTY);
+
+        refreshPlayerList();
     }
 
 
@@ -314,22 +317,22 @@ public class FlightController extends GUIview implements Initializable {
         try {
             FXMLLoader loader;
             switch (game.getState()){
-//                case RESOLVING_CARD -> {
-//                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
-//                    loader.setControllerFactory(clazz-> {
-//                        if(clazz==ValidationController.class){
-//                            return new ValidationController(client,model,color,stage);
-//                        } else{
-//                            try {
-//                                return clazz.getDeclaredConstructor().newInstance();
-//                            } catch (Exception e) {
-//                                throw new RuntimeException(e);
-//                            }
-//                        }
-//
-//                    });
-//
-//                }
+                case RESOLVING_CARD -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/resolvingCardView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==ResolvingCardController.class){
+                            return new ResolvingCardController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                    });
+
+                }
                 case ENDGAME-> {
                     loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/EndGameView.fxml"));
                     loader.setControllerFactory(clazz-> {
@@ -360,4 +363,26 @@ public class FlightController extends GUIview implements Initializable {
         }
 //        return null;
     }
+
+    private void refreshPlayerList() {
+        playerListBox.getChildren().clear();
+        for (LightPlayer p : game.getActive_players()) {
+            Circle token = new Circle(10, toFx(p.getColor()));
+            Label name = new Label(p.getNickname());
+            name.setStyle("-fx-text-fill: white; -fx-font-size:14px;");
+            name.setOnMouseClicked(e -> {drawShip(p.getColor());});
+            HBox hb = new HBox(5, token, name);
+            playerListBox.getChildren().add(hb);
+        }
+    }
+    private javafx.scene.paint.Color toFx(PlayerColor pc) {
+        return switch(pc) {
+            case RED    -> javafx.scene.paint.Color.CRIMSON;
+            case GREEN  -> javafx.scene.paint.Color.LIMEGREEN;
+            case BLUE   -> javafx.scene.paint.Color.DODGERBLUE;
+            case YELLOW -> javafx.scene.paint.Color.GOLD;
+        };
+    }
+
+
 }
