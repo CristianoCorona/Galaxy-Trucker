@@ -6,14 +6,17 @@ import it.polimi.ingsw.app.client.LightModel.component.LightType;
 import it.polimi.ingsw.app.client.LightModel.game.LightGame;
 import it.polimi.ingsw.app.client.LightModel.player.LightPlayer;
 import it.polimi.ingsw.app.client.ModelUpdater;
+import it.polimi.ingsw.app.client.View;
 import it.polimi.ingsw.app.networking.Client;
 import it.polimi.ingsw.app.server.model.components.Type;
 import it.polimi.ingsw.app.server.model.player.PlayerColor;
 import javafx.application.Platform;
 import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
 import javafx.fxml.Initializable;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
@@ -151,9 +154,7 @@ public class PreparingFlightController extends GUIview implements Initializable 
 
         humanBtn.setOnAction(e -> {
             int type = Type.HUMAN.ordinal();
-            System.out.println("tryHuman");
             try {
-                System.out.println("human");
                 client.addCrewmates(color,row, col,type);
             } catch (Exception ex) {
                 displayException(ex);
@@ -180,5 +181,42 @@ public class PreparingFlightController extends GUIview implements Initializable 
         layout.getChildren().addAll(label, humanBtn, purpleBtn, orangeBtn);
         popup.setScene(new Scene(layout));
         popup.show();
+    }
+
+    public View advance() {
+        try {
+            FXMLLoader loader;
+            loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/FlightView.fxml"));
+            loader.setControllerFactory(clazz-> {
+                if(clazz==FlightController.class){
+                    System.out.println("................");
+                    return new FlightController(client,model,color,stage);
+                } else{
+                    try {
+                        return clazz.getDeclaredConstructor().newInstance();
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                }
+
+            });
+
+
+            Parent root = loader.load();
+            stage.getScene().setRoot(root);
+            stage.getScene().setRoot(root);
+            return loader.getController();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            displayException(e);
+            return this;
+        }
+    }
+
+    public void waitState() {
+        Platform.runLater(() -> {
+            drawShip(color);
+        });
     }
 }

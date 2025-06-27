@@ -253,32 +253,56 @@ public class AssemblingController  extends GUIview implements Initializable {
     @Override
     public View advance() {
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
-            //controller factory nella speranza che risolva problemi (chatGpt)
-            loader.setControllerFactory(clazz->{
-                if(clazz==ValidationController.class || clazz==PreparingFlightController.class ){       //todo anche flight
-                    switch (game.getState()){
-                        case VALIDATION -> {
+            FXMLLoader loader;
+            switch (game.getState()){
+                case VALIDATION -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/ValidationView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==ValidationController.class){
                             return new ValidationController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
                         }
-                        case PREPARING_FLIGHT -> {
-                            return new PreparingFlightController(client,model,color,stage);
-                        }
-                        case FLIGHT ->  {
-                            ///return new FlightController(client,model,color,stage); todo
-                        }
-//                        default -> {return new ValidationController(client,model,color,stage);} //TODO Shouldn't happen
-                    }
-                }else{
-                    try {
-                        return clazz.getDeclaredConstructor().newInstance();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
-                }
-                return new ValidationController(client,model,color,stage);
-            });
 
+                    });
+
+                }
+                case PREPARING_FLIGHT -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/PreparingFlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==PreparingFlightController.class){
+                            return new PreparingFlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                    });
+                }
+                case FLIGHT ->  {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/FlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==FlightController.class){
+                            return new FlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+
+                    });
+                }
+                default -> {return new ValidationController(client,model,color,stage);}
+            }
             Parent root = loader.load();
             stage.getScene().setRoot(root);
             stage.getScene().setRoot(root);

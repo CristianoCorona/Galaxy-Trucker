@@ -213,42 +213,51 @@ public class ValidationController  extends GUIview implements Initializable {
     }
 
     public View advance() {
-        System.out.println("advance");
         try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/PreparingFlightView.fxml"));
-            //controller factory nella speranza che risolva problemi (chatGpt)
-            loader.setControllerFactory(clazz->{
-                if(clazz==PreparingFlightController.class){     //todo flight
+            FXMLLoader loader;
+            switch (game.getState()){
+                    case PREPARING_FLIGHT -> {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/PreparingFlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==PreparingFlightController.class){
+                            return new PreparingFlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
 
-                    if(game.getState().equals(State.PREPARING_FLIGHT)){
-                        return new PreparingFlightController(client,model, color, stage);
-                    }
-                    else if(game.getState().equals(State.FLIGHT)){
-                        System.out.println("Flight okkk2");
-                       /// return new FlightController(client,model, color, stage); todo
-                    }
-                    else
-                        throw new IllegalStateException();
-                    return new PreparingFlightController(client,model,color,stage);
-                }else{
-                    try {
-                        return clazz.getDeclaredConstructor().newInstance();
-                    } catch (Exception e) {
-                        throw new RuntimeException(e);
-                    }
+                    });
                 }
-            });
+                case FLIGHT ->  {
+                    loader = new FXMLLoader(getClass().getResource("/it/polimi/ingsw/app/fxml/FlightView.fxml"));
+                    loader.setControllerFactory(clazz-> {
+                        if(clazz==FlightController.class){
+                            return new FlightController(client,model,color,stage);
+                        } else{
+                            try {
+                                return clazz.getDeclaredConstructor().newInstance();
+                            } catch (Exception e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
 
+                    });
+                }
+                default -> {return new PreparingFlightController(client,model,color,stage);}
+            }
             Parent root = loader.load();
             stage.getScene().setRoot(root);
             stage.getScene().setRoot(root);
             return loader.getController();
 
         } catch (Exception e) {
+            e.printStackTrace();
             displayException(e);
             return this;
         }
-//        return null;
     }
 
     public void waitState() {
