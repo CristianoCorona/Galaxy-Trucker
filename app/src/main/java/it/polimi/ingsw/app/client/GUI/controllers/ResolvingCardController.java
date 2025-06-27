@@ -31,6 +31,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.ResourceBundle;
 
+/**
+ * Controller class for handling the "Resolving Card" view in the game. This class
+ * provides methods for interactive GUI updates, such as displaying cards, updating ships,
+ * and transitioning between different game views. It extends the {@code GUIview} and
+ * implements the {@code Initializable} interface to provide functionality when initializing
+ * the related GUI components.
+ */
 public class ResolvingCardController extends GUIview implements Initializable {
 
     @FXML
