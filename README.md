@@ -30,12 +30,12 @@ This project is a Java-based implementation of the table game **Galaxy Trucker**
 
 | Functionality    | State                                      | Notes                                                                    |
 |------------------|--------------------------------------------|--------------------------------------------------------------------------|
-| BaseRules        |  <span style="color:yellow">95%</span>🟡 | Last bit of testing missing                                                |
-| CompleteRules    |  <span style="color:green">90%</span> 🟡 | Last bit of testing missing                                                |
-| Controller       |  <span style="color:orange">95%</span>🟡 | Finishing testing                                                          |
-| CLI / TUI        |  <span style="color:green">85%</span> 🟡 | Working cards logic, need to finsh other phases                            |
-| GUI              |  <span style="color:green">5%</span>  🔴 |                                                                            |
+| BaseRules        |  <span style="color:yellow">100%</span>🟢| Last bit of testing missing                                                |
+| CompleteRules    |  <span style="color:green">95%</span> 🟢 | Last bit of testing missing                                                |
+| Controller       |  <span style="color:orange">95%</span>🟢 | Finishing testing                                                          |
+| CLI / TUI        |  <span style="color:green">95%</span> 🟢 | Working cards logic, need to finsh other phases                            |
+| GUI              |  <span style="color:green">80%</span>  🟡|                                                                            |
 | Save-State       |  <span style="color:green">0%</span>  🔴 |                                                                            |
-| First Flight Mode|  <span style="color:green">98%</span> 🟡 | Completed implementation in the model, finishing testing                   |
-| RMI              |  <span style="color:red">70%</span>   🟡 | Working pardigm, need to push through (finishing last phases of the game   |
-| Socket           |  <span style="color:red">70%</span>   🟡 | Working pardigm, need to push through (finishing last phases of the game   |
+| First Flight Mode|  <span style="color:green">100%</span> 🟢 | Completed implementation in the model, finishing testing                   |
+| RMI              |  <span style="color:red">100%</span>   🟢 | Working pardigm, need to push through (finishing last phases of the game   |
+| Socket           |  <span style="color:red">95%</span>   🟢 | Working pardigm, need to push through (finishing last phases of the game   |
