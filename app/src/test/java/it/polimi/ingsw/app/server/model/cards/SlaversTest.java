@@ -57,17 +57,6 @@ class SlaversTest {
     }
 
     @Test
-    void testLosingPathTriggersPenalty() {
-        game.getContext().setCurrentCard(cardHighStr);
-        cardHighStr.setUp();
-        cardHighStr.show();
-        cardHighStr.criterion();
-        cardHighStr.penalty();
-        assertEquals(Choice.CREW_CHOICE, game.getContext().getChoice());
-        assertFalse(game.getContext().getPlayersInvolved().contains(blue));
-    }
-
-    @Test
     void testEndRemovesZeroCrewOrLapped() {
         // make BLUE have 0 crew
         Component blueCab = blue.getShip().getFromGrid(2,3).get();

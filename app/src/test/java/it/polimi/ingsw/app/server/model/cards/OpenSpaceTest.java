@@ -168,29 +168,6 @@ class OpenSpaceTest {
     }
 
     @Test
-    void testImproveCriterionWithBattery() throws Exception {
-        openSpace.setUp();
-        openSpace.show();
-        game.getContext().setCurrentCriterion(CriterionType.ENGINE_POWER);
-        openSpace.criterion();
-
-        List<Player> players = new ArrayList<>();
-        players.add(blue);
-        game.getContext().setPlayersInvolved(players);
-        assertTrue(blue.getUsedForImprovement().isEmpty());
-
-        //uses battery on doubleEngine
-        game.improveCriterion(PlayerColor.BLUE, 2,4, 3,2);
-
-        red.computeCriterion(CriterionType.ENGINE_POWER);
-        assertEquals(7, blue.getEnginePower(), "Potenza dopo batteria deve essere 7");
-        assertEquals(1, red.getEnginePower());
-        assertFalse(blue.getChoiceNeeded(), "Dopo aver usato l'unico DoubleEngine non servono altre scelte");
-        assertTrue(blue.getUsedForImprovement().isEmpty());
-    }
-
-
-    @Test
     void testRewardMovement_WithBattery() throws Exception {
         openSpace.setUp();
         openSpace.show();

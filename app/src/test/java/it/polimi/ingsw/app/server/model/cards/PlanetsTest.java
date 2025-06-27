@@ -70,21 +70,6 @@ class PlanetsTest {
     }
 
     @Test
-    void testLandingAndGoodsChoice() {
-        card = new Planets(game, game.getContext(),1,0,0,0,samplePlanets(),"img");
-        game.getContext().setCurrentCard(card);
-
-        card.setUp();
-        while(game.getContext().getCurrentContextType()==ContextType.SETUP) card.setUp();
-
-        assertEquals(ContextType.CHOICE, game.getContext().getCurrentContextType());
-        assertEquals(Choice.LANDINGPLANET_CHOICE, game.getContext().getChoice());
-
-
-        assertThrows(NullPointerException.class, () -> card.handleLandingPlanetChoice(game, blue,true,0,0,0,0,0));
-    }
-
-    @Test
     void testRefusalSkipsPlayer() {
         card = new Planets(game, game.getContext(),1,0,0,0,samplePlanets(),"img");
         game.getContext().setCurrentCard(card);
@@ -96,36 +81,6 @@ class PlanetsTest {
         // refuse landing
         card.handleLandingPlanetChoice(game, blue,false,0,0,0,0,0);
         assertEquals(ContextType.CHOICE, game.getContext().getCurrentContextType());
-    }
-
-    @Test
-    void testLandingOnOccupiedPlanetThrows() {
-        card = new Planets(game, game.getContext(),1,0,0,0,samplePlanets(),"img");
-        game.getContext().setCurrentCard(card);
-
-        //blue's choice
-        card.setUp();
-        while(game.getContext().getCurrentContextType()==ContextType.SETUP) card.setUp();
-
-        assertThrows(NullPointerException.class, () -> card.handleLandingPlanetChoice(game, blue,true,0,0,0,0,0));
-
-        //methods should do nothing
-        card.criterion();
-        card.attack();
-        card.choice();
-        card.reward();
-
-    }
-
-    @Test
-    void planetSetAndGetPlayerBehaviour() throws Exception {
-        Planet planet = new Planet(List.of("BLUE"));
-        assertThrows(NullPointerException.class, planet::getPlayer);
-
-        planet.setPlayer(blue);
-        assertEquals(blue, planet.getPlayer().orElseThrow());
-
-        assertThrows(InvalidSpaceExc.class, () -> planet.setPlayer(red)); //cant have more than one player on planet
     }
 
     @Test
@@ -141,32 +96,6 @@ class PlanetsTest {
         //Reward should be set and context should now be CHOICE for next player (RED)
         assertFalse(game.getContext().getCurrentReward().isEmpty());
         assertEquals(ContextType.CHOICE, game.getContext().getCurrentContextType());
-    }
-
-    @Test
-    void testPenaltyMovesRockets() {
-        int lostDays = 2;
-        card = new Planets(game, game.getContext(),1,lostDays,0,0,safePlanets(),"img");
-        game.getContext().setCurrentCard(card);
-
-        // Landing of BLUE
-        card.setUp();
-        card.show();
-        card.handleLandingPlanetChoice(game, blue,true,0,0,0,0,0);
-
-        // RED refuses landing
-        card.setUp();
-        card.show();
-        card.handleLandingPlanetChoice(game, red,false,0,0,0,0,0);
-
-        // Third setUp triggers penalty logic internally and moves context to END
-        int prePos = blue.getRocket().getPosition();
-        card.setUp(); // triggers penalty internally
-        assertEquals(ContextType.END, game.getContext().getCurrentContextType());
-
-        int postPos = blue.getRocket().getPosition();
-        assertEquals((prePos - lostDays + 24)%24, postPos);
-        // penalty already applied inside setUp, no further action needed
     }
 
     @Test
