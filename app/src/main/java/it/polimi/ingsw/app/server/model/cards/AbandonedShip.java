@@ -123,6 +123,7 @@ public class AbandonedShip extends Card{
         if(anybodyLanded){
             if(currPlayer.isLapped(game.getActive_players().size())||currPlayer.computeCriterion(CriterionType.CREW_NUMBER)==0) game.handleLoss(currPlayer.getRocket().getColor()); //the player who landed is the active one
         }
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override

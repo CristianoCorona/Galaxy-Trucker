@@ -184,8 +184,7 @@ public class Slavers extends Card{
                 game.handleLoss(player.getRocket().getColor());
             }
         }
-        context.reset();
-        //todo: logic for game-state system
+        game.getCurr_state().advanceAndStart(game); //TODO tenere
     }
 
     private void resetInternalState() {

@@ -100,6 +100,7 @@ public class Epidemic extends Card {
         for(Player p:lost){
             game.handleLoss(p.getRocket().getColor());
         }
+        game.getCurr_state().advanceAndStart(game);
     }
 
     @Override

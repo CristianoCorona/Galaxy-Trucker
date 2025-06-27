@@ -80,7 +80,6 @@ public class ResolvingCard extends TUIState {
         }
         FlightBoardTUI.draw(game.getFlightboard());
 
-        //TODO ragionare se serve visitor o è comune a tutte la carte -> facciamo una stampa generica: flightboard + context + navi involved + stats (enginePower,...)
     }
 
     @Override

@@ -139,5 +139,6 @@ public class Planets extends Card {
         for(Player player : lostPlayers){
             game.handleLoss(player.getRocket().getColor());
         }
+        game.getCurr_state().advanceAndStart(game);
     }
 }

@@ -92,6 +92,7 @@ public class Sabotage extends Card{ //after quite some time spent realizing this
         if(context.getPlayersInvolved().getFirst().computeCriterion(CriterionType.CREW_NUMBER)==0){
             game.handleLoss(looser.getRocket().getColor());
         }
+        game.getCurr_state().advanceAndStart(game);
     }
     @Override
     public void criterion() {}

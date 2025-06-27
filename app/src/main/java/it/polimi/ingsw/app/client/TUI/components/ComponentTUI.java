@@ -44,13 +44,13 @@ public class ComponentTUI {
                 matrix[0][4]='^';
                 break;
             case WEST:
-                matrix[4][0]='>';
+                matrix[4][0]='<';
                 break;
             case SOUTH:
-                matrix[5][4]='<';
+                matrix[5][4]='v';
                 break;
             case EAST:
-                matrix[4][5]='v';
+                matrix[4][5]='>';
                 break;
 
         }

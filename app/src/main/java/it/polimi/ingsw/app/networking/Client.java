@@ -385,6 +385,16 @@ public abstract class Client implements VirtualClient, VirtualServer {
         });
     }
 
+    @Override
+    public void handleChoice(PlayerColor color, boolean choice, int row_bat, int col_bat, int row_comp, int col_comp, int num) throws IOException {
+        serverQueue.add(() -> {
+            try{
+                server.handleChoice(color, choice,row_bat, col_bat, row_comp, col_comp, num);
+            } catch (Exception e) {
+                view.handleException(e);             }
+        });
+    }
+
     //TODO split: here client methods (from VirtualClient interface)
     @Override
     public void reportError(String error) throws RemoteException {

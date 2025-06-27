@@ -221,7 +221,8 @@ public class CombatZone extends Card{
                 game.handleLoss(player.getRocket().getColor());
             }
         }
-        context.reset();
+
+        game.getCurr_state().advanceAndStart(game); //TODO da tenere
     }
 
     @Override
