@@ -2,9 +2,60 @@
 
 <?import javafx.scene.layout.*?>
 
-<AnchorPane xmlns="http://javafx.com/javafx"
-            xmlns:fx="http://javafx.com/fxml"
+<?import javafx.scene.image.ImageView?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<BorderPane xmlns:fx="http://javafx.com/fxml"
             fx:controller="it.polimi.ingsw.app.client.GUI.controllers.ValidationController"
-            prefHeight="400.0" prefWidth="600.0">
+            stylesheets="@../css/assembly.css"
+            styleClass="main-bg">
 
-</AnchorPane>
+    <!--Center: ship-->
+
+    <center>
+        <StackPane fx:id="shipPane" prefWidth="1000" prefHeight="1000">
+            <ImageView fx:id="shipBg" preserveRatio="true" />
+            <GridPane fx:id="shipGrid" alignment="CENTER" GridPane.rowIndex="0"
+                      GridPane.columnIndex="0" >
+
+                <columnConstraints>
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                    <ColumnConstraints minWidth="101" prefWidth="101" />
+                </columnConstraints>
+                <rowConstraints>
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+                    <RowConstraints minHeight="101" prefHeight="101" />
+
+                </rowConstraints>
+            </GridPane>
+        </StackPane>
+    </center>
+
+    <!-- bottom:FlightBoard-->
+    <bottom>
+        <HBox alignment="CENTER" spacing="40" styleClass="panel-bg">
+            <padding>
+                <Insets top="10" right="20" bottom="10" left="20"/>
+            </padding>
+            <!-- Lista giocatori -->
+            <HBox alignment="CENTER_RIGHT" spacing="15">
+                <Label text="Players:" styleClass="section-label" />
+                <HBox fx:id="playerListBox" spacing="10" />
+            </HBox>
+            <!-- Validate? -->
+            <HBox alignment="CENTER" spacing="15">
+                <Label fx:id="validateLabel" text="My ship is okay???" style="-fx-font-size: 16px; -fx-font-weight: bold;" />
+            </HBox>
+        </HBox>
+    </bottom>
+
+
+</BorderPane>

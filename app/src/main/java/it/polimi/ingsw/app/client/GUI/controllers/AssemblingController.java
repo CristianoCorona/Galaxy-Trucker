@@ -254,8 +254,7 @@ public class AssemblingController  extends GUIview implements Initializable {
             //controller factory nella speranza che risolva problemi (chatGpt)
             loader.setControllerFactory(clazz->{
                 if(clazz==ValidationController.class){
-                    System.out.println("creating validation controller");
-                    return new AssemblingController(client,model,color,stage);
+                    return new ValidationController(client,model,color,stage);
                 }else{
                     try {
                         return clazz.getDeclaredConstructor().newInstance();
